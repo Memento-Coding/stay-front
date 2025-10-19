@@ -1,20 +1,22 @@
 "use client";
 
-import { ReactNode } from "react";
+import React from "react";
+// @ts-expect-error: React Native types are not recognized in this context
+import { TouchableOpacity, Text } from "react-native";
+import styles from "../../styles/index"
 
 interface ButtonProps {
-  children: ReactNode;
-  className?: string;
+  children: React.ReactNode;
   appName: string;
 }
 
-export const Button = ({ children, className, appName }: ButtonProps) => {
+export const Button = ({ children, appName }: ButtonProps) => {
   return (
-    <button
-      className={className}
-      onClick={() => alert(`Hello from your ${appName} app!`)}
+    <TouchableOpacity
+      style={styles.button}
+      onPress={() => alert(`Hello from your ${appName} app!`)}
     >
-      {children}
-    </button>
+      <Text style={styles.text}>{children}</Text>
+    </TouchableOpacity>
   );
 };
