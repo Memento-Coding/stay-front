@@ -18,7 +18,7 @@ importers:
         specifier: 5.9.2
         version: 5.9.2
 
-  apps/app1:
+  apps/stay:
     dependencies:
       '@expo/vector-icons':
         specifier: 15.0.2
