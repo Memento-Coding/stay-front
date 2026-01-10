@@ -574,6 +574,10 @@
       "packages/ui/package.json",
       "nx/core/package-json"
     ],
+    "metadata.js.packageMain": [
+      "packages/ui/package.json",
+      "nx/core/package-json"
+    ],
     "metadata.js.isInPackageManagerWorkspaces": [
       "packages/ui/package.json",
       "nx/core/package-json"

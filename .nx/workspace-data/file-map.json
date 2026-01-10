@@ -5,41 +5,6 @@
   "nxJsonPlugins": [],
   "fileMap": {
     "projectFileMap": {
-      "@repo/eslint-config": [
-        {
-          "file": "packages/eslint-config/README.md",
-          "hash": "13754227653957484045"
-        },
-        {
-          "file": "packages/eslint-config/base.js",
-          "hash": "13415738514823582499"
-        },
-        {
-          "file": "packages/eslint-config/next.js",
-          "hash": "1701758249198137906"
-        },
-        {
-          "file": "packages/eslint-config/package.json",
-          "hash": "4925900787323218186",
-          "deps": [
-            "npm:@eslint/js",
-            "npm:@next/eslint-plugin-next",
-            "npm:eslint",
-            "npm:eslint-config-prettier",
-            "npm:eslint-plugin-only-warn",
-            "npm:eslint-plugin-react",
-            "npm:eslint-plugin-react-hooks",
-            "npm:eslint-plugin-turbo",
-            "npm:globals",
-            "npm:typescript",
-            "npm:typescript-eslint"
-          ]
-        },
-        {
-          "file": "packages/eslint-config/react-internal.js",
-          "hash": "3207875352665207252"
-        }
-      ],
       "styles": [
         {
           "file": "packages/styles/colors.ts",
@@ -73,7 +38,7 @@
         },
         {
           "file": "apps/stay/app/index.tsx",
-          "hash": "11332622153099173791"
+          "hash": "4150485866984357870"
         },
         {
           "file": "apps/stay/assets/images/android-icon-background.png",
@@ -117,19 +82,20 @@
         },
         {
           "file": "apps/stay/eslint.config.js",
-          "hash": "1050212160588093330"
+          "hash": "8208395068026868807"
         },
         {
-          "file": "apps/stay/metro.config.js",
+          "file": "apps/stay/metro.config.cjs",
           "hash": "10431076318592566079"
         },
         {
           "file": "apps/stay/package.json",
-          "hash": "3140564818869824061",
+          "hash": "4845377783551095287",
           "deps": [
+            "@stay/eslint-config",
             "npm:@types/react",
+            "npm:@types/react-native",
             "npm:eslint@9.25.0",
-            "npm:eslint-config-expo",
             "npm:expo",
             "npm:metro-config",
             "npm:typescript",
@@ -137,6 +103,7 @@
             "npm:@react-navigation/bottom-tabs",
             "npm:@react-navigation/elements",
             "npm:@react-navigation/native",
+            "@stay/auth",
             "npm:expo-constants",
             "npm:expo-font",
             "npm:expo-haptics",
@@ -148,6 +115,7 @@
             "npm:expo-symbols",
             "npm:expo-system-ui",
             "npm:expo-web-browser",
+            "npm:lucide-react-native",
             "npm:metro-runtime",
             "npm:react",
             "npm:react-dom",
@@ -156,15 +124,15 @@
             "npm:react-native-reanimated",
             "npm:react-native-safe-area-context",
             "npm:react-native-screens",
+            "npm:react-native-svg",
             "npm:react-native-web",
             "npm:react-native-worklets",
-            "styles",
-            "auth"
+            "styles"
           ]
         },
         {
           "file": "apps/stay/tsconfig.json",
-          "hash": "16038294284324131345"
+          "hash": "7450598380073913518"
         }
       ],
       "@repo/typescript-config": [
@@ -185,58 +153,139 @@
           "hash": "15305099616913920141"
         }
       ],
-      "auth": [
+      "@stay/auth": [
         {
           "file": "packages/auth/package.json",
-          "hash": "12614964785372153762",
+          "hash": "10676010677754912213",
           "deps": [
-            "@repo/eslint-config",
+            "npm:react",
+            "npm:react-native",
+            "npm:lucide-react-native",
+            "@stay/eslint-config",
             "@repo/typescript-config",
             "npm:@types/node",
             "npm:@types/react",
             "npm:@types/react-dom",
-            "npm:eslint",
+            "npm:eslint@9.34.0",
             "npm:typescript",
-            "npm:react",
-            "npm:react-dom"
+            "@stay/ui"
           ]
         },
         {
           "file": "packages/auth/src/index.tsx",
-          "hash": "6879171060830335804"
+          "hash": "14305144760496796374"
+        },
+        {
+          "file": "packages/auth/tsconfig.json",
+          "hash": "4140835202958742903"
         }
       ],
-      "@repo/ui": [
+      "@stay/ui": [
         {
           "file": "packages/ui/eslint.config.mjs",
           "hash": "5418178612699070611"
         },
         {
           "file": "packages/ui/package.json",
-          "hash": "13644591159770549731",
+          "hash": "7596273935352463952",
           "deps": [
-            "@repo/eslint-config",
             "@repo/typescript-config",
+            "@stay/eslint-config",
             "npm:@types/node",
             "npm:@types/react",
             "npm:@types/react-dom",
-            "npm:eslint",
+            "npm:eslint@9.34.0",
             "npm:typescript",
             "npm:react",
             "npm:react-dom"
           ]
         },
         {
-          "file": "packages/ui/src/button.tsx",
-          "hash": "12878993462428866454"
+          "file": "packages/ui/src/components/ui/button.tsx",
+          "hash": "12970105464735458746"
+        },
+        {
+          "file": "packages/ui/src/components/ui/icon.tsx",
+          "hash": "12444988795922799134"
+        },
+        {
+          "file": "packages/ui/src/components/ui/input.tsx",
+          "hash": "14141198307095481711"
+        },
+        {
+          "file": "packages/ui/src/components/ui/spinner.tsx",
+          "hash": "3189462201322074764"
+        },
+        {
+          "file": "packages/ui/src/components/ui/text.tsx",
+          "hash": "13855465513077572608"
+        },
+        {
+          "file": "packages/ui/src/components/ui/view.tsx",
+          "hash": "17050138099324934088"
+        },
+        {
+          "file": "packages/ui/src/hooks/useColor.ts",
+          "hash": "3264889563234354427"
+        },
+        {
+          "file": "packages/ui/src/hooks/useColorScheme.ts",
+          "hash": "1729635905125519013"
         },
         {
           "file": "packages/ui/src/index.tsx",
-          "hash": "13094703211117376168"
+          "hash": "5387623332960088362"
+        },
+        {
+          "file": "packages/ui/src/theme/colors.ts",
+          "hash": "7523248198730664098"
+        },
+        {
+          "file": "packages/ui/src/theme/globals.ts",
+          "hash": "3967255832901603602"
         },
         {
           "file": "packages/ui/tsconfig.json",
           "hash": "701843663225452563"
+        }
+      ],
+      "@stay/eslint-config": [
+        {
+          "file": "packages/eslint-config/README.md",
+          "hash": "13754227653957484045"
+        },
+        {
+          "file": "packages/eslint-config/base.js",
+          "hash": "6832252291681357602"
+        },
+        {
+          "file": "packages/eslint-config/next.js",
+          "hash": "1701758249198137906"
+        },
+        {
+          "file": "packages/eslint-config/package.json",
+          "hash": "12786860614550178123",
+          "deps": [
+            "npm:@eslint/js",
+            "npm:@next/eslint-plugin-next",
+            "npm:eslint@9.34.0",
+            "npm:eslint-config-prettier",
+            "npm:eslint-plugin-only-warn",
+            "npm:eslint-plugin-react",
+            "npm:eslint-plugin-react-hooks",
+            "npm:eslint-plugin-turbo",
+            "npm:globals",
+            "npm:typescript",
+            "npm:typescript-eslint"
+          ]
+        },
+        {
+          "file": "packages/eslint-config/react-internal.js",
+          "hash": "3207875352665207252"
+        },
+        {
+          "file": "packages/eslint-config/react-native.js",
+          "hash": "7002819886623607257"
         }
       ]
     },
@@ -248,6 +297,10 @@
       {
         "file": ".expo/devices.json",
         "hash": "9079673538751451102"
+      },
+      {
+        "file": ".expo/settings.json",
+        "hash": "7062012447511110844"
       },
       {
         "file": ".gitignore",
@@ -279,19 +332,11 @@
       },
       {
         "file": "package.json",
-        "hash": "17142353032218254518"
-      },
-      {
-        "file": "packages/loaded-view/.gitkeep",
-        "hash": "3244421341483603138"
-      },
-      {
-        "file": "packages/onboarding-view/.gitkeep",
-        "hash": "3244421341483603138"
+        "hash": "15621280124552542864"
       },
       {
         "file": "pnpm-lock.yaml",
-        "hash": "11275708773167105924"
+        "hash": "951797076119605370"
       },
       {
         "file": "pnpm-workspace.yaml",
@@ -307,5 +352,5 @@
       }
     ]
   },
-  "externalNodesHash": "3309653497447258743"
+  "externalNodesHash": "16226147798224111807"
 }

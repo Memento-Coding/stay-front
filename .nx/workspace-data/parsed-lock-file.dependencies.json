@@ -76,7 +76,7 @@
   },
   {
     "source": "npm:@babel/core",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -226,7 +226,7 @@
   },
   {
     "source": "npm:@babel/helper-define-polyfill-provider",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1341,7 +1341,7 @@
   },
   {
     "source": "npm:@babel/traverse",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1360,28 +1360,18 @@
     "type": "static"
   },
   {
-    "source": "npm:@emnapi/core",
-    "target": "npm:@emnapi/wasi-threads",
-    "type": "static"
-  },
-  {
-    "source": "npm:@emnapi/core",
-    "target": "npm:tslib",
-    "type": "static"
-  },
-  {
-    "source": "npm:@emnapi/runtime",
-    "target": "npm:tslib",
-    "type": "static"
-  },
-  {
-    "source": "npm:@emnapi/wasi-threads",
-    "target": "npm:tslib",
+    "source": "npm:@eslint-community/eslint-utils",
+    "target": "npm:eslint@9.25.0",
     "type": "static"
   },
   {
     "source": "npm:@eslint-community/eslint-utils",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint-visitor-keys@3.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:@eslint-community/eslint-utils",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -1406,7 +1396,7 @@
   },
   {
     "source": "npm:@eslint/config-array",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1421,12 +1411,17 @@
   },
   {
     "source": "npm:@eslint/config-array@0.21.1",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
     "source": "npm:@eslint/config-array@0.21.1",
     "target": "npm:minimatch",
+    "type": "static"
+  },
+  {
+    "source": "npm:@eslint/config-helpers@0.4.2",
+    "target": "npm:@eslint/core@0.17.0",
     "type": "static"
   },
   {
@@ -1440,13 +1435,18 @@
     "type": "static"
   },
   {
+    "source": "npm:@eslint/core@0.17.0",
+    "target": "npm:@types/json-schema",
+    "type": "static"
+  },
+  {
     "source": "npm:@eslint/eslintrc",
     "target": "npm:ajv",
     "type": "static"
   },
   {
     "source": "npm:@eslint/eslintrc",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1501,6 +1501,16 @@
   },
   {
     "source": "npm:@eslint/plugin-kit@0.3.5",
+    "target": "npm:levn",
+    "type": "static"
+  },
+  {
+    "source": "npm:@eslint/plugin-kit@0.4.1",
+    "target": "npm:@eslint/core@0.17.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:@eslint/plugin-kit@0.4.1",
     "target": "npm:levn",
     "type": "static"
   },
@@ -1656,7 +1666,7 @@
   },
   {
     "source": "npm:@expo/cli",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1821,7 +1831,7 @@
   },
   {
     "source": "npm:@expo/cli",
-    "target": "npm:ws@8.18.3",
+    "target": "npm:ws@8.19.0",
     "type": "static"
   },
   {
@@ -1837,11 +1847,6 @@
   {
     "source": "npm:@expo/code-signing-certificates",
     "target": "npm:node-forge",
-    "type": "static"
-  },
-  {
-    "source": "npm:@expo/code-signing-certificates",
-    "target": "npm:nullthrows",
     "type": "static"
   },
   {
@@ -1871,7 +1876,7 @@
   },
   {
     "source": "npm:@expo/config-plugins",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -1986,7 +1991,7 @@
   },
   {
     "source": "npm:@expo/devcert",
-    "target": "npm:debug@3.2.7",
+    "target": "npm:debug",
     "type": "static"
   },
   {
@@ -2011,7 +2016,7 @@
   },
   {
     "source": "npm:@expo/env",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -2046,7 +2051,7 @@
   },
   {
     "source": "npm:@expo/fingerprint",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -2196,7 +2201,7 @@
   },
   {
     "source": "npm:@expo/metro-config",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -2451,7 +2456,7 @@
   },
   {
     "source": "npm:@expo/prebuild-config",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -2777,21 +2782,6 @@
   {
     "source": "npm:@jridgewell/trace-mapping",
     "target": "npm:@jridgewell/sourcemap-codec",
-    "type": "static"
-  },
-  {
-    "source": "npm:@napi-rs/wasm-runtime",
-    "target": "npm:@emnapi/core",
-    "type": "static"
-  },
-  {
-    "source": "npm:@napi-rs/wasm-runtime",
-    "target": "npm:@emnapi/runtime",
-    "type": "static"
-  },
-  {
-    "source": "npm:@napi-rs/wasm-runtime",
-    "target": "npm:@tybys/wasm-util",
     "type": "static"
   },
   {
@@ -3706,7 +3696,7 @@
   },
   {
     "source": "npm:@react-native/community-cli-plugin",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -3761,7 +3751,7 @@
   },
   {
     "source": "npm:@react-native/dev-middleware@0.81.4",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -3816,7 +3806,7 @@
   },
   {
     "source": "npm:@react-native/dev-middleware",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -4115,11 +4105,6 @@
     "type": "static"
   },
   {
-    "source": "npm:@tybys/wasm-util",
-    "target": "npm:tslib",
-    "type": "static"
-  },
-  {
     "source": "npm:@types/babel__core",
     "target": "npm:@babel/parser",
     "type": "static"
@@ -4190,6 +4175,11 @@
     "type": "static"
   },
   {
+    "source": "npm:@types/react-native",
+    "target": "npm:react-native",
+    "type": "static"
+  },
+  {
     "source": "npm:@types/react",
     "target": "npm:csstype",
     "type": "static"
@@ -4231,7 +4221,7 @@
   },
   {
     "source": "npm:@typescript-eslint/eslint-plugin",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -4331,12 +4321,12 @@
   },
   {
     "source": "npm:@typescript-eslint/parser",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
     "source": "npm:@typescript-eslint/parser",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -4366,7 +4356,7 @@
   },
   {
     "source": "npm:@typescript-eslint/parser",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -4391,7 +4381,7 @@
   },
   {
     "source": "npm:@typescript-eslint/project-service",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -4431,12 +4421,12 @@
   },
   {
     "source": "npm:@typescript-eslint/type-utils",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
     "source": "npm:@typescript-eslint/type-utils",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -4466,7 +4456,7 @@
   },
   {
     "source": "npm:@typescript-eslint/type-utils",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -4506,7 +4496,7 @@
   },
   {
     "source": "npm:@typescript-eslint/typescript-estree",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -4556,7 +4546,7 @@
   },
   {
     "source": "npm:@typescript-eslint/utils",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -4602,11 +4592,6 @@
   {
     "source": "npm:@typescript-eslint/visitor-keys",
     "target": "npm:eslint-visitor-keys",
-    "type": "static"
-  },
-  {
-    "source": "npm:@unrs/resolver-binding-wasm32-wasi",
-    "target": "npm:@napi-rs/wasm-runtime",
     "type": "static"
   },
   {
@@ -5336,7 +5321,7 @@
   },
   {
     "source": "npm:babel-preset-expo",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -5711,7 +5696,7 @@
   },
   {
     "source": "npm:concat-with-sourcemaps",
-    "target": "npm:source-map@0.6.1",
+    "target": "npm:source-map",
     "type": "static"
   },
   {
@@ -5785,6 +5770,41 @@
     "type": "static"
   },
   {
+    "source": "npm:css-select",
+    "target": "npm:boolbase",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-select",
+    "target": "npm:css-what",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-select",
+    "target": "npm:domhandler",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-select",
+    "target": "npm:domutils",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-select",
+    "target": "npm:nth-check",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-tree",
+    "target": "npm:mdn-data",
+    "type": "static"
+  },
+  {
+    "source": "npm:css-tree",
+    "target": "npm:source-map",
+    "type": "static"
+  },
+  {
     "source": "npm:dashdash",
     "target": "npm:assert-plus",
     "type": "static"
@@ -5850,12 +5870,12 @@
     "type": "static"
   },
   {
-    "source": "npm:debug@3.2.7",
+    "source": "npm:debug",
     "target": "npm:ms",
     "type": "static"
   },
   {
-    "source": "npm:debug",
+    "source": "npm:debug@4.4.3",
     "target": "npm:ms",
     "type": "static"
   },
@@ -5907,6 +5927,41 @@
   {
     "source": "npm:doctrine",
     "target": "npm:esutils",
+    "type": "static"
+  },
+  {
+    "source": "npm:dom-serializer",
+    "target": "npm:domelementtype",
+    "type": "static"
+  },
+  {
+    "source": "npm:dom-serializer",
+    "target": "npm:domhandler",
+    "type": "static"
+  },
+  {
+    "source": "npm:dom-serializer",
+    "target": "npm:entities",
+    "type": "static"
+  },
+  {
+    "source": "npm:domhandler",
+    "target": "npm:domelementtype",
+    "type": "static"
+  },
+  {
+    "source": "npm:domutils",
+    "target": "npm:dom-serializer",
+    "type": "static"
+  },
+  {
+    "source": "npm:domutils",
+    "target": "npm:domelementtype",
+    "type": "static"
+  },
+  {
+    "source": "npm:domutils",
+    "target": "npm:domhandler",
     "type": "static"
   },
   {
@@ -6360,48 +6415,8 @@
     "type": "static"
   },
   {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:@typescript-eslint/eslint-plugin",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:@typescript-eslint/parser",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint@9.25.0",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint-import-resolver-typescript",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint-plugin-expo",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint-plugin-import",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint-plugin-react",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:eslint-plugin-react-hooks",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-config-expo",
-    "target": "npm:globals",
+    "source": "npm:eslint-config-prettier",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -6411,7 +6426,7 @@
   },
   {
     "source": "npm:eslint-import-resolver-node",
-    "target": "npm:debug@3.2.7",
+    "target": "npm:debug",
     "type": "static"
   },
   {
@@ -6425,53 +6440,8 @@
     "type": "static"
   },
   {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:@nolyfill/is-core-module",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:debug",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:eslint@9.25.0",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:get-tsconfig",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:is-bun-module",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:stable-hash",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:tinyglobby",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:unrs-resolver",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-import-resolver-typescript",
-    "target": "npm:eslint-plugin-import",
-    "type": "static"
-  },
-  {
     "source": "npm:eslint-module-utils",
-    "target": "npm:debug@3.2.7",
+    "target": "npm:debug",
     "type": "static"
   },
   {
@@ -6481,32 +6451,12 @@
   },
   {
     "source": "npm:eslint-module-utils",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint",
     "type": "static"
   },
   {
     "source": "npm:eslint-module-utils",
     "target": "npm:eslint-import-resolver-node",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-module-utils",
-    "target": "npm:eslint-import-resolver-typescript",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-plugin-expo",
-    "target": "npm:@typescript-eslint/types",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-plugin-expo",
-    "target": "npm:@typescript-eslint/utils",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint-plugin-expo",
-    "target": "npm:eslint@9.25.0",
     "type": "static"
   },
   {
@@ -6536,7 +6486,7 @@
   },
   {
     "source": "npm:eslint-plugin-import",
-    "target": "npm:debug@3.2.7",
+    "target": "npm:debug",
     "type": "static"
   },
   {
@@ -6546,7 +6496,7 @@
   },
   {
     "source": "npm:eslint-plugin-import",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint",
     "type": "static"
   },
   {
@@ -6616,12 +6566,22 @@
   },
   {
     "source": "npm:eslint-plugin-react-hooks",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
     "source": "npm:eslint-plugin-react-hooks",
     "target": "npm:eslint",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint-plugin-react-native",
+    "target": "npm:eslint",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint-plugin-react-native",
+    "target": "npm:eslint-plugin-react-native-globals",
     "type": "static"
   },
   {
@@ -6656,7 +6616,7 @@
   },
   {
     "source": "npm:eslint-plugin-react",
-    "target": "npm:eslint@9.25.0",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
@@ -6821,12 +6781,22 @@
   },
   {
     "source": "npm:eslint-plugin-turbo",
-    "target": "npm:eslint",
+    "target": "npm:eslint@9.34.0",
     "type": "static"
   },
   {
     "source": "npm:eslint-plugin-turbo",
     "target": "npm:turbo",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint-plugin-unused-imports",
+    "target": "npm:eslint",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint-plugin-unused-imports",
+    "target": "npm:@typescript-eslint/eslint-plugin",
     "type": "static"
   },
   {
@@ -6921,7 +6891,7 @@
   },
   {
     "source": "npm:eslint@9.25.0",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -7015,6 +6985,181 @@
     "type": "static"
   },
   {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint-community/eslint-utils",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint-community/regexpp",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/config-array@0.21.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/config-helpers@0.3.1",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/core@0.15.2",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/eslintrc",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/js@9.34.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@eslint/plugin-kit@0.3.5",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@humanfs/node",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@humanwhocodes/module-importer",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@humanwhocodes/retry",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@types/estree",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:@types/json-schema",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:ajv",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:chalk",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:cross-spawn",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:debug@4.4.3",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:escape-string-regexp",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:eslint-scope",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:eslint-visitor-keys",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:espree",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:esquery",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:esutils",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:fast-deep-equal",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:file-entry-cache",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:find-up",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:glob-parent",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:ignore",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:imurmurhash",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:is-glob",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:json-stable-stringify-without-jsonify",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:lodash.merge",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:minimatch",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:natural-compare",
+    "type": "static"
+  },
+  {
+    "source": "npm:eslint@9.34.0",
+    "target": "npm:optionator",
+    "type": "static"
+  },
+  {
     "source": "npm:eslint",
     "target": "npm:@eslint-community/eslint-utils",
     "type": "static"
@@ -7031,12 +7176,12 @@
   },
   {
     "source": "npm:eslint",
-    "target": "npm:@eslint/config-helpers@0.3.1",
+    "target": "npm:@eslint/config-helpers@0.4.2",
     "type": "static"
   },
   {
     "source": "npm:eslint",
-    "target": "npm:@eslint/core@0.15.2",
+    "target": "npm:@eslint/core@0.17.0",
     "type": "static"
   },
   {
@@ -7046,12 +7191,12 @@
   },
   {
     "source": "npm:eslint",
-    "target": "npm:@eslint/js@9.34.0",
+    "target": "npm:@eslint/js",
     "type": "static"
   },
   {
     "source": "npm:eslint",
-    "target": "npm:@eslint/plugin-kit@0.3.5",
+    "target": "npm:@eslint/plugin-kit@0.4.1",
     "type": "static"
   },
   {
@@ -7076,11 +7221,6 @@
   },
   {
     "source": "npm:eslint",
-    "target": "npm:@types/json-schema",
-    "type": "static"
-  },
-  {
-    "source": "npm:eslint",
     "target": "npm:ajv",
     "type": "static"
   },
@@ -7096,7 +7236,7 @@
   },
   {
     "source": "npm:eslint",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -7436,7 +7576,7 @@
   },
   {
     "source": "npm:expo-router",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -7611,7 +7751,7 @@
   },
   {
     "source": "npm:expo-system-ui",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -8095,11 +8235,6 @@
     "type": "static"
   },
   {
-    "source": "npm:get-tsconfig",
-    "target": "npm:resolve-pkg-maps",
-    "type": "static"
-  },
-  {
     "source": "npm:getpass",
     "target": "npm:assert-plus",
     "type": "static"
@@ -8561,7 +8696,7 @@
   },
   {
     "source": "npm:handlebars",
-    "target": "npm:source-map@0.6.1",
+    "target": "npm:source-map",
     "type": "static"
   },
   {
@@ -8741,7 +8876,7 @@
   },
   {
     "source": "npm:https-proxy-agent",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -8852,11 +8987,6 @@
   {
     "source": "npm:is-boolean-object",
     "target": "npm:has-tostringtag",
-    "type": "static"
-  },
-  {
-    "source": "npm:is-bun-module",
-    "target": "npm:semver@7.7.3",
     "type": "static"
   },
   {
@@ -9590,6 +9720,21 @@
     "type": "static"
   },
   {
+    "source": "npm:lucide-react-native",
+    "target": "npm:react",
+    "type": "static"
+  },
+  {
+    "source": "npm:lucide-react-native",
+    "target": "npm:react-native",
+    "type": "static"
+  },
+  {
+    "source": "npm:lucide-react-native",
+    "target": "npm:react-native-svg",
+    "type": "static"
+  },
+  {
     "source": "npm:make-iterator",
     "target": "npm:kind-of",
     "type": "static"
@@ -9706,7 +9851,7 @@
   },
   {
     "source": "npm:metro-file-map",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -9811,7 +9956,7 @@
   },
   {
     "source": "npm:metro-source-map",
-    "target": "npm:source-map",
+    "target": "npm:source-map@0.5.7",
     "type": "static"
   },
   {
@@ -9841,7 +9986,7 @@
   },
   {
     "source": "npm:metro-symbolicate",
-    "target": "npm:source-map",
+    "target": "npm:source-map@0.5.7",
     "type": "static"
   },
   {
@@ -10001,7 +10146,7 @@
   },
   {
     "source": "npm:metro",
-    "target": "npm:debug",
+    "target": "npm:debug@4.4.3",
     "type": "static"
   },
   {
@@ -10126,7 +10271,7 @@
   },
   {
     "source": "npm:metro",
-    "target": "npm:source-map",
+    "target": "npm:source-map@0.5.7",
     "type": "static"
   },
   {
@@ -10221,7 +10366,7 @@
   },
   {
     "source": "npm:mime-types",
-    "target": "npm:mime-db@1.52.0",
+    "target": "npm:mime-db",
     "type": "static"
   },
   {
@@ -10322,6 +10467,11 @@
   {
     "source": "npm:npm-package-arg",
     "target": "npm:validate-npm-package-name",
+    "type": "static"
+  },
+  {
+    "source": "npm:nth-check",
+    "target": "npm:boolbase",
     "type": "static"
   },
   {
@@ -10891,6 +11041,31 @@
   },
   {
     "source": "npm:react-native-screens",
+    "target": "npm:warn-once",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-native-svg",
+    "target": "npm:css-select",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-native-svg",
+    "target": "npm:css-tree",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-native-svg",
+    "target": "npm:react",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-native-svg",
+    "target": "npm:react-native",
+    "type": "static"
+  },
+  {
+    "source": "npm:react-native-svg",
     "target": "npm:warn-once",
     "type": "static"
   },
@@ -11926,7 +12101,7 @@
   },
   {
     "source": "npm:source-map-support",
-    "target": "npm:source-map@0.6.1",
+    "target": "npm:source-map",
     "type": "static"
   },
   {
@@ -12561,6 +12736,36 @@
   },
   {
     "source": "npm:typescript-eslint",
+    "target": "npm:eslint@9.34.0",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
+    "target": "npm:typescript",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
+    "target": "npm:@typescript-eslint/eslint-plugin",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
+    "target": "npm:@typescript-eslint/parser",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
+    "target": "npm:@typescript-eslint/typescript-estree",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
+    "target": "npm:@typescript-eslint/utils",
+    "type": "static"
+  },
+  {
+    "source": "npm:typescript-eslint",
     "target": "npm:eslint",
     "type": "static"
   },
@@ -12602,106 +12807,6 @@
   {
     "source": "npm:unique-string",
     "target": "npm:crypto-random-string",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:napi-postinstall",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-android-arm-eabi",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-android-arm64",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-darwin-arm64",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-darwin-x64",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-freebsd-x64",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-arm-gnueabihf",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-arm-musleabihf",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-arm64-gnu",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-arm64-musl",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-ppc64-gnu",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-riscv64-gnu",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-riscv64-musl",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-s390x-gnu",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-x64-gnu",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-linux-x64-musl",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-wasm32-wasi",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-win32-arm64-msvc",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-win32-ia32-msvc",
-    "type": "static"
-  },
-  {
-    "source": "npm:unrs-resolver",
-    "target": "npm:@unrs/resolver-binding-win32-x64-msvc",
     "type": "static"
   },
   {

@@ -1,11 +1,5 @@
-import { View, Text } from 'react-native';
-import styles from 'styles';
-import { LoginScreen } from 'auth';
+import { LoginScreen } from '@stay/auth';
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <LoginScreen />
-    </View>
-  );
+  return <LoginScreen />;
 }
