@@ -4,7 +4,9 @@ export const colors = {
   tertiary: '#1CF8B2',
   background: '#020F3B',
   surface: '#ffffff',
+  surfaceOpacity: '#ffffff99',
   error: '#b00020',
+  button: '#03113D',
   text: {
     primary: '#ffffff',
     secondary: '#0000',
