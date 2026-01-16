@@ -159,6 +159,9 @@ importers:
 
   packages/auth:
     dependencies:
+      '@stay/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@stay/ui':
         specifier: workspace:*
         version: link:../ui
@@ -6788,10 +6791,10 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@typescript-eslint/eslint-plugin@8.50.1(@typescript-eslint/parser@8.50.1(eslint@9.39.2)(typescript@5.9.2))(eslint@9.34.0)(typescript@5.9.2)':
+  '@typescript-eslint/eslint-plugin@8.50.1(@typescript-eslint/parser@8.50.1(eslint@9.34.0)(typescript@5.9.2))(eslint@9.34.0)(typescript@5.9.2)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 8.50.1(eslint@9.39.2)(typescript@5.9.2)
+      '@typescript-eslint/parser': 8.50.1(eslint@9.34.0)(typescript@5.9.2)
       '@typescript-eslint/scope-manager': 8.50.1
       '@typescript-eslint/type-utils': 8.50.1(eslint@9.34.0)(typescript@5.9.2)
       '@typescript-eslint/utils': 8.50.1(eslint@9.34.0)(typescript@5.9.2)
@@ -10774,7 +10777,7 @@ snapshots:
 
   typescript-eslint@8.50.1(eslint@9.34.0)(typescript@5.9.2):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.50.1(@typescript-eslint/parser@8.50.1(eslint@9.39.2)(typescript@5.9.2))(eslint@9.34.0)(typescript@5.9.2)
+      '@typescript-eslint/eslint-plugin': 8.50.1(@typescript-eslint/parser@8.50.1(eslint@9.34.0)(typescript@5.9.2))(eslint@9.34.0)(typescript@5.9.2)
       '@typescript-eslint/parser': 8.50.1(eslint@9.34.0)(typescript@5.9.2)
       '@typescript-eslint/typescript-estree': 8.50.1(typescript@5.9.2)
       '@typescript-eslint/utils': 8.50.1(eslint@9.34.0)(typescript@5.9.2)

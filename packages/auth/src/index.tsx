@@ -1,32 +1,43 @@
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock } from 'lucide-react-native';
+import styles from '@stay/styles';
+import { GoogleButton } from './components/GoogleButton';
+import type { ImageSourcePropType } from 'react-native';
 
-export function LoginScreen() {
+type LoginScreenProps = {
+  googleIcon: ImageSourcePropType;
+};
+
+export function LoginScreen({ googleIcon }: LoginScreenProps) {
   return (
     <View
       style={{
         flex: 1,
         paddingHorizontal: 24,
         justifyContent: 'center',
+        backgroundColor: styles.container.backgroundColor,
       }}
     >
-      {/* Header */}
+      {/* Encabezado */}
       <View style={{ alignItems: 'center', marginBottom: 32 }}>
-        <Text variant="heading">
-          Sign in now
+        <Text variant="heading" style={styles.title}>
+          Inicia sesión ahora
         </Text>
 
-        <Text variant="body">
-          Please sign in to continue our app
+        <Text
+          variant="body"
+          style={[styles.title, { textAlign: 'center', marginTop: 41 }]}
+        >
+          Por favor inicia sesión para continuar en nuestra aplicación
         </Text>
       </View>
 
-      {/* Form */}
+      {/* Formulario */}
       <View style={{ gap: 16 }}>
         <Input
           label="Email"
-          placeholder="john@example.com"
+          placeholder="juan@example.com"
           icon={Mail}
           keyboardType="email-address"
         />
@@ -39,32 +50,31 @@ export function LoginScreen() {
         />
 
         <View style={{ alignItems: 'flex-end' }}>
-          <Text variant="caption">
-            Forgot password?
+          <Text variant="caption" style={styles.text}>
+            ¿Olvidaste tu contraseña?
           </Text>
         </View>
       </View>
 
-      {/* Button */}
+      {/* Botón */}
       <View style={{ marginTop: 24 }}>
-        <Button onPress={() => { }}>
-          Sign In
+        <Button onPress={() => { }} style={styles.btnLogin}>
+          Iniciar sesión
         </Button>
       </View>
 
       {/* Footer */}
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
-        <Text variant="body">
-          Don’t have an account? Sign up
+        <Text variant="body" style={styles.title}>
+          ¿No tienes una cuenta? <Text style={styles.text}>Regístrate</Text>
         </Text>
 
-        <Text variant="caption">
-          Or connect
+        <Text variant="caption" style={styles.title}>
+          O conéctate
         </Text>
 
-        {/* Social placeholders */}
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
-          <Button onPress={() => { }}>Twitter</Button>
+          <GoogleButton icon={googleIcon} />
         </View>
       </View>
     </View>

@@ -10,7 +10,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@stay/ui": "workspace:*"
+    "@stay/ui": "workspace:*",
+    "@stay/styles": "workspace:*"
   },
   "peerDependencies": {
     "react": "*",

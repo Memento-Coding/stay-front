@@ -9,4 +9,4 @@ export const colors = {
     primary: '#ffffff',
     secondary: '#0000',
   },
-};
+} as const;
