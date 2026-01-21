@@ -1,0 +1,356 @@
+{
+  "version": "6.0",
+  "nxVersion": "22.3.3",
+  "pathMappings": {},
+  "nxJsonPlugins": [],
+  "fileMap": {
+    "projectFileMap": {
+      "styles": [
+        {
+          "file": "packages/styles/colors.ts",
+          "hash": "18169735034269135579"
+        },
+        {
+          "file": "packages/styles/index.ts",
+          "hash": "11123728775141363215"
+        },
+        {
+          "file": "packages/styles/package.json",
+          "hash": "11629267522747192416"
+        }
+      ],
+      "stay": [
+        {
+          "file": "apps/stay/.gitignore",
+          "hash": "6406148999559145376"
+        },
+        {
+          "file": "apps/stay/README.md",
+          "hash": "1168506559928181538"
+        },
+        {
+          "file": "apps/stay/app.json",
+          "hash": "12607267468261991209"
+        },
+        {
+          "file": "apps/stay/app/_layout.tsx",
+          "hash": "10375838786137080435"
+        },
+        {
+          "file": "apps/stay/app/index.tsx",
+          "hash": "4150485866984357870"
+        },
+        {
+          "file": "apps/stay/assets/images/android-icon-background.png",
+          "hash": "10994153683116332424"
+        },
+        {
+          "file": "apps/stay/assets/images/android-icon-foreground.png",
+          "hash": "15383051144788430570"
+        },
+        {
+          "file": "apps/stay/assets/images/android-icon-monochrome.png",
+          "hash": "3343180278029361732"
+        },
+        {
+          "file": "apps/stay/assets/images/favicon.png",
+          "hash": "17921061654045018263"
+        },
+        {
+          "file": "apps/stay/assets/images/icon.png",
+          "hash": "11872069641359971350"
+        },
+        {
+          "file": "apps/stay/assets/images/partial-react-logo.png",
+          "hash": "17138856618252336249"
+        },
+        {
+          "file": "apps/stay/assets/images/react-logo.png",
+          "hash": "12800764183471362565"
+        },
+        {
+          "file": "apps/stay/assets/images/react-logo@2x.png",
+          "hash": "10620144842436275618"
+        },
+        {
+          "file": "apps/stay/assets/images/react-logo@3x.png",
+          "hash": "12902748134652534090"
+        },
+        {
+          "file": "apps/stay/assets/images/splash-icon.png",
+          "hash": "16102135492459408350"
+        },
+        {
+          "file": "apps/stay/eslint.config.js",
+          "hash": "8208395068026868807"
+        },
+        {
+          "file": "apps/stay/metro.config.cjs",
+          "hash": "10431076318592566079"
+        },
+        {
+          "file": "apps/stay/package.json",
+          "hash": "4845377783551095287",
+          "deps": [
+            "@stay/eslint-config",
+            "npm:@types/react",
+            "npm:@types/react-native",
+            "npm:eslint@9.25.0",
+            "npm:expo",
+            "npm:metro-config",
+            "npm:typescript",
+            "npm:@expo/vector-icons",
+            "npm:@react-navigation/bottom-tabs",
+            "npm:@react-navigation/elements",
+            "npm:@react-navigation/native",
+            "@stay/auth",
+            "npm:expo-constants",
+            "npm:expo-font",
+            "npm:expo-haptics",
+            "npm:expo-image",
+            "npm:expo-linking",
+            "npm:expo-router",
+            "npm:expo-splash-screen",
+            "npm:expo-status-bar",
+            "npm:expo-symbols",
+            "npm:expo-system-ui",
+            "npm:expo-web-browser",
+            "npm:lucide-react-native",
+            "npm:metro-runtime",
+            "npm:react",
+            "npm:react-dom",
+            "npm:react-native",
+            "npm:react-native-gesture-handler",
+            "npm:react-native-reanimated",
+            "npm:react-native-safe-area-context",
+            "npm:react-native-screens",
+            "npm:react-native-svg",
+            "npm:react-native-web",
+            "npm:react-native-worklets",
+            "styles"
+          ]
+        },
+        {
+          "file": "apps/stay/tsconfig.json",
+          "hash": "7450598380073913518"
+        }
+      ],
+      "@repo/typescript-config": [
+        {
+          "file": "packages/typescript-config/base.json",
+          "hash": "16582354637600534236"
+        },
+        {
+          "file": "packages/typescript-config/nextjs.json",
+          "hash": "5420817179880079656"
+        },
+        {
+          "file": "packages/typescript-config/package.json",
+          "hash": "471180667494266307"
+        },
+        {
+          "file": "packages/typescript-config/react-library.json",
+          "hash": "15305099616913920141"
+        }
+      ],
+      "@stay/auth": [
+        {
+          "file": "packages/auth/package.json",
+          "hash": "10676010677754912213",
+          "deps": [
+            "npm:react",
+            "npm:react-native",
+            "npm:lucide-react-native",
+            "@stay/eslint-config",
+            "@repo/typescript-config",
+            "npm:@types/node",
+            "npm:@types/react",
+            "npm:@types/react-dom",
+            "npm:eslint@9.34.0",
+            "npm:typescript",
+            "@stay/ui"
+          ]
+        },
+        {
+          "file": "packages/auth/src/index.tsx",
+          "hash": "14305144760496796374"
+        },
+        {
+          "file": "packages/auth/tsconfig.json",
+          "hash": "4140835202958742903"
+        }
+      ],
+      "@stay/ui": [
+        {
+          "file": "packages/ui/eslint.config.mjs",
+          "hash": "5418178612699070611"
+        },
+        {
+          "file": "packages/ui/package.json",
+          "hash": "7596273935352463952",
+          "deps": [
+            "@repo/typescript-config",
+            "@stay/eslint-config",
+            "npm:@types/node",
+            "npm:@types/react",
+            "npm:@types/react-dom",
+            "npm:eslint@9.34.0",
+            "npm:typescript",
+            "npm:react",
+            "npm:react-dom"
+          ]
+        },
+        {
+          "file": "packages/ui/src/components/ui/button.tsx",
+          "hash": "12970105464735458746"
+        },
+        {
+          "file": "packages/ui/src/components/ui/icon.tsx",
+          "hash": "12444988795922799134"
+        },
+        {
+          "file": "packages/ui/src/components/ui/input.tsx",
+          "hash": "14141198307095481711"
+        },
+        {
+          "file": "packages/ui/src/components/ui/spinner.tsx",
+          "hash": "3189462201322074764"
+        },
+        {
+          "file": "packages/ui/src/components/ui/text.tsx",
+          "hash": "13855465513077572608"
+        },
+        {
+          "file": "packages/ui/src/components/ui/view.tsx",
+          "hash": "17050138099324934088"
+        },
+        {
+          "file": "packages/ui/src/hooks/useColor.ts",
+          "hash": "3264889563234354427"
+        },
+        {
+          "file": "packages/ui/src/hooks/useColorScheme.ts",
+          "hash": "1729635905125519013"
+        },
+        {
+          "file": "packages/ui/src/index.tsx",
+          "hash": "5387623332960088362"
+        },
+        {
+          "file": "packages/ui/src/theme/colors.ts",
+          "hash": "7523248198730664098"
+        },
+        {
+          "file": "packages/ui/src/theme/globals.ts",
+          "hash": "3967255832901603602"
+        },
+        {
+          "file": "packages/ui/tsconfig.json",
+          "hash": "701843663225452563"
+        }
+      ],
+      "@stay/eslint-config": [
+        {
+          "file": "packages/eslint-config/README.md",
+          "hash": "13754227653957484045"
+        },
+        {
+          "file": "packages/eslint-config/base.js",
+          "hash": "6832252291681357602"
+        },
+        {
+          "file": "packages/eslint-config/next.js",
+          "hash": "1701758249198137906"
+        },
+        {
+          "file": "packages/eslint-config/package.json",
+          "hash": "12786860614550178123",
+          "deps": [
+            "npm:@eslint/js",
+            "npm:@next/eslint-plugin-next",
+            "npm:eslint@9.34.0",
+            "npm:eslint-config-prettier",
+            "npm:eslint-plugin-only-warn",
+            "npm:eslint-plugin-react",
+            "npm:eslint-plugin-react-hooks",
+            "npm:eslint-plugin-turbo",
+            "npm:globals",
+            "npm:typescript",
+            "npm:typescript-eslint"
+          ]
+        },
+        {
+          "file": "packages/eslint-config/react-internal.js",
+          "hash": "3207875352665207252"
+        },
+        {
+          "file": "packages/eslint-config/react-native.js",
+          "hash": "7002819886623607257"
+        }
+      ]
+    },
+    "nonProjectFiles": [
+      {
+        "file": ".expo/README.md",
+        "hash": "15098062590768810805"
+      },
+      {
+        "file": ".expo/devices.json",
+        "hash": "9079673538751451102"
+      },
+      {
+        "file": ".expo/settings.json",
+        "hash": "7062012447511110844"
+      },
+      {
+        "file": ".gitignore",
+        "hash": "2288090738616350544"
+      },
+      {
+        "file": ".npmrc",
+        "hash": "8644022384014730376"
+      },
+      {
+        "file": "README.md",
+        "hash": "18243470648104499844"
+      },
+      {
+        "file": "apps/app1/.expo/README.md",
+        "hash": "15098062590768810805"
+      },
+      {
+        "file": "apps/app1/.expo/devices.json",
+        "hash": "9079673538751451102"
+      },
+      {
+        "file": "apps/app1/.expo/types/router.d.ts",
+        "hash": "18147946827820898078"
+      },
+      {
+        "file": "apps/app1/expo-env.d.ts",
+        "hash": "9493664874745477385"
+      },
+      {
+        "file": "package.json",
+        "hash": "15621280124552542864"
+      },
+      {
+        "file": "pnpm-lock.yaml",
+        "hash": "951797076119605370"
+      },
+      {
+        "file": "pnpm-workspace.yaml",
+        "hash": "4644220308819036012"
+      },
+      {
+        "file": "tsconfig.json",
+        "hash": "13354667176562422547"
+      },
+      {
+        "file": "turbo.json",
+        "hash": "17097740761449447745"
+      }
+    ]
+  },
+  "externalNodesHash": "16226147798224111807"
+}

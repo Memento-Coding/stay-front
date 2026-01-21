@@ -1,0 +1,30 @@
+{
+  "name": "@stay/auth",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.tsx",
+  "author": "Juan Hoyos",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "generate:component": "turbo gen react-component",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stay/ui": "workspace:*",
+    "@stay/styles": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "lucide-react-native": "*"
+  },
+  "devDependencies": {
+    "@stay/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.1",
+    "eslint": "9.34.0",
+    "typescript": "5.9.2"
+  }
+}
