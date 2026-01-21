@@ -1,7 +1,7 @@
-import { LoginScreen } from '@stay/auth';
-
-const googleIcon = require('../assets/images/google.png');
+import { LoadingView } from '@stay/ui';
 
 export default function App() {
-  return <LoginScreen googleIcon={googleIcon} />;
+  return (
+      <LoadingView />
+  );
 }
