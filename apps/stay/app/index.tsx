@@ -1,5 +1,4 @@
-
-import { LoadingView } from 'ui';
+import { LoadingView } from '@stay/ui';
 
 export default function App() {
   return (
