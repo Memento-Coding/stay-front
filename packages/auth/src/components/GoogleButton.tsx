@@ -1,5 +1,4 @@
 import { Pressable, Image, ImageSourcePropType } from 'react-native';
-import { Text } from '@stay/ui';
 import styles from '@stay/styles';
 
 type Props = {
