@@ -1,5 +1,19 @@
-import { Stack } from "expo-router";
+import { useEffect } from 'react';
+import { Slot } from 'expo-router';
+import { LDProvider } from '@launchdarkly/react-native-client-sdk';
+import { ldClient } from './launchdarkly';
 
 export default function RootLayout() {
-  return <Stack screenOptions={{headerShown: false}} />;
+  useEffect(() => {
+    ldClient.identify({
+      kind: 'user',
+      key: 'anonymous', // luego lo cambias por el userId real
+    });
+  }, []);
+
+  return (
+    <LDProvider client={ldClient}>
+      <Slot />
+    </LDProvider>
+  );
 }
