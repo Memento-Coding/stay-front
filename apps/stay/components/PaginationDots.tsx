@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useOnboardingStyles } from '../../../../../packages/ui/src/on-boarding-view/onBoardingStyles';
+import { useOnboardingStyles } from '../../../packages/ui/src/on-boarding-view/onBoardingStyles';
 
 type PaginationDotsProps = {
 	count: number;

@@ -4,7 +4,7 @@ import { useOnboardingStyles } from '../../../../packages/ui/src/on-boarding-vie
 import PagerView from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
-import PaginationDots from './components/PaginationDots';
+import PaginationDots from '../../components/PaginationDots';
 import { ONBOARDING_SLIDES, TOTAL_SLIDES } from './onboardingData';
 
 
