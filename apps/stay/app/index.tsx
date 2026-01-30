@@ -1,10 +1,11 @@
 import { View } from 'react-native';
-import OnboardingView from './onboarding/Onboarding';
+import LoginScreen from './auth/login';
+import RegisterScreen from './auth/register';
 
 export default function App() {
   return (
     <View style={{ flex: 1 }}>
-      <OnboardingView />
+      <RegisterScreen />
     </View>
   );
 }

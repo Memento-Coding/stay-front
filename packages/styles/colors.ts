@@ -2,7 +2,7 @@ export const colors = {
   primary: '#00A4FD',
   secondary: '#0AD7EA',
   tertiary: '#1CF8B2',
-  background: '#020F3B',
+  background: '#03113D',
   surface: '#ffffff',
   surfaceOpacity: '#ffffff99',
   error: '#b00020',
@@ -11,4 +11,4 @@ export const colors = {
     primary: '#ffffff',
     secondary: '#0000',
   },
-};
+} as const;

@@ -1,4 +1,3 @@
-// @ts-expect-error: React Native types are not recognized in this context
 import { StyleSheet } from 'react-native';
 import { colors } from './colors';
 
@@ -35,7 +34,26 @@ const styles = StyleSheet.create({
   unselectedDot : {
     color: colors.surfaceOpacity,
   },
-  
+  btnLogin: {
+    backgroundColor: colors.secondary,
+  },
+  title: {
+    color: colors.text.primary,
+  },
+  googleButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
+
+    justifyContent: 'center',
+    alignItems: 'center',
+
+    // opcional
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  }
 });
 
 export default styles;
+
