@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import baseStyles from 'styles';
+import baseStyles from '../../../styles';
 import { useResponsiveSizes } from './hooks/useResponsiveSizes';
 
 export function useOnboardingStyles() {
@@ -28,7 +28,6 @@ export function useOnboardingStyles() {
             position: 'absolute',
             justifyContent: 'center',
             alignItems: 'center',
-            top: sizes.button.top,
             left: sizes.button.left,
             width: sizes.button.width,
             height: sizes.button.height,
@@ -40,7 +39,6 @@ export function useOnboardingStyles() {
         },
         pagination: {
             position: 'absolute',
-            top: sizes.paginationDotsContainer.top,
             bottom: sizes.paginationDotsContainer.bottom,
             left: sizes.paginationDotsContainer.left,
             width: sizes.paginationDotsContainer.width,
