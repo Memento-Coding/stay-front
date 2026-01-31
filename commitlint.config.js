@@ -6,7 +6,7 @@
  * Formato requerido para los commits:
  * tipo(contexto): mensaje #numero-issue
  * 
- * Ejemplo válido: feat(auth): agregar login con google #123
+ * Ejemplo válido: feat(auth): agregar login con google 
  * 
  * ============================================================
  * PERSONALIZACIÓN:
