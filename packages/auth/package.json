@@ -10,17 +10,24 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@stay/styles": "workspace:*",
     "@stay/ui": "workspace:*",
-    "@stay/styles": "workspace:*"
+    "expo-constants": "~18.0.9",
+    "expo-linking": "~8.0.8",
+    "expo-router": "~6.0.11",
+    "expo-status-bar": "~3.0.8",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-safe-area-context": "~5.6.1",
+    "react-native-screens": "~4.16.0"
   },
   "peerDependencies": {
+    "lucide-react-native": "*",
     "react": "*",
-    "react-native": "*",
-    "lucide-react-native": "*"
+    "react-native": "*"
   },
   "devDependencies": {
-    "@stay/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@stay/eslint-config": "workspace:*",
     "@types/node": "22.15.3",
     "@types/react": "19.1.0",
     "@types/react-dom": "19.1.1",

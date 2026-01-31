@@ -1,11 +1,23 @@
 import { View } from 'react-native';
-import LoginScreen from './auth/login';
-import RegisterScreen from './auth/register';
+import { useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import { LoadingView } from '@stay/ui';
+
 
 export default function App() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      router.replace('/onboarding');
+    }, 800);
+
+    return () => clearTimeout(timeoutId);
+  }, [router]);
+
   return (
     <View style={{ flex: 1 }}>
-      <RegisterScreen />
+      <LoadingView />
     </View>
   );
 }
