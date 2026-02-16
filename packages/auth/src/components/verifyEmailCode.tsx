@@ -1,5 +1,5 @@
 import { View, Text, TextInput, Pressable } from 'react-native';
-import { useVerifyEmailCodeStyles } from '../../../ui/verify-email-code/verifyEmailCodeStyles';
+import { useVerifyEmailCodeStyles } from '../../../ui/src/verify-email-code/verifyEmailCodeStyles';
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 const CODE_LENGTH = 6;

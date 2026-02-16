@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import baseStyles from '../../styles';
+import baseStyles from '../../../styles';
 import { useResponsiveSizes } from './hooks/useResponsiveSizes';
 
 const verifyEmailColors = {
