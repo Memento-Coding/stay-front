@@ -1,23 +1,25 @@
 import { View } from 'react-native';
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { LoadingView } from '@stay/ui';
+// import { LoadingView } from '@stay/ui';
+import { ForgotPasswordForm } from '@stay/auth';
 
 
 export default function App() {
-  const router = useRouter();
+  // const router = useRouter();
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      router.replace('/onboarding');
-    }, 800);
+  // useEffect(() => {
+  //   const timeoutId = setTimeout(() => {
+  //     router.replace('/onboarding');
+  //   }, 800);
 
-    return () => clearTimeout(timeoutId);
-  }, [router]);
+  //   return () => clearTimeout(timeoutId);
+  // }, [router]);
 
   return (
     <View style={{ flex: 1 }}>
-      <LoadingView />
+      {/* <LoadingView /> */}
+      <ForgotPasswordForm />
     </View>
   );
 }

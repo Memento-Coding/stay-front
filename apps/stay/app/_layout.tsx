@@ -1,9 +1,18 @@
 import { useEffect } from 'react';
 import { Slot, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { LDProvider } from '@launchdarkly/react-native-client-sdk';
 import { ldClient } from './launchdarkly';
+import { useFonts, Poppins_700Bold, Poppins_500Medium, Poppins_400Regular } from '@expo-google-fonts/poppins';
 
 export default function RootLayout() {
+
+  const [fontsLoaded] = useFonts({
+    Poppins_700Bold,
+    Poppins_500Medium,
+    Poppins_400Regular,
+  });
+
   useEffect(() => {
     ldClient.identify({
       kind: 'user',
@@ -11,8 +20,13 @@ export default function RootLayout() {
     });
   }, []);
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
     <LDProvider client={ldClient}>
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, title: 'Stay' }}>
         <Stack.Screen name="index" options={{ title: 'Stay' }} />
         <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />

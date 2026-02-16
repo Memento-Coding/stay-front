@@ -52,6 +52,32 @@ const styles = StyleSheet.create({
     // opcional
     borderWidth: 1,
     borderColor: '#E5E7EB',
+  },
+  iconContainerStyles: {
+    borderWidth: 1,
+    borderColor: colors.tertiary,
+  },
+  iconStyles: {
+    color: colors.tertiary,
+  },
+  paragraph: {
+    color: colors.surfaceOpacity,
+    fontFamily: 'Poppins_400Regular',
+  },
+  label: {
+    fontFamily: 'Poppins_500Medium',
+    color: colors.tertiary,
+  },
+  input: {
+    borderColor: colors.surfaceOpacity,
+    backgroundColor: colors.surface,
+    fontFamily: 'Poppins_400Regular',
+  },
+  buttonForm: {
+    backgroundColor: colors.tertiary,
+  },
+  backArrow: {
+    color: colors.surface,
   }
 });
 
