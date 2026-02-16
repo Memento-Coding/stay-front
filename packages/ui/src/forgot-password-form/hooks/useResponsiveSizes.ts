@@ -1,5 +1,4 @@
 import { useWindowDimensions } from 'react-native';
-import { text } from 'stream/consumers';
 
 const FIGMA_WIDTH = 375;
 const FIGMA_HEIGHT = 812;

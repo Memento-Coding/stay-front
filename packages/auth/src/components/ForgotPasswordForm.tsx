@@ -1,4 +1,4 @@
-import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable } from 'react-native';
 import LockImage from '../../../ui/src/assets/forgot-password-form/lock-reset-svgrepo-com.svg';
 import { useForgotPasswordFormStyles } from '../../../ui/src/forgot-password-form/resetPasswordFormStyles';
 

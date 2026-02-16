@@ -2,7 +2,8 @@ import { View } from 'react-native';
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 // import { LoadingView } from '@stay/ui';
-import { ForgotPasswordForm } from '@stay/auth';
+// import { ForgotPasswordForm } from '@stay/auth';
+import { VerifyEmailCode } from '@stay/auth';
 
 
 export default function App() {
@@ -19,7 +20,8 @@ export default function App() {
   return (
     <View style={{ flex: 1 }}>
       {/* <LoadingView /> */}
-      <ForgotPasswordForm />
+      {/* <ForgotPasswordForm /> */}
+      <VerifyEmailCode />
     </View>
   );
 }

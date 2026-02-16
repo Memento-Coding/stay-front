@@ -74,10 +74,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins_400Regular',
   },
   buttonForm: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: colors.primary,
   },
   backArrow: {
     color: colors.surface,
+  },
+  codeInput: {
+    color: colors.text.secondary,
+    fontFamily: 'Poppins_700Bold',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    borderColor: colors.surfaceOpacity,
+    backgroundColor: colors.surface,
   }
 });
 
