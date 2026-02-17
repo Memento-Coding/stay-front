@@ -6,7 +6,6 @@ export function useForgotPasswordFormStyles() {
     const sizes = useResponsiveSizes();
 
     return StyleSheet.create({
-        ...baseStyles,
         headerRow: {
             flexDirection: 'row',
             alignItems: 'center',
