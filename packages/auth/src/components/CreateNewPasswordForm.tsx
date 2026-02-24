@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { View, Text, TextInput, Pressable } from 'react-native';
+import { View, Text, TextInput, Pressable, ScrollView, Platform } from 'react-native';
 import { ChevronLeft, EyeOff, Eye, CheckCircle2 } from 'lucide-react-native';
 import { useCreateNewPasswordFormStyles } from '../../../ui/src/create-new-password-form/createNewPasswordFormStyles';
 
@@ -46,6 +46,13 @@ export function CreateNewPasswordForm() {
 
   return (
     <View style={styles.container}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+      >
       {/* Header */}
       <View style={styles.headerRow}>
         <Pressable>
@@ -148,7 +155,9 @@ export function CreateNewPasswordForm() {
         </View>
       </View>
 
-      {/* Submit button */}
+      </ScrollView>
+
+      {/* Submit button - fixed at bottom */}
       <View style={styles.buttonContainer}>
         <Pressable style={styles.button}>
           <Text style={styles.textButton}>Actualizar contraseña</Text>

@@ -159,7 +159,6 @@ export function useCreateNewPasswordFormStyles() {
             color: '#9CA3AF',
         },
         buttonContainer: {
-            flex: 1,
             justifyContent: 'flex-end',
         },
         button: {
