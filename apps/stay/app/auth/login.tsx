@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { LoginForm } from '@stay/auth';
 import { useRouter } from 'expo-router';
-import styles from '@stay/styles';
+import { containerStyles } from '@stay/styles';
 const googleIcon = require('../../assets/images/google.png');
 export default function LoginScreen() {
   const router = useRouter();
@@ -12,7 +12,7 @@ export default function LoginScreen() {
         flex: 1,
         paddingHorizontal: 24,
         justifyContent: 'center',
-        backgroundColor: styles.container.backgroundColor,
+        backgroundColor: containerStyles.base.backgroundColor,
       }}
     >
       <LoginForm

@@ -9,6 +9,7 @@ export const colors = {
   button: '#03113D',
   text: {
     primary: '#ffffff',
-    secondary: '#0000',
+    secondary: '#000000',
+    tertiary: '#7D848D',
   },
 } as const;

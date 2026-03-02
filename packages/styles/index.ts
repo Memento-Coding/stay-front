@@ -1,59 +1,31 @@
-import { StyleSheet } from 'react-native';
-import { colors } from './colors';
+/**
+ * @stay/styles - Sistema de diseño centralizado
+ * 
+ * Exportaciones principales:
+ * - tokens: Design tokens (spacing, typography, colors, etc.)
+ * - common: Estilos comunes reutilizables (buttons, text, containers, images)
+ * - features: Estilos específicos por feature (auth, onboarding, core)
+ * - colors: Paleta de colores
+ * 
+ * @example
+ * // Importación modular
+ * import { containerStyles, textStyles, buttonStyles } from '@stay/styles';
+ * import { spacing, typography, colors } from '@stay/styles/tokens';
+ * 
+ * @example
+ * // Importación por feature específico
+ * import { authStyles, onboardingStyles, coreStyles } from '@stay/styles';
+ */
 
-const styles = StyleSheet.create({
+// ===== DESIGN TOKENS =====
+export * from './tokens';
 
-  container: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
-  text: {
-    color: colors.text.primary,
-    fontFamily: 'Poppins_700Bold',
-  },
-  textButton: {
-    color: colors.text.primary,
-    fontFamily: 'Poppins_500Medium',
-    textAlign: 'center',
-  },
-  button: {
-    backgroundColor: colors.button,
-  },
-  pagerView: {
-    flex: 1,
-  },
-  image: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    opacity: 0.8
-  },
-  selectedDot : {
-    color: colors.button
-  },
-  unselectedDot : {
-    color: colors.surfaceOpacity,
-  },
-  btnLogin: {
-    backgroundColor: colors.secondary,
-  },
-  title: {
-    color: colors.text.primary,
-  },
-  googleButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#FFFFFF',
+// ===== COMMON STYLES =====
+export * from './common';
 
-    justifyContent: 'center',
-    alignItems: 'center',
+// ===== FEATURE STYLES =====
+export * from './features';
 
-    // opcional
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  }
-});
-
-export default styles;
+// ===== COLORS =====
+export { colors } from './colors';
 

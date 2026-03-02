@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock } from 'lucide-react-native';
-import styles from '@stay/styles';
+import { textStyles, authStyles } from '@stay/styles';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -22,13 +22,13 @@ export function LoginForm({
     <View style={{ gap: 16 }}>
       {/* Encabezado */}
       <View style={{ alignItems: 'center', marginBottom: 32 }}>
-        <Text variant="heading" style={styles.title}>
+        <Text variant="heading" style={textStyles.title}>
           Inicia sesión ahora
         </Text>
 
         <Text
           variant="body"
-          style={[styles.title, { textAlign: 'center', marginTop: 41 }]}
+          style={[textStyles.title, { textAlign: 'center', marginTop: 41 }]}
         >
           Por favor inicia sesión para continuar en nuestra aplicación
         </Text>
@@ -53,7 +53,7 @@ export function LoginForm({
         <View style={{ alignItems: 'flex-end' }}>
           <Text
             variant="caption"
-            style={styles.text}
+            style={textStyles.base}
             onPress={onForgotPasswordPress}
           >
             ¿Olvidaste tu contraseña?
@@ -63,21 +63,21 @@ export function LoginForm({
 
       {/* Botón */}
       <View style={{ marginTop: 24 }}>
-        <Button onPress={onSubmit} style={styles.btnLogin}>
+        <Button onPress={onSubmit} style={authStyles.btnLogin}>
           Iniciar sesión
         </Button>
       </View>
 
       {/* Footer */}
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
-        <Text variant="body" style={styles.title}>
+        <Text variant="body" style={textStyles.title}>
           ¿No tienes una cuenta?{' '}
-          <Text style={styles.text} onPress={onRegisterPress}>
+          <Text style={textStyles.base} onPress={onRegisterPress}>
             Regístrate
           </Text>
         </Text>
 
-        <Text variant="caption" style={styles.title}>
+        <Text variant="caption" style={textStyles.title}>
           O conéctate
         </Text>
 

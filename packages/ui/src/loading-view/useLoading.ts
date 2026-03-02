@@ -1,9 +1,9 @@
-import styles from "../../../styles";
+import { containerStyles } from "@stay/styles";
 import { StyleSheet } from "react-native";
 
 export const loadingStyles = StyleSheet.create({
   container: {
-    backgroundColor: styles.container.backgroundColor,
+    backgroundColor: containerStyles.base.backgroundColor,
     flex: 1,
   },
   image: {

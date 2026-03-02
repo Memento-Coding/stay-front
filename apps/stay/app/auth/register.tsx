@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { RegisterForm } from '@stay/auth';
-import styles from '@stay/styles';
+import { containerStyles } from '@stay/styles';
 
 const googleIcon = require('../../assets/images/google.png');
 
@@ -11,7 +11,7 @@ export default function RegisterScreen() {
         flex: 1,
         paddingHorizontal: 24,
         justifyContent: 'center',
-        backgroundColor: styles.container.backgroundColor,
+        backgroundColor: containerStyles.base.backgroundColor,
       }}
     >
       <RegisterForm
