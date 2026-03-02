@@ -52,7 +52,41 @@ const styles = StyleSheet.create({
     // opcional
     borderWidth: 1,
     borderColor: '#E5E7EB',
-  }
+  },
+  header: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  welcomeText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.text.primary,
+  },
+  welcomeSubText: {
+    fontSize: 18,
+    color: colors.text.tertiary,
+    marginBottom: 20,
+  },
+  titleHeader: {
+    fontSize: 36,
+    color: colors.text.primary,
+    fontWeight: 'bold',
+    flex: 1, 
+    textAlign: 'center'
+  },
+  avatar: {
+    borderRadius: 25,
+    backgroundColor: colors.surfaceOpacity,
+  },
+  containerCore: {
+    flex: 1,
+    paddingTop: 10,
+    paddingHorizontal: 20,
+    backgroundColor: colors.background,
+  },
 });
 
 export default styles;

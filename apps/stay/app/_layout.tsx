@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Slot, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { LDProvider } from '@launchdarkly/react-native-client-sdk';
 import { ldClient } from './launchdarkly';
 
@@ -18,6 +18,7 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />
         <Stack.Screen name="auth/login" options={{ title: 'Login' }} />
         <Stack.Screen name="auth/register" options={{ title: 'Register' }} />
+        <Stack.Screen name="core/index" options={{ title: 'Home' }} />
       </Stack>
     </LDProvider>
   );
