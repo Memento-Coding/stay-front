@@ -1,12 +1,18 @@
 import { StyleSheet } from 'react-native';
-import baseStyles from '../../../styles';
+import { containerStyles, textStyles, buttonStyles, imageStyles, onboardingStyles } from '@stay/styles';
 import { useResponsiveSizes } from './hooks/useResponsiveSizes';
 
 export function useOnboardingStyles() {
     const sizes = useResponsiveSizes();
 
     return StyleSheet.create({
-        ...baseStyles,
+        // Estilos base reutilizados
+        container: containerStyles.base,
+        pagerView: containerStyles.pagerView,
+        image: imageStyles.base,
+        text: textStyles.base,
+        
+        // Estilos específicos de onboarding
         imageContainer: {
             width: '100%',
             height: sizes.image.height,
@@ -14,7 +20,7 @@ export function useOnboardingStyles() {
             alignItems: 'center',
         },
         title: {
-            ...baseStyles.text,
+            ...textStyles.base,
             position: 'absolute',
             top: sizes.title.top,
             left: sizes.title.left,
@@ -24,7 +30,7 @@ export function useOnboardingStyles() {
             height: sizes.title.height,
         },
         button: {
-            ...baseStyles.button,
+            ...buttonStyles.base,
             position: 'absolute',
             justifyContent: 'center',
             alignItems: 'center',
@@ -35,7 +41,6 @@ export function useOnboardingStyles() {
             borderRadius: sizes.button.borderRadius,
             gap: sizes.button.gap,
             bottom: sizes.button.bottom,
-
         },
         pagination: {
             position: 'absolute',
@@ -51,8 +56,11 @@ export function useOnboardingStyles() {
             marginHorizontal: sizes.paginationDots.spacing / 2,
         },
         textButton: {
-            ...baseStyles.textButton,
+            ...textStyles.button,
             fontSize: sizes.textButtonSize.fontSize,
         },
+        // Estilos de paginación
+        selectedDot: onboardingStyles.selectedDot,
+        unselectedDot: onboardingStyles.unselectedDot,
     });
 }

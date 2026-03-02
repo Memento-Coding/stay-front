@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock, User } from 'lucide-react-native';
-import styles from '@stay/styles';
+import { textStyles, authStyles } from '@stay/styles';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -20,13 +20,13 @@ export function RegisterForm({
     <View style={{ gap: 16 }}>
       {/* Encabezado */}
       <View style={{ alignItems: 'center', marginBottom: 32 }}>
-        <Text variant="heading" style={styles.title}>
+        <Text variant="heading" style={textStyles.title}>
           Regístrate ahora
         </Text>
 
         <Text
           variant="body"
-          style={[styles.title, { textAlign: 'center', marginTop: 16 }]}
+          style={[textStyles.title, { textAlign: 'center', marginTop: 16 }]}
         >
           Por favor completa los datos y crea tu cuenta
         </Text>
@@ -54,28 +54,28 @@ export function RegisterForm({
           secureTextEntry
         />
 
-        <Text variant="caption" style={styles.text}>
+        <Text variant="caption" style={textStyles.base}>
           La contraseña debe tener al menos 8 caracteres
         </Text>
       </View>
 
       {/* Botón */}
       <View style={{ marginTop: 24 }}>
-        <Button onPress={onSubmit} style={styles.btnLogin}>
+        <Button onPress={onSubmit} style={authStyles.btnLogin}>
           Registrarse
         </Button>
       </View>
 
       {/* Footer */}
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
-        <Text variant="body" style={styles.title}>
+        <Text variant="body" style={textStyles.title}>
           ¿Ya tienes una cuenta?{' '}
-          <Text style={styles.text} onPress={onLoginPress}>
+          <Text style={textStyles.base} onPress={onLoginPress}>
             Inicia sesión
           </Text>
         </Text>
 
-        <Text variant="caption" style={styles.title}>
+        <Text variant="caption" style={textStyles.title}>
           O continúa con
         </Text>
 
