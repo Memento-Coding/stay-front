@@ -1,11 +1,10 @@
 import { View, ScrollView, Pressable } from 'react-native';
-import { Text, InputSearch } from '@stay/ui';
+import { Text, InputSearch, SegmentedTabs } from '@stay/ui';
 import { supportStyles } from '@stay/styles';
 import { colors } from '@stay/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { Filter, Plus } from 'lucide-react-native';
-import SegmentedControl from '../../components/SegmentedControl';
 import TicketRow from '../../components/TicketRow';
 import {
   SUPPORT_SEGMENTS,
@@ -40,10 +39,12 @@ export default function SupportScreen() {
       </View>
 
       {/* Segmented Control */}
-      <SegmentedControl
-        segments={SUPPORT_SEGMENTS}
-        activeSegment={activeSegment}
-        onSegmentPress={(key) => setActiveSegment(key as SupportSegment)}
+      <SegmentedTabs
+        tabs={SUPPORT_SEGMENTS}
+        activeTab={activeSegment}
+        onTabPress={(key) => setActiveSegment(key as SupportSegment)}
+        variant="filled"
+        containerStyle={supportStyles.segmentedContainer}
       />
 
       {/* Ticket List */}

@@ -248,6 +248,10 @@ export const placeDetailStyles = StyleSheet.create({
     borderTopColor: colors.border,
   },
 
+  ctaButton: {
+    flex: 1,
+  },
+
   // Tabs row (Opiniones, Guardar, Compartir)
   tabsRow: {
     flexDirection: 'row',

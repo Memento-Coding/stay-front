@@ -5,5 +5,8 @@ export * from './components/ui/text';
 export * from './components/ui/view';
 export * from './components/ui/input';
 export * from './components/ui/InputSearch';
+export * from './components/ui/segmented-tabs';
+export * from './components/ui/auth-input';
+export * from './components/ui/otp-input';
 export { LoadingView } from './loading-view/loading-view';
 export { useOnboardingStyles } from './on-boarding-view/onBoardingStyles';

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { Menu, Plus } from 'lucide-react-native';
 import { colors } from '@stay/styles';
-import SubNavTabs from '../../../components/SubNavTabs';
+import { SegmentedTabs } from '@stay/ui';
 import TripCard from '../../../components/TripCard';
 import {
   TRIP_TABS,
@@ -32,10 +32,11 @@ export default function TripsScreen() {
       </View>
 
       {/* Sub-nav tabs */}
-      <SubNavTabs
+      <SegmentedTabs
         tabs={TRIP_TABS}
         activeTab={activeTab}
         onTabPress={(key) => setActiveTab(key as TripTab)}
+        containerStyle={tripsStyles.subNavContainer}
       />
 
       {/* Content */}

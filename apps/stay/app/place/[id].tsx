@@ -138,7 +138,7 @@ export default function PlaceDetailScreen() {
 
       {/* Sticky CTA Button */}
       <View style={placeDetailStyles.ctaContainer}>
-        <Button onPress={() => {}} icon={Plus} style={{ flex: 1 }}>
+        <Button onPress={() => {}} icon={Plus} style={placeDetailStyles.ctaButton}>
           AGREGAR A MI VIAJE
         </Button>
       </View>

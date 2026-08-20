@@ -1,12 +1,11 @@
 import { View, Pressable, ScrollView } from 'react-native';
-import { Text, Button } from '@stay/ui';
+import { Text, Button, OTPInput } from '@stay/ui';
 import { authStyles } from '@stay/styles';
 import { colors } from '@stay/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronLeft } from 'lucide-react-native';
-import OTPInput from '../../components/auth/OTPInput';
 
 export default function VerifyCodeScreen() {
   const router = useRouter();
