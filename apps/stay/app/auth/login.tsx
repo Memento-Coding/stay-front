@@ -1,20 +1,15 @@
 import { View } from 'react-native';
 import { LoginForm } from '@stay/auth';
 import { useRouter } from 'expo-router';
-import { containerStyles } from '@stay/styles';
+import { authStyles } from '@stay/styles';
+
 const googleIcon = require('../../assets/images/google.png');
+
 export default function LoginScreen() {
   const router = useRouter();
 
   return (
-    <View
-      style={{
-        flex: 1,
-        paddingHorizontal: 24,
-        justifyContent: 'center',
-        backgroundColor: containerStyles.base.backgroundColor,
-      }}
-    >
+    <View style={authStyles.container}>
       <LoginForm
         googleIcon={googleIcon}
         onSubmit={() => {
