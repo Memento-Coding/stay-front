@@ -20,6 +20,8 @@ export default function RootLayout() {
         <Stack.Screen name="auth/register" options={{ title: 'Register' }} />
         <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
         <Stack.Screen name="place/[id]" options={{ title: 'Detalle' }} />
+        <Stack.Screen name="support/index" options={{ title: 'Soporte' }} />
+        <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />
         <Stack.Screen name="core/index" options={{ title: 'Home' }} />
       </Stack>
     </LDProvider>
