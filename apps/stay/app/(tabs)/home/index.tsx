@@ -1,0 +1,135 @@
+import { View, ScrollView, Image } from 'react-native';
+import { Text, InputSearch } from '@stay/ui';
+import { homeStyles } from '@stay/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { Menu, Calendar } from 'lucide-react-native';
+import { colors } from '@stay/styles';
+import CategoryChip from '../../../components/CategoryChip';
+import EventCard from '../../../components/EventCard';
+import PromoCard from '../../../components/PromoCard';
+import ExperienceCard from '../../../components/ExperienceCard';
+import {
+  CATEGORIES,
+  EVENTS,
+  PROMOS,
+  EXPERIENCES,
+} from '../../../utils/home/mockData';
+
+export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  return (
+    <SafeAreaView style={homeStyles.container}>
+      <ScrollView
+        style={homeStyles.container}
+        contentContainerStyle={homeStyles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={homeStyles.header}>
+          <View style={homeStyles.headerLeft}>
+            <Menu size={24} color={colors.text.primary} />
+            <Text style={homeStyles.headerLogo}>STAY</Text>
+          </View>
+          <Image
+            source={{ uri: 'https://i.pravatar.cc/100' }}
+            style={homeStyles.headerAvatar}
+          />
+        </View>
+
+        {/* Search */}
+        <InputSearch
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Buscar restaurantes, eventos..."
+        />
+
+        {/* Greeting */}
+        <Text style={homeStyles.greeting}>
+          Hola, ¿a dónde te gustaría ir hoy?
+        </Text>
+
+        {/* Categories */}
+        <View style={homeStyles.sectionHeader}>
+          <Text style={homeStyles.sectionLink}>CATEGORÍAS</Text>
+          <Text style={homeStyles.sectionLink}>Ver todo</Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={homeStyles.categoriesRow}
+        >
+          {CATEGORIES.map((category) => (
+            <CategoryChip
+              key={category.id}
+              label={category.label}
+              icon={category.icon}
+              isActive={activeCategory === category.id}
+              onPress={() => setActiveCategory(category.id)}
+            />
+          ))}
+        </ScrollView>
+
+        {/* Events */}
+        <View style={homeStyles.sectionHeader}>
+          <Text style={homeStyles.sectionTitle}>Eventos Próximos</Text>
+          <View style={homeStyles.sectionLinkRow}>
+            <Calendar size={14} color={colors.primary} />
+            <Text style={homeStyles.sectionLink}>Calendario</Text>
+          </View>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={homeStyles.eventsRow}
+        >
+          {EVENTS.map((event) => (
+            <EventCard
+              key={event.id}
+              title={event.title}
+              location={event.location}
+              image={event.image}
+              badge={event.badge}
+            />
+          ))}
+        </ScrollView>
+
+        {/* Promos */}
+        <View style={homeStyles.sectionHeader}>
+          <Text style={homeStyles.sectionTitle}>Promociones Exclusivas</Text>
+        </View>
+
+        {PROMOS.map((promo) => (
+          <PromoCard
+            key={promo.id}
+            badge={promo.badge}
+            discount={promo.discount}
+            description={promo.description}
+            image={promo.image}
+          />
+        ))}
+
+        {/* Experiences */}
+        <View style={homeStyles.sectionHeader}>
+          <Text style={homeStyles.sectionTitle}>Experiencias Destacadas</Text>
+          <Text style={homeStyles.sectionLink}>Ver todas</Text>
+        </View>
+
+        <View style={homeStyles.experiencesRow}>
+          {EXPERIENCES.map((exp) => (
+            <ExperienceCard
+              key={exp.id}
+              title={exp.title}
+              subtitle={exp.subtitle}
+              image={exp.image}
+            />
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

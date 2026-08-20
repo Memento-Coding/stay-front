@@ -1,3 +1,4 @@
 export { authStyles } from './auth';
 export { onboardingStyles } from './onboarding';
 export { coreStyles } from './core';
+export { homeStyles } from './home';
