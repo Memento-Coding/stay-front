@@ -90,6 +90,7 @@ export default function HomeScreen() {
           {EVENTS.map((event) => (
             <EventCard
               key={event.id}
+              id={event.id}
               title={event.title}
               location={event.location}
               image={event.image}
@@ -123,6 +124,7 @@ export default function HomeScreen() {
           {EXPERIENCES.map((exp) => (
             <ExperienceCard
               key={exp.id}
+              id={exp.id}
               title={exp.title}
               subtitle={exp.subtitle}
               image={exp.image}
