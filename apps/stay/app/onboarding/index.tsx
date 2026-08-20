@@ -1,6 +1,5 @@
-import { View, Text, Image, Pressable } from 'react-native';
-import { useOnboardingStyles } from '../../../../packages/ui/src/on-boarding-view/onBoardingStyles';
-// import { Button } from 'ui';
+import { View, Text, Image } from 'react-native';
+import { useOnboardingStyles, Button } from '@stay/ui';
 import PagerView from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
@@ -46,12 +45,13 @@ export default function App() {
               <PaginationDots count={TOTAL_SLIDES} activeIndex={currentPage} />
             </View>
 
-            <Pressable 
+            <Button 
               style={styles.button} 
+              textStyle={styles.textButton}
               onPress={() => goToNextPage(currentPage)}
             >
-              <Text style={styles.textButton}>{slide.buttonText}</Text>
-            </Pressable>
+              {slide.buttonText}
+            </Button>
           </View>
         ))}
       </PagerView>

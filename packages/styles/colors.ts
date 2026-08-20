@@ -7,6 +7,7 @@ export const colors = {
   surfaceOpacity: '#ffffff99',
   error: '#b00020',
   button: '#03113D',
+  border: '#E5E7EB',
   text: {
     primary: '#ffffff',
     secondary: '#000000',
