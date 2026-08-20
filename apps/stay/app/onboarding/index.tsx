@@ -18,7 +18,7 @@ export default function OnboardingScreen() {
       pagerRef.current?.setPage(currentPage + 1);
     } else {
       // Navigate to core view
-      router.push('/(tabs)/home')
+      router.push('/auth/login')
     }
   };
 

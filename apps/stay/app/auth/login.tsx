@@ -12,12 +12,9 @@ export default function LoginScreen() {
     <View style={authStyles.container}>
       <LoginForm
         googleIcon={googleIcon}
-        onSubmit={() => {
-          console.log('login');
-        }}
-        onRegisterPress={() => {
-            
-        }}
+        onSubmit={() => router.push('/(tabs)/home')}
+        onRegisterPress={() => router.push('/auth/register')}
+        onForgotPasswordPress={() => router.push('/auth/forgot-password')}
       />
     </View>
   );
