@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { View, Text } from "react-native";
-import { InputSearch } from "@stay/ui";
+import { View } from "react-native";
+import { InputSearch, Text } from "@stay/ui";
 import { containerStyles, textStyles, coreStyles } from "@stay/styles";
 import AccountIcon from "../../assets/images/account-svgrepo-com.svg";
 import { SafeAreaView } from "react-native-safe-area-context";

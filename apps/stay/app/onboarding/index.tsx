@@ -1,5 +1,5 @@
-import { View, Text, Image } from 'react-native';
-import { useOnboardingStyles, Button } from '@stay/ui';
+import { View, Image } from 'react-native';
+import { useOnboardingStyles, Button, Text } from '@stay/ui';
 import PagerView from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
@@ -8,7 +8,7 @@ import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constant
 import { router } from 'expo-router';
 
 
-export default function App() {
+export default function OnboardingScreen() {
   const styles = useOnboardingStyles();
   const pagerRef = useRef<PagerView>(null);
   const [currentPage, setCurrentPage] = useState(0);
