@@ -1,6 +1,5 @@
-import { View, Text, Image, Pressable } from 'react-native';
-import { useOnboardingStyles } from '../../../../packages/ui/src/on-boarding-view/onBoardingStyles';
-// import { Button } from 'ui';
+import { View, Image } from 'react-native';
+import { useOnboardingStyles, Button, Text } from '@stay/ui';
 import PagerView from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRef, useState } from 'react';
@@ -9,7 +8,7 @@ import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constant
 import { router } from 'expo-router';
 
 
-export default function App() {
+export default function OnboardingScreen() {
   const styles = useOnboardingStyles();
   const pagerRef = useRef<PagerView>(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -19,7 +18,7 @@ export default function App() {
       pagerRef.current?.setPage(currentPage + 1);
     } else {
       // Navigate to core view
-      router.push('/core')
+      router.push('/auth/login')
     }
   };
 
@@ -46,12 +45,13 @@ export default function App() {
               <PaginationDots count={TOTAL_SLIDES} activeIndex={currentPage} />
             </View>
 
-            <Pressable 
+            <Button 
               style={styles.button} 
+              textStyle={styles.textButton}
               onPress={() => goToNextPage(currentPage)}
             >
-              <Text style={styles.textButton}>{slide.buttonText}</Text>
-            </Pressable>
+              {slide.buttonText}
+            </Button>
           </View>
         ))}
       </PagerView>

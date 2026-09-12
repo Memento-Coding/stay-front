@@ -6,13 +6,12 @@ import {
   TextStyle,
   View,
   ViewStyle,
-  GestureResponderEvent,
 } from 'react-native';
 //@ts-ignore
 import SearchIcon from "../../assets/search.svg";
 //@ts-ignore
 import CancelIcon from "../../assets/cancel.svg";
-import { colors } from '../../../../styles/colors';
+import { useColor } from '../../hooks/useColor';
 
 interface InputSearchProps extends Omit<TextInputProps, 'style'> {
   value: string;
@@ -44,6 +43,15 @@ export const InputSearch = forwardRef<TextInput, InputSearchProps>(
   ) => {
     const [internalValue, setInternalValue] = useState(value);
     const [isFocused, setIsFocused] = useState(false);
+
+    // Colores del tema
+    const borderColor = useColor('border');
+    const cardColor = useColor('card');
+    const blueColor = useColor('blue');
+    const mutedColor = useColor('muted');
+    const foregroundColor = useColor('foreground');
+    const mutedForegroundColor = useColor('mutedForeground');
+    const inputBgColor = useColor('input');
 
     // Sync con prop externa
     useEffect(() => {
@@ -92,7 +100,7 @@ export const InputSearch = forwardRef<TextInput, InputSearchProps>(
             {
               padding: 4,
               borderRadius: 999,
-              backgroundColor: pressed ? '#E5E7EB' : 'transparent',
+              backgroundColor: pressed ? inputBgColor : 'transparent',
             },
           ]}
         >
@@ -113,12 +121,32 @@ export const InputSearch = forwardRef<TextInput, InputSearchProps>(
     );
 
     return (
-      <View style={[styles.container, containerStyle]}>
+      <View style={[{ width: '100%' } as ViewStyle, containerStyle]}>
         <Pressable
           style={[
-            styles.inputContainer,
-            isFocused && styles.focusedContainer,
-            disabled && styles.disabledContainer,
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderWidth: 1,
+              borderColor: borderColor,
+              borderRadius: 14,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              backgroundColor: cardColor,
+            } as ViewStyle,
+            isFocused && {
+              borderColor: blueColor,
+              backgroundColor: cardColor,
+              shadowColor: blueColor,
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              elevation: 2,
+            } as ViewStyle,
+            disabled && {
+              backgroundColor: mutedColor,
+              opacity: 0.6,
+            } as ViewStyle,
           ]}
           onPress={() => {
             if (!disabled && ref && 'current' in ref && ref.current) {
@@ -127,20 +155,28 @@ export const InputSearch = forwardRef<TextInput, InputSearchProps>(
           }}
           disabled={disabled}
         >
-          <View style={styles.icon}>{searchIcon}</View>
+          <View style={{ marginRight: 8 }}>{searchIcon}</View>
 
           <TextInput
             ref={ref}
-            style={[styles.input, inputStyle]}
+            style={[
+              {
+                flex: 1,
+                fontSize: 16,
+                color: foregroundColor,
+                paddingVertical: 4,
+              } as TextStyle,
+              inputStyle,
+            ]}
             value={internalValue}
             onChangeText={handleChangeText}
             onFocus={handleFocus}
             onBlur={handleBlur}
             placeholder={placeholder}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={mutedForegroundColor}
             editable={!disabled}
             returnKeyType="search"
-            selectionColor={colors.primary}
+            selectionColor={blueColor}
             {...props}
           />
 
@@ -150,41 +186,3 @@ export const InputSearch = forwardRef<TextInput, InputSearchProps>(
     );
   }
 );
-
-const styles = {
-  container: {
-    width: '100%',
-  } as ViewStyle,
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: '#F7F7F9',
-  } as ViewStyle,
-  focusedContainer: {
-    borderColor: '#3B82F6',
-    backgroundColor: '#F0F9FF',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  } as ViewStyle,
-  disabledContainer: {
-    backgroundColor: '#F3F4F6',
-    opacity: 0.6,
-  } as ViewStyle,
-  icon: {
-    marginRight: 8,
-  } as ViewStyle,
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: '#111827',
-    paddingVertical: 4,
-  } as TextStyle,
-};

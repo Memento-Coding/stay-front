@@ -18,6 +18,13 @@ export default function RootLayout() {
         <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />
         <Stack.Screen name="auth/login" options={{ title: 'Login' }} />
         <Stack.Screen name="auth/register" options={{ title: 'Register' }} />
+        <Stack.Screen name="auth/forgot-password" options={{ title: 'Forgot Password' }} />
+        <Stack.Screen name="auth/verify-code" options={{ title: 'Verify Code' }} />
+        <Stack.Screen name="auth/reset-password" options={{ title: 'Reset Password' }} />
+        <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
+        <Stack.Screen name="place/[id]" options={{ title: 'Detalle' }} />
+        <Stack.Screen name="support/index" options={{ title: 'Soporte' }} />
+        <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />
         <Stack.Screen name="core/index" options={{ title: 'Home' }} />
       </Stack>
     </LDProvider>
