@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock } from 'lucide-react-native';
@@ -7,9 +8,11 @@ import type { ImageSourcePropType } from 'react-native';
 
 type LoginFormProps = {
   googleIcon: ImageSourcePropType;
-  onSubmit?: () => void;
+  onSubmit?: (correo_electronico: string, contrasena: string) => void;
   onRegisterPress?: () => void;
   onForgotPasswordPress?: () => void;
+  loading?: boolean;
+  errorMessage?: string;
 };
 
 export function LoginForm({
@@ -17,7 +20,23 @@ export function LoginForm({
   onSubmit,
   onRegisterPress,
   onForgotPasswordPress,
+  loading = false,
+  errorMessage,
 }: LoginFormProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [touched, setTouched] = useState(false);
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const passwordValid = password.length >= 6;
+  const canSubmit = emailValid && passwordValid && !loading;
+
+  const handleSubmit = () => {
+    setTouched(true);
+    if (!emailValid || !passwordValid) return;
+    onSubmit?.(email.trim(), password);
+  };
+
   return (
     <View style={{ gap: 16 }}>
       {/* Encabezado */}
@@ -25,7 +44,6 @@ export function LoginForm({
         <Text variant="heading" style={textStyles.title}>
           Inicia sesión ahora
         </Text>
-
         <Text
           variant="body"
           style={[textStyles.title, { textAlign: 'center', marginTop: 41 }]}
@@ -41,15 +59,27 @@ export function LoginForm({
           placeholder="juan@example.com"
           icon={Mail}
           keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={email}
+          onChangeText={setEmail}
+          editable={!loading}
+          error={touched && !emailValid ? 'Ingresa un correo válido' : undefined}
         />
-
         <Input
           label="Password"
           placeholder="********"
           icon={Lock}
           secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+          editable={!loading}
+          error={
+            touched && !passwordValid
+              ? 'La contraseña debe tener al menos 6 caracteres'
+              : undefined
+          }
         />
-
         <View style={{ alignItems: 'flex-end' }}>
           <Text
             variant="caption"
@@ -61,9 +91,21 @@ export function LoginForm({
         </View>
       </View>
 
+      {/* Error de la API */}
+      {errorMessage ? (
+        <Text variant="caption" style={{ color: '#ff5a5f', textAlign: 'center' }}>
+          {errorMessage}
+        </Text>
+      ) : null}
+
       {/* Botón */}
       <View style={{ marginTop: 24 }}>
-        <Button onPress={onSubmit} style={authStyles.btnLogin}>
+        <Button
+          onPress={handleSubmit}
+          style={authStyles.btnLogin}
+          loading={loading}
+          disabled={!canSubmit}
+        >
           Iniciar sesión
         </Button>
       </View>
@@ -76,11 +118,9 @@ export function LoginForm({
             Regístrate
           </Text>
         </Text>
-
         <Text variant="caption" style={textStyles.title}>
           O conéctate
         </Text>
-
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
           <GoogleButton icon={googleIcon} />
         </View>

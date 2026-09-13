@@ -10,6 +10,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@stay/query": "workspace:*",
+    "@stay/store": "workspace:*",
     "@stay/styles": "workspace:*",
     "@stay/ui": "workspace:*",
     "expo-constants": "~18.0.9",
