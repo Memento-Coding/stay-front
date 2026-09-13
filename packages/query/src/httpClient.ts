@@ -1,4 +1,19 @@
+import axios, {
+  AxiosError,
+  type AxiosInstance,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 import { useAuthStore } from '@stay/store';
+
+// Extiende la config de axios con nuestra bandera `skipAuth` mediante
+// module augmentation, para no colisionar con los tipos internos.
+// (No usamos `auth` porque axios ya lo reserva para Basic Auth.)
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /** Si es true, no adjunta el token de autenticación. Default: false. */
+    skipAuth?: boolean;
+  }
+}
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
 
@@ -11,6 +26,55 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+
+/**
+ * Instancia de axios compartida por toda la app.
+ * - baseURL desde EXPO_PUBLIC_API_URL.
+ * - JSON por defecto.
+ */
+export const apiClient: AxiosInstance = axios.create({
+  baseURL: API_URL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 20000,
+});
+
+// Request interceptor: inyecta el accessToken del authStore como Bearer,
+// salvo que la petición marque auth:false.
+apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (!config.skipAuth) {
+    const token = useAuthStore.getState().tokens?.accessToken;
+    if (token) {
+      config.headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+  return config;
+});
+
+// Response interceptor: normaliza cualquier error a ApiError.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError) => {
+    // Sin baseURL configurada, axios falla al construir la URL.
+    if (!API_URL) {
+      return Promise.reject(new ApiError('EXPO_PUBLIC_API_URL no está configurada', 0));
+    }
+
+    // Respuesta del servidor con status de error.
+    if (error.response) {
+      const data = (error.response.data ?? {}) as Record<string, unknown>;
+      const msg =
+        (typeof data.error === 'string' && data.error) ||
+        (typeof data.message === 'string' && data.message) ||
+        'Ocurrió un error inesperado';
+      return Promise.reject(new ApiError(msg, error.response.status));
+    }
+
+    // No hubo respuesta (red caída, timeout, DNS, etc.).
+    return Promise.reject(
+      new ApiError('No se pudo conectar con el servidor. Revisa tu conexión.', 0),
+    );
+  },
+);
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -26,58 +90,21 @@ export interface RequestOptions {
 }
 
 /**
- * Cliente HTTP genérico basado en fetch.
- * - Antepone EXPO_PUBLIC_API_URL.
- * - Serializa/deserializa JSON.
- * - Inyecta el accessToken del authStore como Bearer (salvo auth:false).
- * - Normaliza errores a ApiError.
+ * Helper genérico sobre la instancia de axios.
+ * Mantiene una firma simple y devuelve directamente el cuerpo tipado.
+ * Los errores ya llegan normalizados a ApiError por el interceptor.
  */
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, headers = {}, auth = true, signal } = options;
+  const { method = 'GET', body, headers, auth = true, signal } = options;
 
-  if (!API_URL) {
-    throw new ApiError('EXPO_PUBLIC_API_URL no está configurada', 0);
-  }
+  const response = await apiClient.request<T>({
+    url: path,
+    method,
+    data: body,
+    headers,
+    signal,
+    skipAuth: !auth,
+  });
 
-  const finalHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...headers,
-  };
-
-  if (auth) {
-    const token = useAuthStore.getState().tokens?.accessToken;
-    if (token) {
-      finalHeaders.Authorization = `Bearer ${token}`;
-    }
-  }
-
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}`, {
-      method,
-      headers: finalHeaders,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal,
-    });
-  } catch {
-    throw new ApiError('No se pudo conectar con el servidor. Revisa tu conexión.', 0);
-  }
-
-  let data: unknown = null;
-  try {
-    data = await res.json();
-  } catch {
-    // respuesta sin cuerpo JSON
-  }
-
-  if (!res.ok) {
-    const record = (data ?? {}) as Record<string, unknown>;
-    const msg =
-      (typeof record.error === 'string' && record.error) ||
-      (typeof record.message === 'string' && record.message) ||
-      'Ocurrió un error inesperado';
-    throw new ApiError(msg, res.status);
-  }
-
-  return data as T;
+  return response.data;
 }

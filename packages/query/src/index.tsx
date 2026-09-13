@@ -1,6 +1,6 @@
 export { queryClient } from './queryClient';
 export { QueryProvider } from './QueryProvider';
-export { apiFetch, ApiError } from './httpClient';
+export { apiFetch, apiClient, ApiError } from './httpClient';
 export type { RequestOptions } from './httpClient';
 
 // Re-export de los hooks principales de TanStack Query para consumo
