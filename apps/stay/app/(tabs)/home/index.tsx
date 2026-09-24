@@ -1,4 +1,4 @@
-import { View, ScrollView, Image } from 'react-native';
+import { View, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { Text, InputSearch } from '@stay/ui';
 import { homeStyles } from '@stay/styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,16 +9,16 @@ import CategoryChip from '../../../components/CategoryChip';
 import EventCard from '../../../components/EventCard';
 import PromoCard from '../../../components/PromoCard';
 import ExperienceCard from '../../../components/ExperienceCard';
-import {
-  CATEGORIES,
-  EVENTS,
-  PROMOS,
-  EXPERIENCES,
-} from '../../../utils/home/mockData';
+import { CATEGORIES, PROMOS } from '../../../utils/home/mockData';
+import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
+import { useEventosView } from '../../../hooks/useEventosView';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  const propiedades = usePropiedadesView();
+  const eventos = useEventosView();
 
   return (
     <SafeAreaView style={homeStyles.container}>
@@ -82,22 +82,32 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={homeStyles.eventsRow}
-        >
-          {EVENTS.map((event) => (
-            <EventCard
-              key={event.id}
-              id={event.id}
-              title={event.title}
-              location={event.location}
-              image={event.image}
-              badge={event.badge}
-            />
-          ))}
-        </ScrollView>
+        {eventos.isLoading ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : eventos.items.length === 0 ? (
+          <Text style={homeStyles.eventCardLocation}>
+            {eventos.isError
+              ? 'No pudimos cargar los eventos.'
+              : 'No hay eventos próximos.'}
+          </Text>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={homeStyles.eventsRow}
+          >
+            {eventos.items.map((event) => (
+              <EventCard
+                key={event.id}
+                id={event.id}
+                title={event.title}
+                location={event.location}
+                image={event.image}
+                badge={event.badge}
+              />
+            ))}
+          </ScrollView>
+        )}
 
         {/* Promos */}
         <View style={homeStyles.sectionHeader}>
@@ -114,23 +124,33 @@ export default function HomeScreen() {
           />
         ))}
 
-        {/* Experiences */}
+        {/* Experiences (Alojamientos) */}
         <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Experiencias Destacadas</Text>
+          <Text style={homeStyles.sectionTitle}>Alojamientos Destacados</Text>
           <Text style={homeStyles.sectionLink}>Ver todas</Text>
         </View>
 
-        <View style={homeStyles.experiencesRow}>
-          {EXPERIENCES.map((exp) => (
-            <ExperienceCard
-              key={exp.id}
-              id={exp.id}
-              title={exp.title}
-              subtitle={exp.subtitle}
-              image={exp.image}
-            />
-          ))}
-        </View>
+        {propiedades.isLoading ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : propiedades.items.length === 0 ? (
+          <Text style={homeStyles.experienceCardSubtitle}>
+            {propiedades.isError
+              ? 'No pudimos cargar los alojamientos.'
+              : 'No hay alojamientos disponibles.'}
+          </Text>
+        ) : (
+          <View style={homeStyles.experiencesRow}>
+            {propiedades.items.slice(0, 2).map((prop) => (
+              <ExperienceCard
+                key={prop.id}
+                id={prop.id}
+                title={prop.title}
+                subtitle={prop.address}
+                image={prop.image}
+              />
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
