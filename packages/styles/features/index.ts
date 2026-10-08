@@ -6,3 +6,4 @@ export { placeDetailStyles } from './placeDetail';
 export { tripsStyles } from './trips';
 export { supportStyles } from './support';
 export { premiumStyles } from './premium';
+export { ownerStyles } from './owner';
