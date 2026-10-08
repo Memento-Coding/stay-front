@@ -1,6 +1,7 @@
 import { useMutation } from '@stay/query';
 import { useAuthStore } from '@stay/store';
 import { login, register } from './api';
+import { loginWithGoogle } from './google';
 import type { LoginResult, RegisterInput, Rol } from './api';
 
 interface LoginVariables {
@@ -18,6 +19,22 @@ export function useLoginMutation() {
   return useMutation<LoginResult, Error, LoginVariables>({
     mutationKey: ['auth', 'login'],
     mutationFn: ({ correo, contrasena }) => login(correo, contrasena),
+    onSuccess: ({ usuario, tokens }) => {
+      setSession(usuario, tokens);
+    },
+  });
+}
+
+/**
+ * Inicia sesión con Google vía Cognito Hosted UI y guarda la sesión en el store.
+ * No recibe variables: dispara el flujo OAuth en el navegador.
+ */
+export function useGoogleLoginMutation() {
+  const setSession = useAuthStore((s) => s.setSession);
+
+  return useMutation<LoginResult, Error, void>({
+    mutationKey: ['auth', 'google'],
+    mutationFn: () => loginWithGoogle(),
     onSuccess: ({ usuario, tokens }) => {
       setSession(usuario, tokens);
     },

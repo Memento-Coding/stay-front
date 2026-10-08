@@ -24,6 +24,7 @@ export default function RootLayout() {
           <Stack.Screen name="auth/verify-code" options={{ title: 'Verify Code' }} />
           <Stack.Screen name="auth/reset-password" options={{ title: 'Reset Password' }} />
           <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
+          <Stack.Screen name="(owner)" options={{ title: 'Propietario' }} />
           <Stack.Screen name="place/[id]" options={{ title: 'Detalle' }} />
           <Stack.Screen name="support/index" options={{ title: 'Soporte' }} />
           <Stack.Screen name="agente/index" options={{ title: 'Planificador IA' }} />

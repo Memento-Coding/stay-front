@@ -11,7 +11,9 @@ type LoginFormProps = {
   onSubmit?: (correo_electronico: string, contrasena: string) => void;
   onRegisterPress?: () => void;
   onForgotPasswordPress?: () => void;
+  onGooglePress?: () => void;
   loading?: boolean;
+  googleLoading?: boolean;
   errorMessage?: string;
 };
 
@@ -20,7 +22,9 @@ export function LoginForm({
   onSubmit,
   onRegisterPress,
   onForgotPasswordPress,
+  onGooglePress,
   loading = false,
+  googleLoading = false,
   errorMessage,
 }: LoginFormProps) {
   const [email, setEmail] = useState('');
@@ -122,7 +126,12 @@ export function LoginForm({
           O conéctate
         </Text>
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
-          <GoogleButton icon={googleIcon} />
+          <GoogleButton
+            icon={googleIcon}
+            onPress={onGooglePress}
+            loading={googleLoading}
+            disabled={loading}
+          />
         </View>
       </View>
     </View>
