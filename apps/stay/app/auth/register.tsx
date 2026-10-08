@@ -1,5 +1,12 @@
 import { View } from 'react-native';
-import { RegisterForm, useRegisterMutation, ApiError, type Rol } from '@stay/auth';
+import {
+  RegisterForm,
+  useRegisterMutation,
+  useGoogleLoginMutation,
+  ApiError,
+  GoogleAuthError,
+  type Rol,
+} from '@stay/auth';
 import { useRouter } from 'expo-router';
 import { authStyles } from '@stay/styles';
 
@@ -8,6 +15,9 @@ const googleIcon = require('../../assets/images/google.png');
 export default function RegisterScreen() {
   const router = useRouter();
   const registerMutation = useRegisterMutation();
+  const googleMutation = useGoogleLoginMutation();
+
+  const goHome = () => router.replace('/(tabs)/home');
 
   const handleRegister = (
     nombre: string,
@@ -15,19 +25,17 @@ export default function RegisterScreen() {
     contrasena: string,
     rol: Rol,
   ) => {
-    registerMutation.mutate(
-      { nombre, correo, contrasena, rol },
-      {
-        onSuccess: () => {
-          router.replace('/(tabs)/home');
-        },
-      },
-    );
+    registerMutation.mutate({ nombre, correo, contrasena, rol }, { onSuccess: goHome });
   };
 
-  const errorMessage = registerMutation.error
-    ? registerMutation.error instanceof ApiError
-      ? registerMutation.error.message
+  const handleGoogle = () => {
+    googleMutation.mutate(undefined, { onSuccess: goHome });
+  };
+
+  const activeError = registerMutation.error ?? googleMutation.error;
+  const errorMessage = activeError
+    ? activeError instanceof ApiError || activeError instanceof GoogleAuthError
+      ? activeError.message
       : 'No se pudo completar el registro. Inténtalo de nuevo.'
     : undefined;
 
@@ -36,7 +44,9 @@ export default function RegisterScreen() {
       <RegisterForm
         googleIcon={googleIcon}
         onSubmit={handleRegister}
+        onGooglePress={handleGoogle}
         loading={registerMutation.isPending}
+        googleLoading={googleMutation.isPending}
         errorMessage={errorMessage}
         onLoginPress={() => router.push('/auth/login')}
       />

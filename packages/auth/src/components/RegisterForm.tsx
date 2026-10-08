@@ -17,7 +17,9 @@ type RegisterFormProps = {
     rol: Rol,
   ) => void;
   onLoginPress?: () => void;
+  onGooglePress?: () => void;
   loading?: boolean;
+  googleLoading?: boolean;
   errorMessage?: string;
 };
 
@@ -25,7 +27,9 @@ export function RegisterForm({
   googleIcon,
   onSubmit,
   onLoginPress,
+  onGooglePress,
   loading = false,
+  googleLoading = false,
   errorMessage,
 }: RegisterFormProps) {
   const [nombre, setNombre] = useState('');
@@ -180,7 +184,12 @@ export function RegisterForm({
         </Text>
 
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
-          <GoogleButton icon={googleIcon} />
+          <GoogleButton
+            icon={googleIcon}
+            onPress={onGooglePress}
+            loading={googleLoading}
+            disabled={loading}
+          />
         </View>
       </View>
     </View>

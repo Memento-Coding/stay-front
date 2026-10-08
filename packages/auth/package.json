@@ -23,6 +23,8 @@
     "react-native-screens": "~4.16.0"
   },
   "peerDependencies": {
+    "expo-auth-session": "*",
+    "expo-web-browser": "*",
     "lucide-react-native": "*",
     "react": "*",
     "react-native": "*"

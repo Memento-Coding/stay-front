@@ -1,18 +1,30 @@
-import { Pressable, Image, ImageSourcePropType } from 'react-native';
+import { Pressable, Image, ActivityIndicator, ImageSourcePropType } from 'react-native';
 import { buttonStyles } from '@stay/styles';
 
 type Props = {
   icon: ImageSourcePropType;
+  onPress?: () => void;
+  loading?: boolean;
+  disabled?: boolean;
 };
 
-export function GoogleButton({ icon }: Props) {
+export function GoogleButton({ icon, onPress, loading = false, disabled = false }: Props) {
+  const isDisabled = disabled || loading;
+
   return (
-    <Pressable style={buttonStyles.google} onPress={() => {}}>
-      <Image
-        source={icon}
-        style={{ width: 56, height: 56 }}
-        resizeMode="contain"
-      />
+    <Pressable
+      style={[buttonStyles.google, isDisabled && { opacity: 0.6 }]}
+      onPress={onPress}
+      disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityLabel="Continuar con Google"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+    >
+      {loading ? (
+        <ActivityIndicator />
+      ) : (
+        <Image source={icon} style={{ width: 56, height: 56 }} resizeMode="contain" />
+      )}
     </Pressable>
   );
 }

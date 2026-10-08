@@ -3,4 +3,5 @@ export { RegisterForm } from './components/RegisterForm';
 export { GoogleButton } from './components/GoogleButton';
 export { login, register, ApiError } from './api';
 export type { Usuario, Rol, LoginResult, RegisterInput, AuthTokens } from './api';
-export { useLoginMutation, useRegisterMutation } from './mutations';
+export { loginWithGoogle, GoogleAuthError } from './google';
+export { useLoginMutation, useRegisterMutation, useGoogleLoginMutation } from './mutations';
