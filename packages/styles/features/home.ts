@@ -181,7 +181,7 @@ export const homeStyles = StyleSheet.create({
   },
 
   promoCardOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
