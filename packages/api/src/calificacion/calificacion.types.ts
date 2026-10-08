@@ -1,0 +1,35 @@
+// Contratos del módulo Calificaciones (/calificacion).
+
+import type { UUID, ISODateString, SoftDeletable } from '../common.types';
+
+/** Rango válido de estrellas (1–5). */
+export type CantidadEstrellas = 1 | 2 | 3 | 4 | 5;
+
+/** Entidad Calificación tal como la devuelve el backend. */
+export interface Calificacion extends SoftDeletable {
+  id_calificacion: UUID;
+  cantidad_estrellas: CantidadEstrellas;
+  comentario?: string | null;
+  fecha_publicacion?: ISODateString | null;
+  id_cliente: UUID;
+}
+
+/** Body para crear una calificación (POST /calificacion). */
+export interface CreateCalificacionRequest {
+  /** 1–5. */
+  cantidad_estrellas: CantidadEstrellas;
+  id_cliente: UUID;
+  /** Opcionales. */
+  comentario?: string;
+  fecha_publicacion?: ISODateString;
+}
+
+/**
+ * Body para actualizar una calificación
+ * (PUT /calificacion/{id_calificacion}). Actualización parcial.
+ */
+export interface UpdateCalificacionRequest {
+  comentario?: string;
+  cantidad_estrellas?: CantidadEstrellas;
+  fecha_publicacion?: ISODateString;
+}
