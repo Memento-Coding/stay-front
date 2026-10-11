@@ -44,7 +44,13 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Stay usa tu ubicación para generar itinerarios de lugares cercanos a ti."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

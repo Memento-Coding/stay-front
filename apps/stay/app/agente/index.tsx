@@ -27,10 +27,8 @@ import {
   type ItinerarioResult,
   type Parada,
 } from '../../utils/agente/api';
+import { useCurrentLocation } from '../../utils/location/useCurrentLocation';
 import MapaRuta from '../../components/MapaRuta';
-
-// Ubicación de prueba (centro de Tuluá) y preferencias sugeridas.
-const UBICACION_DEMO = { lat: 4.0847, lon: -76.1954, ciudad: 'TULUA' };
 
 // Resumen calculado a partir del JSON del agente (nada de texto crudo).
 function resumirItinerario(res: ItinerarioResult) {
@@ -249,6 +247,9 @@ function ParadaCard({
 
 export default function AgenteScreen() {
   const router = useRouter();
+  // Pide permiso y obtiene la ubicación actual al entrar al módulo.
+  const { coords, status: locStatus, error: locError, retry: retryLocation } =
+    useCurrentLocation();
   const [seleccionadas, setSeleccionadas] = useState<string[]>([
     'comida italiana',
     'café',
@@ -273,14 +274,23 @@ export default function AgenteScreen() {
       setError('Elige al menos una preferencia');
       return;
     }
+    if (!coords) {
+      setError('Necesitamos tu ubicación para generar el itinerario.');
+      return;
+    }
     setError(undefined);
     setLoading(true);
     setResultado(null);
     setParadaActiva(null);
     resultAnim.setValue(0);
+    console.log('[Itinerario] Coordenadas actuales:', {
+      lat: coords.lat,
+      lon: coords.lon,
+    });
     try {
       const res = await generarItinerario({
-        ...UBICACION_DEMO,
+        lat: coords.lat,
+        lon: coords.lon,
         preferencias: seleccionadas,
         cantidad_lugares: cantidad,
         tiempo_disponible_horas: 5,
@@ -324,6 +334,36 @@ export default function AgenteScreen() {
         <Text style={styles.subtitle}>
           Cuéntanos qué te gusta y nuestro agente te arma un itinerario cerca de ti.
         </Text>
+
+        {/* Estado de ubicación */}
+        <View style={styles.locBanner}>
+          <MapPin
+            size={16}
+            color={
+              locStatus === 'granted'
+                ? colors.tertiary
+                : locStatus === 'denied' || locStatus === 'error'
+                  ? '#ff8a8a'
+                  : colors.text.tertiary
+            }
+          />
+          {locStatus === 'requesting' || locStatus === 'idle' ? (
+            <Text style={styles.locText}>Obteniendo tu ubicación...</Text>
+          ) : locStatus === 'granted' && coords ? (
+            <Text style={styles.locText}>
+              Ubicación detectada ({coords.lat.toFixed(4)}, {coords.lon.toFixed(4)})
+            </Text>
+          ) : (
+            <View style={styles.locDeniedRow}>
+              <Text style={[styles.locText, { color: '#ff8a8a', flex: 1 }]}>
+                {locError ?? 'No pudimos acceder a tu ubicación.'}
+              </Text>
+              <Pressable onPress={retryLocation} hitSlop={8}>
+                <Text style={styles.locRetry}>Reintentar</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
 
         {/* Preferencias */}
         <Text style={styles.sectionLabel}>¿Qué te apetece?</Text>
@@ -376,8 +416,9 @@ export default function AgenteScreen() {
               onPress={handleGenerar}
               icon={Sparkles}
               variant="success"
+              disabled={!coords}
             >
-              Generar itinerario
+              {coords ? 'Generar itinerario' : 'Esperando ubicación...'}
             </Button>
           </View>
         ) : null}
@@ -439,10 +480,10 @@ export default function AgenteScreen() {
                 </View>
 
                 {/* Mapa de la ruta */}
-                {conCoords ? (
+                {conCoords && coords ? (
                   <MapaRuta
                     paradas={resultado.itinerario}
-                    inicio={{ lat: UBICACION_DEMO.lat, lon: UBICACION_DEMO.lon }}
+                    inicio={{ lat: coords.lat, lon: coords.lon }}
                     activa={paradaActiva}
                     onSelectParada={(i) => setParadaActiva(i)}
                   />
@@ -497,9 +538,27 @@ const styles = StyleSheet.create({
   subtitle: {
     color: colors.surfaceOpacity,
     fontSize: 14,
-    marginBottom: 24,
+    marginBottom: 16,
     lineHeight: 20,
   },
+  locBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#ffffff10',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 20,
+  },
+  locText: { color: colors.text.primary, fontSize: 13 },
+  locDeniedRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  locRetry: { color: colors.tertiary, fontSize: 13, fontWeight: '700' },
   sectionLabel: {
     color: colors.text.primary,
     fontSize: 15,
