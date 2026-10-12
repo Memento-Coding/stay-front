@@ -5,8 +5,6 @@ import {
   useGoogleLoginMutation,
   ApiError,
   GoogleAuthError,
-  type Rol,
-  type RegisterExtras,
 } from '@stay/auth';
 import { useRouter } from 'expo-router';
 import { authStyles } from '@stay/styles';
@@ -25,21 +23,12 @@ export default function RegisterScreen() {
     router.replace(postAuthRoute(data.usuario) as never);
   };
 
-  const handleRegister = (
-    nombre: string,
-    correo: string,
-    contrasena: string,
-    rol: Rol,
-    extras: RegisterExtras,
-  ) => {
-    registerMutation.mutate(
-      { nombre, correo, contrasena, rol, ...extras },
-      { onSuccess: goHome },
-    );
+  const handleRegister = (nombre: string, correo: string, contrasena: string) => {
+    registerMutation.mutate({ nombre, correo, contrasena }, { onSuccess: goHome });
   };
 
-  const handleGoogle = (rol: Rol) => {
-    googleMutation.mutate({ rol }, { onSuccess: goHome });
+  const handleGoogle = () => {
+    googleMutation.mutate(undefined, { onSuccess: goHome });
   };
 
   const activeError = registerMutation.error ?? googleMutation.error;

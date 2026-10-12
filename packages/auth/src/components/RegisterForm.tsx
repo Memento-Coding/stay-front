@@ -1,19 +1,10 @@
 import { useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
-import { Mail, Lock, User, FileText, IdCard } from 'lucide-react-native';
+import { Mail, Lock, User } from 'lucide-react-native';
 import { textStyles, authStyles } from '@stay/styles';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
-
-type Rol = 'Usuario' | 'Propietario';
-
-/** Campos extra opcionales que dependen del rol seleccionado. */
-export type RegisterExtras = {
-  suscrito?: boolean;
-  foto_nit?: string;
-  foto_cedula?: string;
-};
 
 type RegisterFormProps = {
   googleIcon: ImageSourcePropType;
@@ -21,17 +12,13 @@ type RegisterFormProps = {
     nombre: string,
     correo_electronico: string,
     contrasena: string,
-    rol: Rol,
-    extras: RegisterExtras,
   ) => void;
   onLoginPress?: () => void;
-  onGooglePress?: (rol: Rol) => void;
+  onGooglePress?: () => void;
   loading?: boolean;
   googleLoading?: boolean;
   errorMessage?: string;
 };
-
-const MAX_FOTO_LEN = 500;
 
 export function RegisterForm({
   googleIcon,
@@ -45,13 +32,7 @@ export function RegisterForm({
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rol, setRol] = useState<Rol>('Usuario');
-  const [suscrito, setSuscrito] = useState(false);
-  const [fotoNit, setFotoNit] = useState('');
-  const [fotoCedula, setFotoCedula] = useState('');
   const [touched, setTouched] = useState(false);
-
-  const esPropietario = rol === 'Propietario';
 
   const nombreValid = nombre.trim().length > 0;
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -61,25 +42,12 @@ export function RegisterForm({
     /[A-Z]/.test(password) &&
     /[a-z]/.test(password) &&
     /[0-9]/.test(password);
-  // Campos de Propietario: opcionales, pero si se diligencian no superan 500.
-  const fotoNitValid = fotoNit.length <= MAX_FOTO_LEN;
-  const fotoCedulaValid = fotoCedula.length <= MAX_FOTO_LEN;
-  const extrasValid = !esPropietario || (fotoNitValid && fotoCedulaValid);
-  const canSubmit =
-    nombreValid && emailValid && passwordValid && extrasValid && !loading;
+  const canSubmit = nombreValid && emailValid && passwordValid && !loading;
 
   const handleSubmit = () => {
     setTouched(true);
-    if (!nombreValid || !emailValid || !passwordValid || !extrasValid) return;
-
-    const extras: RegisterExtras = esPropietario
-      ? {
-          ...(fotoNit.trim() ? { foto_nit: fotoNit.trim() } : {}),
-          ...(fotoCedula.trim() ? { foto_cedula: fotoCedula.trim() } : {}),
-        }
-      : { suscrito };
-
-    onSubmit?.(nombre.trim(), email.trim(), password, rol, extras);
+    if (!nombreValid || !emailValid || !passwordValid) return;
+    onSubmit?.(nombre.trim(), email.trim(), password);
   };
 
   return (
@@ -143,104 +111,6 @@ export function RegisterForm({
             minúscula y número
           </Text>
         ) : null}
-
-        {/* Selector de rol */}
-        <View style={{ gap: 8 }}>
-          <Text variant="caption" style={textStyles.title}>
-            Tipo de cuenta
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {(['Usuario', 'Propietario'] as Rol[]).map((r) => {
-              const selected = rol === r;
-              return (
-                <Pressable
-                  key={r}
-                  onPress={() => !loading && setRol(r)}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 12,
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: selected ? '#2f80ed' : '#d0d0d0',
-                    backgroundColor: selected ? '#eaf2fd' : 'transparent',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text
-                    variant="body"
-                    style={{ color: selected ? '#2f80ed' : '#666' }}
-                  >
-                    {r}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Campos extra según el rol seleccionado */}
-        {esPropietario ? (
-          <>
-            <Input
-              label="NIT (foto)"
-              placeholder="URL o referencia de la foto del NIT"
-              icon={FileText}
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={fotoNit}
-              onChangeText={setFotoNit}
-              editable={!loading}
-              maxLength={MAX_FOTO_LEN}
-              error={
-                touched && !fotoNitValid
-                  ? 'Máximo 500 caracteres'
-                  : undefined
-              }
-            />
-            <Input
-              label="Cédula (foto)"
-              placeholder="URL o referencia de la foto de la cédula"
-              icon={IdCard}
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={fotoCedula}
-              onChangeText={setFotoCedula}
-              editable={!loading}
-              maxLength={MAX_FOTO_LEN}
-              error={
-                touched && !fotoCedulaValid
-                  ? 'Máximo 500 caracteres'
-                  : undefined
-              }
-            />
-            <Text variant="caption" style={textStyles.base}>
-              Estos documentos son opcionales y los puedes completar más tarde
-            </Text>
-          </>
-        ) : (
-          <Pressable
-            onPress={() => !loading && setSuscrito((v) => !v)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <View
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: 6,
-                borderWidth: 1,
-                borderColor: suscrito ? '#2f80ed' : '#d0d0d0',
-                backgroundColor: suscrito ? '#2f80ed' : 'transparent',
-              }}
-            />
-            <Text variant="body" style={textStyles.title}>
-              Quiero recibir novedades y recomendaciones
-            </Text>
-          </Pressable>
-        )}
       </View>
 
       {/* Error de la API */}
@@ -278,7 +148,7 @@ export function RegisterForm({
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
           <GoogleButton
             icon={googleIcon}
-            onPress={() => onGooglePress?.(rol)}
+            onPress={() => onGooglePress?.()}
             loading={googleLoading}
             disabled={loading}
           />

@@ -18,6 +18,8 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, title: 'Stay' }}>
           <Stack.Screen name="index" options={{ title: 'Stay' }} />
           <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />
+          <Stack.Screen name="onboarding/seleccion-cuenta" options={{ title: 'Tipo de cuenta' }} />
+          <Stack.Screen name="onboarding/verificacion-propietario" options={{ title: 'Verificación' }} />
           <Stack.Screen name="auth/login" options={{ title: 'Login' }} />
           <Stack.Screen name="auth/register" options={{ title: 'Register' }} />
           <Stack.Screen name="auth/forgot-password" options={{ title: 'Forgot Password' }} />

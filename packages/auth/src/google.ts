@@ -36,7 +36,7 @@ function getDiscovery(): AuthSession.DiscoveryDocument {
 }
 
 /** Decodifica el payload de un JWT sin verificar firma (solo para leer claims). */
-function decodeJwtPayload(token: string): Record<string, unknown> {
+export function decodeJwtPayload(token: string): Record<string, unknown> {
   try {
     const payload = token.split('.')[1];
     if (!payload) return {};
