@@ -9,7 +9,7 @@ import {
 } from '@stay/auth';
 import { useRouter } from 'expo-router';
 import { authStyles } from '@stay/styles';
-import { homeRouteForUser } from '../../utils/auth/redirectByRole';
+import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
 
 const googleIcon = require('../../assets/images/google.png');
@@ -19,8 +19,9 @@ export default function RegisterScreen() {
   const registerMutation = useRegisterMutation();
   const googleMutation = useGoogleLoginMutation();
 
+  // Tras registro: usuario nuevo pasa por preferencias.
   const goHome = (data: LoginResult) => {
-    router.replace(homeRouteForUser(data.usuario) as never);
+    router.replace(postAuthRoute(data.usuario) as never);
   };
 
   const handleRegister = (
