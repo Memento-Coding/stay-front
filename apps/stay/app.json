@@ -50,6 +50,13 @@
         {
           "locationWhenInUsePermission": "Stay usa tu ubicación para generar itinerarios de lugares cercanos a ti."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Stay necesita acceso a tus fotos para subir la foto de tu cédula.",
+          "cameraPermission": "Stay necesita acceso a la cámara para tomar la foto de tu cédula."
+        }
       ]
     ],
     "experiments": {

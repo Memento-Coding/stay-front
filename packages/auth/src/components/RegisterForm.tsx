@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock, User } from 'lucide-react-native';
 import { textStyles, authStyles } from '@stay/styles';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
-
-type Rol = 'Usuario' | 'Propietario';
 
 type RegisterFormProps = {
   googleIcon: ImageSourcePropType;
@@ -14,7 +12,6 @@ type RegisterFormProps = {
     nombre: string,
     correo_electronico: string,
     contrasena: string,
-    rol: Rol,
   ) => void;
   onLoginPress?: () => void;
   onGooglePress?: () => void;
@@ -35,7 +32,6 @@ export function RegisterForm({
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rol, setRol] = useState<Rol>('Usuario');
   const [touched, setTouched] = useState(false);
 
   const nombreValid = nombre.trim().length > 0;
@@ -51,7 +47,7 @@ export function RegisterForm({
   const handleSubmit = () => {
     setTouched(true);
     if (!nombreValid || !emailValid || !passwordValid) return;
-    onSubmit?.(nombre.trim(), email.trim(), password, rol);
+    onSubmit?.(nombre.trim(), email.trim(), password);
   };
 
   return (
@@ -115,40 +111,6 @@ export function RegisterForm({
             minúscula y número
           </Text>
         ) : null}
-
-        {/* Selector de rol */}
-        <View style={{ gap: 8 }}>
-          <Text variant="caption" style={textStyles.title}>
-            Tipo de cuenta
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {(['Usuario', 'Propietario'] as Rol[]).map((r) => {
-              const selected = rol === r;
-              return (
-                <Pressable
-                  key={r}
-                  onPress={() => !loading && setRol(r)}
-                  style={{
-                    flex: 1,
-                    paddingVertical: 12,
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: selected ? '#2f80ed' : '#d0d0d0',
-                    backgroundColor: selected ? '#eaf2fd' : 'transparent',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text
-                    variant="body"
-                    style={{ color: selected ? '#2f80ed' : '#666' }}
-                  >
-                    {r}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
       </View>
 
       {/* Error de la API */}
@@ -186,7 +148,7 @@ export function RegisterForm({
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
           <GoogleButton
             icon={googleIcon}
-            onPress={onGooglePress}
+            onPress={() => onGooglePress?.()}
             loading={googleLoading}
             disabled={loading}
           />

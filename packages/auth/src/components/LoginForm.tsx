@@ -15,6 +15,10 @@ type LoginFormProps = {
   loading?: boolean;
   googleLoading?: boolean;
   errorMessage?: string;
+  /** Correo prellenado (p.ej. al venir desde el registro). */
+  initialEmail?: string;
+  /** Mensaje informativo (p.ej. "Cuenta creada, inicia sesión"). */
+  infoMessage?: string;
 };
 
 export function LoginForm({
@@ -26,8 +30,10 @@ export function LoginForm({
   loading = false,
   googleLoading = false,
   errorMessage,
+  initialEmail,
+  infoMessage,
 }: LoginFormProps) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail ?? '');
   const [password, setPassword] = useState('');
   const [touched, setTouched] = useState(false);
 
@@ -55,6 +61,16 @@ export function LoginForm({
           Por favor inicia sesión para continuar en nuestra aplicación
         </Text>
       </View>
+
+      {/* Mensaje informativo (p.ej. cuenta creada) */}
+      {infoMessage ? (
+        <Text
+          variant="caption"
+          style={{ color: '#1CF8B2', textAlign: 'center' }}
+        >
+          {infoMessage}
+        </Text>
+      ) : null}
 
       {/* Formulario */}
       <View style={{ gap: 16 }}>

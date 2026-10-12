@@ -5,11 +5,10 @@ import {
   useGoogleLoginMutation,
   ApiError,
   GoogleAuthError,
-  type Rol,
 } from '@stay/auth';
 import { useRouter } from 'expo-router';
 import { authStyles } from '@stay/styles';
-import { homeRouteForUser } from '../../utils/auth/redirectByRole';
+import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
 
 const googleIcon = require('../../assets/images/google.png');
@@ -19,21 +18,29 @@ export default function RegisterScreen() {
   const registerMutation = useRegisterMutation();
   const googleMutation = useGoogleLoginMutation();
 
-  const goHome = (data: LoginResult) => {
-    router.replace(homeRouteForUser(data.usuario) as never);
+  // Registro tradicional: NO auto-login. Tras crear la cuenta, enviamos al
+  // usuario a iniciar sesión. El onboarding (tipo de cuenta, preferencias)
+  // ocurre después del login.
+  const handleRegister = (nombre: string, correo: string, contrasena: string) => {
+    registerMutation.mutate(
+      { nombre, correo, contrasena },
+      {
+        onSuccess: () => {
+          router.replace({
+            pathname: '/auth/login',
+            params: { registrado: '1', correo },
+          });
+        },
+      },
+    );
   };
 
-  const handleRegister = (
-    nombre: string,
-    correo: string,
-    contrasena: string,
-    rol: Rol,
-  ) => {
-    registerMutation.mutate({ nombre, correo, contrasena, rol }, { onSuccess: goHome });
-  };
-
+  // Google sí autentica directo (OAuth): va al onboarding post-login.
   const handleGoogle = () => {
-    googleMutation.mutate(undefined, { onSuccess: goHome });
+    googleMutation.mutate(undefined, {
+      onSuccess: (data: LoginResult) =>
+        router.replace(postAuthRoute(data.usuario) as never),
+    });
   };
 
   const activeError = registerMutation.error ?? googleMutation.error;
