@@ -19,7 +19,7 @@ import {
 } from 'lucide-react-native';
 import { useAuthStore } from '@stay/store';
 import { useAsignarRolMutation, type Rol } from '@stay/auth';
-import { homeRouteForUser } from '../../utils/auth/redirectByRole';
+import { postAuthRoute } from '../../utils/auth/redirectByRole';
 
 export default function SeleccionCuentaScreen() {
   const router = useRouter();
@@ -29,11 +29,13 @@ export default function SeleccionCuentaScreen() {
   const [seleccion, setSeleccion] = useState<Rol | null>(null);
   const asignarRol = useAsignarRolMutation();
 
-  // Guard de reentrada gated por hidratación: solo cuando el store ya se
-  // rehidrató leemos el rol. Si ya hay rol, salimos del onboarding.
+  // Guard de reentrada gated por hidratación: si el usuario ya tiene rol,
+  // continúa su onboarding según el rol (Usuario -> preferencias;
+  // Propietario -> su panel). Usamos postAuthRoute, no el home directo, para
+  // que el usuario pase por la selección de preferencias.
   useEffect(() => {
     if (hydrated && usuario?.rol != null) {
-      router.replace(homeRouteForUser(usuario) as never);
+      router.replace(postAuthRoute(usuario) as never);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, usuario?.rol]);
@@ -50,12 +52,15 @@ export default function SeleccionCuentaScreen() {
   const handleContinuar = () => {
     if (!seleccion || asignarRol.isPending) return;
     if (seleccion === 'Usuario') {
+      // Asigna el rol; al refrescarse el store, el guard de arriba redirige
+      // a /preferencias (postAuthRoute). Dejamos una navegación explícita de
+      // respaldo por si el guard no corre (p.ej. rol ya era 'Usuario').
       asignarRol.mutate(
         { rol: 'Usuario' },
         { onSuccess: () => router.replace('/preferencias') },
       );
     } else {
-      // El rol de propietario se asigna en la pantalla 2 junto a las keys.
+      // El rol de propietario se asigna en la pantalla 2 junto a los documentos.
       router.push('/onboarding/verificacion-propietario');
     }
   };
@@ -85,13 +90,13 @@ export default function SeleccionCuentaScreen() {
           </View>
         </View>
 
-        {/* Stepper */}
+        {/* Stepper (paso 1 de 2 del onboarding de usuario) */}
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 1 de 2</Text>
+            <Text style={s.stepText}>Paso 1 de 2 · Tipo de cuenta</Text>
           </View>
-          <Text style={s.stepMeta}>Tipo de cuenta</Text>
+          <Text style={s.stepMeta}>Cuenta</Text>
         </View>
         <View style={s.segments}>
           <View style={[s.segment, s.segmentCurrent]} />

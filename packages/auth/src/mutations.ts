@@ -14,6 +14,7 @@ import type {
   LoginResult,
   RegisterInput,
   Rol,
+  Usuario,
   AsignarRolResult,
   TipoDocumento,
 } from './api';
@@ -64,29 +65,23 @@ interface RegisterVariables {
 }
 
 /**
- * Registra al usuario y, acto seguido, inicia sesión para obtener los tokens.
- * El alta ya NO envía rol: el usuario resultante tiene rol:null y el onboarding
- * post-login se encarga de la selección. Guarda la sesión en el authStore.
+ * Registra al usuario SIN iniciar sesión automáticamente.
+ * Tras un alta exitosa, el usuario debe iniciar sesión manualmente
+ * (flujo: registro -> login -> onboarding de tipo de cuenta).
+ * El alta NO envía rol: el usuario resultante tiene rol:null.
  */
 export function useRegisterMutation() {
-  const setSession = useAuthStore((s) => s.setSession);
-
-  return useMutation<LoginResult, Error, RegisterVariables>({
+  return useMutation<Usuario, Error, RegisterVariables>({
     mutationKey: ['auth', 'register'],
-    mutationFn: async ({ nombre, correo, contrasena, edad }) => {
+    mutationFn: ({ nombre, correo, contrasena, edad }) => {
       const input: RegisterInput = {
         nombre,
         correo_electronico: correo,
         contrasena,
         ...(edad !== undefined ? { edad } : {}),
       };
-      // 1. Crear la cuenta (Cognito + perfil en RDS).
-      await register(input);
-      // 2. Iniciar sesión automáticamente para obtener los tokens JWT.
-      return login(correo, contrasena);
-    },
-    onSuccess: ({ usuario, tokens }) => {
-      setSession(usuario, tokens);
+      // Solo crea la cuenta (Cognito + perfil en RDS). No auto-login.
+      return register(input);
     },
   });
 }

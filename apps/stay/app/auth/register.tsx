@@ -18,17 +18,29 @@ export default function RegisterScreen() {
   const registerMutation = useRegisterMutation();
   const googleMutation = useGoogleLoginMutation();
 
-  // Tras registro: usuario nuevo pasa por preferencias.
-  const goHome = (data: LoginResult) => {
-    router.replace(postAuthRoute(data.usuario) as never);
-  };
-
+  // Registro tradicional: NO auto-login. Tras crear la cuenta, enviamos al
+  // usuario a iniciar sesión. El onboarding (tipo de cuenta, preferencias)
+  // ocurre después del login.
   const handleRegister = (nombre: string, correo: string, contrasena: string) => {
-    registerMutation.mutate({ nombre, correo, contrasena }, { onSuccess: goHome });
+    registerMutation.mutate(
+      { nombre, correo, contrasena },
+      {
+        onSuccess: () => {
+          router.replace({
+            pathname: '/auth/login',
+            params: { registrado: '1', correo },
+          });
+        },
+      },
+    );
   };
 
+  // Google sí autentica directo (OAuth): va al onboarding post-login.
   const handleGoogle = () => {
-    googleMutation.mutate(undefined, { onSuccess: goHome });
+    googleMutation.mutate(undefined, {
+      onSuccess: (data: LoginResult) =>
+        router.replace(postAuthRoute(data.usuario) as never),
+    });
   };
 
   const activeError = registerMutation.error ?? googleMutation.error;

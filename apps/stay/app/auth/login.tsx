@@ -7,7 +7,7 @@ import {
   GoogleAuthError,
 } from '@stay/auth';
 import { useAuthStore } from '@stay/store';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { authStyles, ownerColors } from '@stay/styles';
 import { Text } from '@stay/ui';
 import { Building2 } from 'lucide-react-native';
@@ -18,6 +18,11 @@ const googleIcon = require('../../assets/images/google.png');
 
 export default function LoginScreen() {
   const router = useRouter();
+  // Params al venir desde el registro: muestra aviso y prellena el correo.
+  const { registrado, correo } = useLocalSearchParams<{
+    registrado?: string;
+    correo?: string;
+  }>();
   const loginMutation = useLoginMutation();
   const googleMutation = useGoogleLoginMutation();
   const setSession = useAuthStore((s) => s.setSession);
@@ -50,7 +55,8 @@ export default function LoginScreen() {
     router.replace('/(owner)/(tabs)/dashboard');
   };
 
-  // TODO(temporal): usuario nuevo para probar el flujo de preferencias.
+  // TODO(temporal): usuario recién logueado SIN rol, para probar el onboarding
+  // completo (tipo de cuenta -> preferencias / propietario).
   const handleUserDev = () => {
     const nuevoId = `dev-user-${Date.now()}`;
     setSession(
@@ -58,11 +64,11 @@ export default function LoginScreen() {
         id_usuario: nuevoId,
         nombre: 'Usuario Dev',
         correo_electronico: 'user@stay.dev',
-        rol: 'Usuario',
+        rol: null,
       },
       { idToken: 'dev', accessToken: 'dev', refreshToken: 'dev' },
     );
-    router.replace('/preferencias');
+    router.replace('/onboarding/seleccion-cuenta');
   };
 
   // El error visible prioriza el del login por correo; si no, el de Google.
@@ -82,6 +88,12 @@ export default function LoginScreen() {
         loading={loginMutation.isPending}
         googleLoading={googleMutation.isPending}
         errorMessage={errorMessage}
+        initialEmail={typeof correo === 'string' ? correo : undefined}
+        infoMessage={
+          registrado === '1'
+            ? 'Cuenta creada con éxito. Inicia sesión para continuar.'
+            : undefined
+        }
         onRegisterPress={() => router.push('/auth/register')}
         onForgotPasswordPress={() => router.push('/auth/forgot-password')}
       />
@@ -128,7 +140,7 @@ export default function LoginScreen() {
           }}
         >
           <Text style={{ color: ownerColors.primary, fontWeight: '700' }}>
-            Usuario nuevo → Preferencias (dev)
+            Usuario nuevo → Onboarding (dev)
           </Text>
         </Pressable>
       )}

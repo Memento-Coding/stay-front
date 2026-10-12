@@ -36,14 +36,22 @@ export const preferencesStyles = StyleSheet.create({
     fontWeight: '800',
   },
   brandMuted: {
-    color: c.onSurfaceVariant,
-    fontSize: 15,
+    color: c.secondary,
+    fontSize: 13,
     fontWeight: '500',
   },
   skip: {
     color: c.onSurface,
     fontSize: 15,
     fontWeight: '600',
+  },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: c.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // ---------- Progreso ----------
@@ -69,9 +77,16 @@ export const preferencesStyles = StyleSheet.create({
     backgroundColor: c.secondary,
   },
   stepText: {
+    color: c.secondary,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  stepMeta: {
     color: c.onSurfaceVariant,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   segments: {
     flexDirection: 'row',
@@ -79,9 +94,9 @@ export const preferencesStyles = StyleSheet.create({
   },
   segment: {
     width: 24,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: c.surfaceContainer,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: c.surfaceContainerHighest,
   },
   segmentActive: {
     backgroundColor: c.secondary,

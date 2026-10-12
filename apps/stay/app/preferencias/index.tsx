@@ -166,7 +166,7 @@ export default function PreferenciasScreen() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Top bar */}
+        {/* Top bar (consistente con la pantalla de selección de cuenta) */}
         <View style={s.topBar}>
           <View style={s.brandRow}>
             <Pressable
@@ -176,24 +176,24 @@ export default function PreferenciasScreen() {
               <ArrowLeft size={22} color={c.onSurface} />
             </Pressable>
             <Text style={s.brand}>Stay</Text>
-            <Text style={s.brandMuted}>· Travel Style</Text>
+            <Text style={s.brandMuted}>· Configuración inicial</Text>
           </View>
-          <Pressable onPress={goHome} hitSlop={10}>
-            <Text style={s.skip}>Omitir</Text>
-          </Pressable>
+          <View style={s.avatar}>
+            <User size={18} color={c.onPrimary} />
+          </View>
         </View>
 
-        {/* Progreso de pasos */}
+        {/* Progreso de pasos (paso 2 de 2 del onboarding de usuario) */}
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 2 de 3 · Personalización</Text>
+            <Text style={s.stepText}>Paso 2 de 2 · Personalización</Text>
           </View>
-          <View style={s.segments}>
-            <View style={[s.segment, s.segmentActive]} />
-            <View style={[s.segment, s.segmentCurrent]} />
-            <View style={s.segment} />
-          </View>
+          <Text style={s.stepMeta}>Preferencias</Text>
+        </View>
+        <View style={s.segments}>
+          <View style={[s.segment, s.segmentActive]} />
+          <View style={[s.segment, s.segmentCurrent]} />
         </View>
 
         {/* Título */}
@@ -299,7 +299,7 @@ export default function PreferenciasScreen() {
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <>
-              <Text style={s.primaryButtonText}>Guardar preferencias y continuar</Text>
+              <Text style={s.primaryButtonText}>Empezar a viajar con Stay</Text>
               <ArrowRight size={18} color={c.onPrimary} />
             </>
           )}
