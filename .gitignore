@@ -39,3 +39,6 @@ yarn-error.log*
 *.pem
 
 .vscode/
+
+# Artefactos de workflows de agentes (planes, reviews, mocks) — no son código del proyecto
+.agents/

@@ -1,0 +1,41 @@
+{
+  "name": "@stay/auth",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.tsx",
+  "author": "Juan Hoyos",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "generate:component": "turbo gen react-component",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stay/query": "workspace:*",
+    "@stay/store": "workspace:*",
+    "@stay/styles": "workspace:*",
+    "@stay/ui": "workspace:*",
+    "expo-constants": "~18.0.9",
+    "expo-linking": "~8.0.8",
+    "expo-router": "~6.0.11",
+    "expo-status-bar": "~3.0.8",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-safe-area-context": "~5.6.1",
+    "react-native-screens": "~4.16.0"
+  },
+  "peerDependencies": {
+    "expo-auth-session": "*",
+    "expo-web-browser": "*",
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@stay/eslint-config": "workspace:*",
+    "@types/node": "22.15.3",
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.2",
+    "eslint": "9.34.0",
+    "typescript": "5.9.2"
+  }
+}

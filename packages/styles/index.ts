@@ -1,19 +1,31 @@
-// @ts-expect-error: React Native types are not recognized in this context
-import { StyleSheet } from 'react-native';
-import { colors } from './colors';
+/**
+ * @stay/styles - Sistema de diseño centralizado
+ * 
+ * Exportaciones principales:
+ * - tokens: Design tokens (spacing, typography, colors, etc.)
+ * - common: Estilos comunes reutilizables (buttons, text, containers, images)
+ * - features: Estilos específicos por feature (auth, onboarding, core)
+ * - colors: Paleta de colores
+ * 
+ * @example
+ * // Importación modular
+ * import { containerStyles, textStyles, buttonStyles } from '@stay/styles';
+ * import { spacing, typography, colors } from '@stay/styles/tokens';
+ * 
+ * @example
+ * // Importación por feature específico
+ * import { authStyles, onboardingStyles, coreStyles } from '@stay/styles';
+ */
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-  },
-  text: {
-    color: colors.tertiary,
-  },
-  button: {
-    backgroundColor: colors.secondary,
-    padding: 10,
-    borderRadius: 5,
-  },
-});
+// ===== DESIGN TOKENS =====
+export * from './tokens';
 
-export default styles;
+// ===== COMMON STYLES =====
+export * from './common';
+
+// ===== FEATURE STYLES =====
+export * from './features';
+
+// ===== COLORS =====
+export { colors, ownerColors } from './colors';
+

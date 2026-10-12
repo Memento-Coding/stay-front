@@ -9,9 +9,13 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.memento.stay",
+      "buildNumber": "1"
     },
     "android": {
+      "package": "com.memento.stay",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,6 +41,21 @@
           "dark": {
             "backgroundColor": "#000000"
           }
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Stay usa tu ubicación para generar itinerarios de lugares cercanos a ti."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Stay necesita acceso a tus fotos para subir la foto de tu cédula.",
+          "cameraPermission": "Stay necesita acceso a la cámara para tomar la foto de tu cédula."
         }
       ]
     ],
