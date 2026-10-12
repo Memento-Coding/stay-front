@@ -5,7 +5,8 @@
 
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
-import type { AuthTokens, LoginResult, Usuario } from './api';
+import { googleAuth } from './api';
+import type { AuthTokens, LoginResult, Rol, Usuario } from './api';
 
 // Necesario en web/Expo para cerrar la pestaña del navegador al volver.
 WebBrowser.maybeCompleteAuthSession();
@@ -71,8 +72,11 @@ function usuarioFromIdToken(idToken: string): Usuario | null {
 /**
  * Ejecuta el flujo completo de Google Sign-In vía Cognito Hosted UI.
  * Devuelve un LoginResult compatible con el authStore, o lanza GoogleAuthError.
+ *
+ * `rol` solo se propaga al backend en el alta de una cuenta nueva (registro).
+ * En el inicio de sesión no se envía, para no sobrescribir el rol existente.
  */
-export async function loginWithGoogle(): Promise<LoginResult> {
+export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
   if (!COGNITO_DOMAIN || !COGNITO_CLIENT_ID) {
     throw new GoogleAuthError(
       'Falta configurar EXPO_PUBLIC_COGNITO_DOMAIN o EXPO_PUBLIC_COGNITO_CLIENT_ID.',
@@ -133,9 +137,15 @@ export async function loginWithGoogle(): Promise<LoginResult> {
     tokenType: tokenResult.tokenType ?? 'Bearer',
   };
 
+  // 3. Resuelve el usuario (y su rol REAL de RDS) contra el backend.
+  //    Usamos SIEMPRE los tokens de Cognito del intercambio local; del
+  //    response tomamos únicamente el `usuario`. Si googleAuth lanza, el
+  //    error se propaga (no enmascaramos con un usuario de rol:null).
+  const { mensaje, usuario } = await googleAuth({ idToken, rol });
+
   return {
-    mensaje: 'Inicio de sesión con Google exitoso',
+    mensaje: mensaje ?? 'Inicio de sesión con Google exitoso',
     tokens,
-    usuario: usuarioFromIdToken(idToken),
+    usuario,
   };
 }

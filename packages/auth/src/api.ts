@@ -36,6 +36,9 @@ export interface RegisterInput {
   contrasena: string;
   edad?: number;
   rol?: Rol;
+  suscrito?: boolean;
+  foto_nit?: string;
+  foto_cedula?: string;
 }
 
 /** Inicia sesión con correo y contraseña. */
@@ -60,5 +63,25 @@ export function register(input: RegisterInput): Promise<Usuario> {
     method: 'POST',
     auth: false,
     body: input,
+  });
+}
+
+/**
+ * Autentica/registra mediante Google (vía Cognito).
+ * Recibe el idToken de Cognito obtenido tras el intercambio local (PKCE).
+ * `rol` solo es relevante en el alta de una cuenta nueva; en el inicio de
+ * sesión de una cuenta existente el backend lo ignora y devuelve el rol real.
+ */
+export function googleAuth({
+  idToken,
+  rol,
+}: {
+  idToken: string;
+  rol?: Rol;
+}): Promise<LoginResult> {
+  return apiFetch<LoginResult>('/auth/google', {
+    method: 'POST',
+    auth: false,
+    body: { idToken, ...(rol ? { rol } : {}) },
   });
 }

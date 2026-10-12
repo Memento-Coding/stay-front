@@ -32,9 +32,9 @@ export function useLoginMutation() {
 export function useGoogleLoginMutation() {
   const setSession = useAuthStore((s) => s.setSession);
 
-  return useMutation<LoginResult, Error, void>({
+  return useMutation<LoginResult, Error, { rol?: Rol } | void>({
     mutationKey: ['auth', 'google'],
-    mutationFn: () => loginWithGoogle(),
+    mutationFn: (vars) => loginWithGoogle(vars ? vars.rol : undefined),
     onSuccess: ({ usuario, tokens }) => {
       setSession(usuario, tokens);
     },
@@ -46,6 +46,9 @@ interface RegisterVariables {
   correo: string;
   contrasena: string;
   rol: Rol;
+  suscrito?: boolean;
+  foto_nit?: string;
+  foto_cedula?: string;
 }
 
 /**
@@ -57,12 +60,24 @@ export function useRegisterMutation() {
 
   return useMutation<LoginResult, Error, RegisterVariables>({
     mutationKey: ['auth', 'register'],
-    mutationFn: async ({ nombre, correo, contrasena, rol }) => {
+    mutationFn: async ({
+      nombre,
+      correo,
+      contrasena,
+      rol,
+      suscrito,
+      foto_nit,
+      foto_cedula,
+    }) => {
       const input: RegisterInput = {
         nombre,
         correo_electronico: correo,
         contrasena,
         rol,
+        // Campos extra condicionales según el rol (solo si vienen definidos).
+        ...(suscrito !== undefined ? { suscrito } : {}),
+        ...(foto_nit !== undefined ? { foto_nit } : {}),
+        ...(foto_cedula !== undefined ? { foto_cedula } : {}),
       };
       // 1. Crear la cuenta (Cognito + perfil en RDS).
       await register(input);
