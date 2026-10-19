@@ -1,7 +1,9 @@
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Alert } from 'react-native';
 import { Text } from '@stay/ui';
 import { ownerStyles, ownerColors } from '@stay/styles';
 import { Building2, Bell, User } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
+import { useRouter } from 'expo-router';
 
 type Props = {
   title: string;
@@ -9,6 +11,27 @@ type Props = {
 };
 
 export function OwnerHeader({ title, eyebrow = 'STAY PROPIETARIO' }: Props) {
+  const logout = useAuthStore((s) => s.logout);
+  const router = useRouter();
+
+  const handleAvatarPress = () => {
+    Alert.alert(
+      'Cerrar sesión',
+      '¿Deseas cerrar tu sesión como propietario?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Cerrar sesión',
+          style: 'destructive',
+          onPress: () => {
+            logout();
+            router.replace('/auth/login');
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <View style={ownerStyles.header}>
       <View style={ownerStyles.headerLeft}>
@@ -24,10 +47,16 @@ export function OwnerHeader({ title, eyebrow = 'STAY PROPIETARIO' }: Props) {
         <Pressable accessibilityLabel="Notificaciones">
           <Bell size={22} color={ownerColors.onSurfaceVariant} />
         </Pressable>
-        <View style={ownerStyles.avatar}>
+        <Pressable
+          style={ownerStyles.avatar}
+          onPress={handleAvatarPress}
+          accessibilityLabel="Opciones de cuenta / Cerrar sesión"
+          accessibilityRole="button"
+        >
           <User size={20} color={ownerColors.onPrimary} />
-        </View>
+        </Pressable>
       </View>
     </View>
   );
 }
+

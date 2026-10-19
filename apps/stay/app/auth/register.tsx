@@ -1,4 +1,12 @@
-import { View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+  ScrollView,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   RegisterForm,
   useRegisterMutation,
@@ -51,16 +59,38 @@ export default function RegisterScreen() {
     : undefined;
 
   return (
-    <View style={authStyles.container}>
-      <RegisterForm
-        googleIcon={googleIcon}
-        onSubmit={handleRegister}
-        onGooglePress={handleGoogle}
-        loading={registerMutation.isPending}
-        googleLoading={googleMutation.isPending}
-        errorMessage={errorMessage}
-        onLoginPress={() => router.push('/auth/login')}
-      />
-    </View>
+    <SafeAreaView style={authStyles.scrollContainer}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 24,
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View style={{ flex: 1, justifyContent: 'center' }}>
+              <RegisterForm
+                googleIcon={googleIcon}
+                onSubmit={handleRegister}
+                onGooglePress={handleGoogle}
+                loading={registerMutation.isPending}
+                googleLoading={googleMutation.isPending}
+                errorMessage={errorMessage}
+                onLoginPress={() => router.push('/auth/login')}
+              />
+            </View>
+          </TouchableWithoutFeedback>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
+

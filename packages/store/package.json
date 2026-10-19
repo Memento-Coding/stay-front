@@ -20,8 +20,14 @@
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "*",
     "@stay/auth": "workspace:*",
+    "expo-secure-store": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-secure-store": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",

@@ -6,19 +6,20 @@ import { useRef, useState } from 'react';
 import PaginationDots from '../../components/PaginationDots';
 import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constants'
 import { router } from 'expo-router';
-
+import { useOnboardingStore } from '@stay/store';
 
 export default function OnboardingScreen() {
   const styles = useOnboardingStyles();
   const pagerRef = useRef<PagerView>(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const setHasSeenOnboarding = useOnboardingStore((s) => s.setHasSeenOnboarding);
 
   const goToNextPage = (currentPage: number) => {
     if (currentPage < TOTAL_SLIDES - 1) {
       pagerRef.current?.setPage(currentPage + 1);
     } else {
-      // Navigate to core view
-      router.push('/auth/login')
+      setHasSeenOnboarding(true);
+      router.replace('/auth/login');
     }
   };
 
