@@ -55,7 +55,7 @@ export function decodeJwtPayload(token: string): Record<string, unknown> {
 }
 
 /** Construye un Usuario mínimo a partir de los claims del idToken de Cognito. */
-function usuarioFromIdToken(idToken: string): Usuario | null {
+export function usuarioFromIdToken(idToken: string): Usuario | null {
   const claims = decodeJwtPayload(idToken);
   const correo = typeof claims.email === 'string' ? claims.email : '';
   if (!correo) return null;

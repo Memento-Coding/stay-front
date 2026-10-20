@@ -4,9 +4,12 @@ import {
   getPreferencias,
   savePreferencias,
   type Categoria,
+  type PreferenciasPayload,
 } from './api';
 
-/** Catálogo completo de categorías (se cachea). */
+export type { PreferenciasPayload };
+
+/** Catálogo completo de categorías (se cachea 5 min). */
 export function useCategorias() {
   return useQuery<Categoria[]>({
     queryKey: ['categorias'],
@@ -16,7 +19,7 @@ export function useCategorias() {
 }
 
 /**
- * Preferencias guardadas del usuario.
+ * Preferencias guardadas del usuario (array de slugs).
  * `enabled` evita la consulta si aún no hay userId.
  */
 export function usePreferencias(userId: string | undefined) {
@@ -27,6 +30,7 @@ export function usePreferencias(userId: string | undefined) {
     // No reintentar en bucle; una consulta fallida se maneja como error, no
     // como "usuario sin preferencias".
     retry: 1,
+    staleTime: 2 * 60 * 1000,
   });
 }
 
@@ -42,3 +46,4 @@ export function useSavePreferencias(userId: string | undefined) {
     },
   });
 }
+

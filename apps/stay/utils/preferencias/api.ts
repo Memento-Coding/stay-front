@@ -8,15 +8,27 @@ const AGENT_URL =
   process.env.EXPO_PUBLIC_AGENT_URL ??
   'https://robf5bw32i.execute-api.us-east-2.amazonaws.com/dev';
 
-/** Una categoría del catálogo. */
+/** Una categoría del catálogo global. */
 export interface Categoria {
   slug: string;
   categoria: string;
+  /** Términos alternativos usados para el filtro local de búsqueda. */
   terminos_busqueda?: string;
   origen?: string;
 }
 
-/** Máximo de preferencias que acepta el backend. */
+/**
+ * Payload completo que devuelve GET /categorias/preferencias.
+ * El campo `categorias` contiene los slugs ya guardados (puede ser vacío).
+ */
+export interface PreferenciasPayload {
+  user_id: string;
+  categorias: string[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** Máximo de preferencias que acepta el backend (regla de negocio). */
 export const MAX_PREFERENCIAS = 10;
 
 // El GET /categorias envuelve el array en { categorias: [...] }.
@@ -35,38 +47,59 @@ export function getCategorias(signal?: AbortSignal): Promise<Categoria[]> {
   });
 }
 
-/** Lee las preferencias ya guardadas de un usuario. */
+/** Lee las preferencias ya guardadas de un usuario. Devuelve sólo el array de slugs. */
 export function getPreferencias(
   userId: string,
   signal?: AbortSignal,
 ): Promise<string[]> {
-  return apiFetch<PreferenciasResponse>(
+  return apiFetch<PreferenciasRawResponse>(
     `${AGENT_URL}/categorias/preferencias?user_id=${encodeURIComponent(userId)}`,
     { method: 'GET', auth: false, signal },
   ).then(normalizePreferencias);
 }
 
-/** Guarda las preferencias del usuario (máximo 10, lo valida el backend). */
+/**
+ * Guarda las preferencias del usuario mediante PUT /categorias/preferencias.
+ * Regla de negocio: rechaza en cliente si se superan MAX_PREFERENCIAS elementos.
+ * El backend resuelve slugs a nombres canónicos.
+ */
 export function savePreferencias(
   userId: string,
   categorias: string[],
 ): Promise<void> {
+  if (categorias.length > MAX_PREFERENCIAS) {
+    return Promise.reject(
+      new Error(`Solo puedes seleccionar hasta ${MAX_PREFERENCIAS} categorías.`),
+    );
+  }
   return apiFetch<unknown>(`${AGENT_URL}/categorias/preferencias`, {
     method: 'PUT',
     auth: false,
-    body: { user_id: userId, categorias },
+    body: { user_id: userId, categorias } satisfies {
+      user_id: string;
+      categorias: string[];
+    },
   }).then(() => undefined);
 }
 
-// El GET de preferencias puede devolver varias formas; normalizamos a string[].
-type PreferenciasResponse =
+// ---------------------------------------------------------------------------
+// Normalización interna
+// ---------------------------------------------------------------------------
+
+// El GET de preferencias puede devolver varias shapes; normalizamos a string[].
+type PreferenciasRawResponse =
   | string[]
-  | { categorias?: string[]; preferencias?: string[] }
+  | PreferenciasPayload
+  | { preferencias?: string[] }
   | null;
 
-function normalizePreferencias(data: PreferenciasResponse): string[] {
+function normalizePreferencias(data: PreferenciasRawResponse): string[] {
   if (Array.isArray(data)) return data;
-  if (data && Array.isArray(data.categorias)) return data.categorias;
-  if (data && Array.isArray(data.preferencias)) return data.preferencias;
+  if (data && 'categorias' in data && Array.isArray(data.categorias)) {
+    return data.categorias;
+  }
+  if (data && 'preferencias' in data && Array.isArray(data.preferencias)) {
+    return data.preferencias;
+  }
   return [];
 }

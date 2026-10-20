@@ -67,6 +67,7 @@ export default function VerificacionPropietarioScreen() {
   const router = useRouter();
   const usuario = useAuthStore((st) => st.usuario);
   const hydrated = useAuthStore((st) => st.hydrated);
+  const isAuthenticated = useAuthStore((st) => st.isAuthenticated);
 
   const [nitKey, setNitKey] = useState<string | null>(null);
   const [cedulaKey, setCedulaKey] = useState<string | null>(null);
@@ -74,15 +75,21 @@ export default function VerificacionPropietarioScreen() {
   const uploadCedula = useUploadDocumentoMutation();
   const asignarRol = useAsignarRolMutation();
 
-  // Mismo guard de reentrada gated por hidratación que la pantalla 1.
   useEffect(() => {
-    if (hydrated && usuario?.rol != null) {
+    if (!hydrated) return;
+    // Sin sesión → volver al login
+    if (!isAuthenticated) {
+      router.replace('/auth/login');
+      return;
+    }
+    // Ya tiene rol → continuar según el rol asignado
+    if (usuario?.rol != null) {
       router.replace(homeRouteForUser(usuario) as never);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, usuario?.rol]);
+  }, [hydrated, isAuthenticated, usuario?.rol]);
 
-  if (!hydrated) {
+  if (!hydrated || !isAuthenticated) {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
