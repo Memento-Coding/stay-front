@@ -1,22 +1,23 @@
 import { Tabs } from 'expo-router';
 import { LayoutDashboard, Building2, CalendarDays, Star } from 'lucide-react-native';
-import { ownerColors } from '@stay/styles';
+import { useTheme } from '@stay/theme';
 
 export default function OwnerTabsLayout() {
+  const { palette } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: ownerColors.surface,
-          borderTopColor: ownerColors.ghostBorder,
+          backgroundColor: palette.ownerColors.surface,
+          borderTopColor: palette.ownerColors.ghostBorder,
           borderTopWidth: 0.5,
           height: 84,
           paddingBottom: 22,
           paddingTop: 10,
         },
-        tabBarActiveTintColor: ownerColors.primary,
-        tabBarInactiveTintColor: ownerColors.onSurfaceVariant,
+        tabBarActiveTintColor: palette.ownerColors.primary,
+        tabBarInactiveTintColor: palette.ownerColors.onSurfaceVariant,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '500',

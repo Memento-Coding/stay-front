@@ -1,7 +1,7 @@
 import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { tripsStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createTripsStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Calendar, MapPin } from 'lucide-react-native';
 
 type TripCardProps = {
@@ -21,6 +21,8 @@ export default function TripCard({
   companions,
   onPressDetails,
 }: TripCardProps) {
+  const tripsStyles = useThemedStyles(createTripsStyles);
+  const { palette } = useTheme();
   return (
     <View style={tripsStyles.tripCard}>
       {/* Image */}
@@ -32,13 +34,13 @@ export default function TripCard({
 
         {/* Date info */}
         <View style={tripsStyles.tripCardInfoRow}>
-          <Calendar size={14} color={colors.text.tertiary} />
+          <Calendar size={14} color={palette.colors.text.tertiary} />
           <Text style={tripsStyles.tripCardInfoText}>{dateRange}</Text>
         </View>
 
         {/* Saved places */}
         <View style={tripsStyles.tripCardInfoRow}>
-          <MapPin size={14} color={colors.text.tertiary} />
+          <MapPin size={14} color={palette.colors.text.tertiary} />
           <Text style={tripsStyles.tripCardInfoText}>
             {savedPlaces} sitios guardados
           </Text>

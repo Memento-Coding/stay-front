@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { InputSearch, Text } from "@stay/ui";
-import { containerStyles, textStyles, coreStyles } from "@stay/styles";
+import { createContainerStyles, createTextStyles, createCoreStyles } from "@stay/styles";
+import { useThemedStyles } from "@stay/theme";
 import AccountIcon from "../../assets/images/account-svgrepo-com.svg";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CoreScreen() {
   const [searchQuery, setSearchQuery] = useState("");
+  const containerStyles = useThemedStyles(createContainerStyles);
+  const textStyles = useThemedStyles(createTextStyles);
+  const coreStyles = useThemedStyles(createCoreStyles);
 
   return (
     <SafeAreaView style={containerStyles.base}>

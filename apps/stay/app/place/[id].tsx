@@ -7,8 +7,8 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 import { Text, Button } from '@stay/ui';
-import { placeDetailStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createPlaceDetailStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -33,6 +33,8 @@ const MAP_IMAGE: ImageSourcePropType = {
 export default function PlaceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
+  const { palette } = useTheme();
 
   const {
     propiedad,
@@ -47,7 +49,7 @@ export default function PlaceDetailScreen() {
   if (isLoading) {
     return (
       <View style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={palette.colors.primary} />
       </View>
     );
   }
@@ -57,7 +59,7 @@ export default function PlaceDetailScreen() {
     return (
       <SafeAreaView style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 }]}>
         <Text style={placeDetailStyles.placeTitle}>Propiedad no disponible</Text>
-        <Text style={{ color: colors.text.tertiary, textAlign: 'center', marginBottom: 16 }}>
+        <Text style={{ color: palette.colors.text.tertiary, textAlign: 'center', marginBottom: 16 }}>
           {isError
             ? 'No pudimos cargar esta propiedad.'
             : 'No encontramos la propiedad solicitada.'}
@@ -82,10 +84,10 @@ export default function PlaceDetailScreen() {
           <Image source={heroImage} style={placeDetailStyles.heroImage} resizeMode="cover" />
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable style={placeDetailStyles.heroButton} onPress={() => router.back()}>
-              <ChevronLeft size={22} color={colors.text.primary} />
+              <ChevronLeft size={22} color={palette.colors.text.primary} />
             </Pressable>
             <Pressable style={placeDetailStyles.heroButton}>
-              <Heart size={20} color={colors.text.primary} />
+              <Heart size={20} color={palette.colors.text.primary} />
             </Pressable>
           </SafeAreaView>
         </View>
@@ -109,7 +111,7 @@ export default function PlaceDetailScreen() {
 
           {/* Meta row: rating, reviews */}
           <View style={placeDetailStyles.metaRow}>
-            <Star size={14} color={colors.secondary} fill={colors.secondary} />
+            <Star size={14} color={palette.colors.secondary} fill={palette.colors.secondary} />
             <Text style={placeDetailStyles.ratingText}>
               {averageRating > 0 ? averageRating.toFixed(1) : '—'}
             </Text>
@@ -120,15 +122,15 @@ export default function PlaceDetailScreen() {
           {/* Action tabs: Opiniones, Guardar, Compartir */}
           <View style={placeDetailStyles.tabsRow}>
             <Pressable style={placeDetailStyles.tabItem}>
-              <MessageSquare size={20} color={colors.text.tertiary} />
+              <MessageSquare size={20} color={palette.colors.text.tertiary} />
               <Text style={placeDetailStyles.tabItemText}>Opiniones</Text>
             </Pressable>
             <Pressable style={placeDetailStyles.tabItem}>
-              <Bookmark size={20} color={colors.text.tertiary} />
+              <Bookmark size={20} color={palette.colors.text.tertiary} />
               <Text style={placeDetailStyles.tabItemText}>Guardar</Text>
             </Pressable>
             <Pressable style={placeDetailStyles.tabItem}>
-              <Share2 size={20} color={colors.text.tertiary} />
+              <Share2 size={20} color={palette.colors.text.tertiary} />
               <Text style={placeDetailStyles.tabItemText}>Compartir</Text>
             </Pressable>
           </View>
@@ -163,7 +165,7 @@ export default function PlaceDetailScreen() {
               reviews.map((review) => (
                 <View key={review.id_calificacion} style={placeDetailStyles.infoRow}>
                   <View style={placeDetailStyles.infoRowIcon}>
-                    <Star size={18} color={colors.secondary} fill={colors.secondary} />
+                    <Star size={18} color={palette.colors.secondary} fill={palette.colors.secondary} />
                   </View>
                   <View style={placeDetailStyles.infoRowContent}>
                     <Text style={placeDetailStyles.infoRowLabel}>

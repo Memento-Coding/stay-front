@@ -1,7 +1,7 @@
 import { View, Pressable, ScrollView } from 'react-native';
 import { Text, Button, AuthInput } from '@stay/ui';
-import { authStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createAuthStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -10,6 +10,8 @@ import { ChevronLeft, ShieldCheck } from 'lucide-react-native';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
+  const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
 
   return (
     <SafeAreaView style={authStyles.scrollContainer}>
@@ -21,14 +23,14 @@ export default function ForgotPasswordScreen() {
         {/* Header */}
         <View style={authStyles.header}>
           <Pressable style={authStyles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={20} color={colors.text.primary} />
+            <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
           <Text style={authStyles.headerTitle}>Stay</Text>
         </View>
 
         {/* Lock Icon */}
         <View style={authStyles.lockIconContainer}>
-          <ShieldCheck size={36} color={colors.tertiary} />
+          <ShieldCheck size={36} color={palette.colors.tertiary} />
         </View>
 
         {/* Title */}

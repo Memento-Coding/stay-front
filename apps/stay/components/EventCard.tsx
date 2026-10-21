@@ -1,8 +1,8 @@
 import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { MapPin } from 'lucide-react-native';
-import { colors } from '@stay/styles';
 import { useRouter } from 'expo-router';
 
 type EventCardProps = {
@@ -15,6 +15,8 @@ type EventCardProps = {
 
 export default function EventCard({ id, title, location, image, badge }: EventCardProps) {
   const router = useRouter();
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
 
   return (
     <Pressable style={homeStyles.eventCard} onPress={() => router.push(`/place/${id}`)}>
@@ -28,7 +30,7 @@ export default function EventCard({ id, title, location, image, badge }: EventCa
       </View>
       <Text style={homeStyles.eventCardTitle}>{title}</Text>
       <View style={homeStyles.eventCardLocationRow}>
-        <MapPin size={12} color={colors.text.tertiary} />
+        <MapPin size={12} color={palette.colors.text.tertiary} />
         <Text style={homeStyles.eventCardLocation}>{location}</Text>
       </View>
     </Pressable>

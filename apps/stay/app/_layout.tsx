@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { LDProvider } from '@launchdarkly/react-native-client-sdk';
 import { QueryProvider } from '@stay/query';
+import { ThemeProvider } from '@stay/theme';
+import { getPalette } from '@stay/styles';
 import { useAuthStore, useOnboardingStore } from '@stay/store';
 import { ldClient } from './launchdarkly';
 import { postAuthRoute } from '../utils/auth/redirectByRole';
@@ -85,7 +87,8 @@ export default function RootLayout() {
   return (
     <LDProvider client={ldClient}>
       <QueryProvider>
-        <Stack screenOptions={{ headerShown: false, title: 'Stay' }}>
+        <ThemeProvider getPalette={getPalette}>
+          <Stack screenOptions={{ headerShown: false, title: 'Stay' }}>
           <Stack.Screen name="index" options={{ title: 'Stay' }} />
           <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />
           <Stack.Screen name="onboarding/seleccion-cuenta" options={{ title: 'Tipo de cuenta' }} />
@@ -103,7 +106,8 @@ export default function RootLayout() {
           <Stack.Screen name="agente/index" options={{ title: 'Planificador IA' }} />
           <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />
           <Stack.Screen name="core/index" options={{ title: 'Home' }} />
-        </Stack>
+          </Stack>
+        </ThemeProvider>
       </QueryProvider>
     </LDProvider>
   );

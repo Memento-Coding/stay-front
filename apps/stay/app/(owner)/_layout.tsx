@@ -1,16 +1,17 @@
 import { Stack } from 'expo-router';
-import { ownerColors } from '@stay/styles';
+import { useTheme } from '@stay/theme';
 
 /**
  * Stack raíz del área de Propietario.
  * Contiene el grupo de tabs y las pantallas apiladas (detalle / creación).
  */
 export default function OwnerLayout() {
+  const { palette } = useTheme();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: ownerColors.surface },
+        contentStyle: { backgroundColor: palette.ownerColors.surface },
       }}
     >
       <Stack.Screen name="(tabs)" />

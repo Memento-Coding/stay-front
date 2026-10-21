@@ -1,6 +1,7 @@
 import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { useRouter } from 'expo-router';
 
 type ExperienceCardProps = {
@@ -12,6 +13,7 @@ type ExperienceCardProps = {
 
 export default function ExperienceCard({ id, title, subtitle, image }: ExperienceCardProps) {
   const router = useRouter();
+  const homeStyles = useThemedStyles(createHomeStyles);
 
   return (
     <Pressable style={homeStyles.experienceCard} onPress={() => router.push(`/place/${id}`)}>

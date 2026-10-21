@@ -1,6 +1,7 @@
 import { View, StyleSheet, Pressable, Alert, ScrollView } from 'react-native';
-import { Text } from '@stay/ui';
-import { colors, textStyles } from '@stay/styles';
+import { Text, SegmentedTabs } from '@stay/ui';
+import { type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@stay/store';
 import { useRouter } from 'expo-router';
@@ -14,10 +15,18 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 
+const THEME_TABS = [
+  { key: 'light', label: 'Claro' },
+  { key: 'dark', label: 'Oscuro' },
+  { key: 'system', label: 'Sistema' },
+];
+
 export default function ProfileScreen() {
   const router = useRouter();
   const userData = useAuthStore((s) => s.userData ?? s.usuario);
   const logout = useAuthStore((s) => s.logout);
+  const styles = useThemedStyles(createProfileStyles);
+  const { palette, mode, setMode } = useTheme();
 
   const handleLogout = () => {
     Alert.alert(
@@ -57,16 +66,16 @@ export default function ProfileScreen() {
         {/* Tarjeta de Usuario */}
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
-            <User size={36} color={colors.primary} />
+            <User size={36} color={palette.colors.primary} />
           </View>
           <View style={styles.profileInfo}>
             <Text style={styles.userName}>{displayName}</Text>
             <View style={styles.infoRow}>
-              <Mail size={14} color={colors.text.tertiary} />
+              <Mail size={14} color={palette.colors.text.tertiary} />
               <Text style={styles.userEmail}>{displayEmail}</Text>
             </View>
             <View style={styles.roleBadge}>
-              <Shield size={12} color={colors.tertiary} />
+              <Shield size={12} color={palette.colors.tertiary} />
               <Text style={styles.roleText}>{displayRole}</Text>
             </View>
           </View>
@@ -81,10 +90,10 @@ export default function ProfileScreen() {
             onPress={() => router.push('/preferencias' as never)}
           >
             <View style={styles.menuIconBox}>
-              <Heart size={20} color={colors.secondary} />
+              <Heart size={20} color={palette.colors.secondary} />
             </View>
             <Text style={styles.menuLabel}>Preferencias de Viaje</Text>
-            <ChevronRight size={18} color={colors.text.tertiary} />
+            <ChevronRight size={18} color={palette.colors.text.tertiary} />
           </Pressable>
 
           <Pressable
@@ -92,11 +101,22 @@ export default function ProfileScreen() {
             onPress={() => router.push('/support' as never)}
           >
             <View style={styles.menuIconBox}>
-              <Settings size={20} color={colors.primary} />
+              <Settings size={20} color={palette.colors.primary} />
             </View>
             <Text style={styles.menuLabel}>Soporte y Ayuda</Text>
-            <ChevronRight size={18} color={colors.text.tertiary} />
+            <ChevronRight size={18} color={palette.colors.text.tertiary} />
           </Pressable>
+        </View>
+
+        {/* Apariencia */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Apariencia</Text>
+          <SegmentedTabs
+            variant="filled"
+            tabs={THEME_TABS}
+            activeTab={mode}
+            onTabPress={(k) => setMode(k as ThemeMode)}
+          />
         </View>
 
         {/* Botón Cerrar Sesión */}
@@ -107,7 +127,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="Cerrar sesión"
           >
-            <LogOut size={20} color="#FF5A5F" />
+            <LogOut size={20} color={palette.colors.dangerAccent} />
             <Text style={styles.logoutText}>Cerrar sesión</Text>
           </Pressable>
         </View>
@@ -116,134 +136,135 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-  },
-  header: {
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: colors.text.primary,
-  },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 18,
-    padding: 18,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(0, 164, 253, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 164, 253, 0.4)',
-  },
-  profileInfo: {
-    marginLeft: 16,
-    flex: 1,
-  },
-  userName: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text.primary,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  userEmail: {
-    fontSize: 13,
-    color: colors.text.tertiary,
-  },
-  roleBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(28, 248, 178, 0.12)',
-  },
-  roleText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.tertiary,
-    textTransform: 'uppercase',
-  },
-  section: {
-    marginTop: 28,
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text.tertiary,
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-  },
-  menuIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  menuLabel: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.text.primary,
-  },
-  logoutContainer: {
-    marginTop: 36,
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    paddingVertical: 15,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 90, 95, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 90, 95, 0.35)',
-  },
-  logoutText: {
-    color: '#FF5A5F',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-});
+const createProfileStyles = (p: Palette) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: p.colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: 20,
+      paddingBottom: 40,
+    },
+    header: {
+      paddingVertical: 16,
+      alignItems: 'center',
+    },
+    headerTitle: {
+      fontSize: 22,
+      fontWeight: 'bold',
+      color: p.colors.text.primary,
+    },
+    profileCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: p.colors.cardTint,
+      borderRadius: 18,
+      padding: 18,
+      marginTop: 8,
+      borderWidth: 1,
+      borderColor: p.colors.cardBorder,
+    },
+    avatar: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: p.colors.avatarTint,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: p.colors.avatarBorder,
+    },
+    profileInfo: {
+      marginLeft: 16,
+      flex: 1,
+    },
+    userName: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: p.colors.text.primary,
+    },
+    infoRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginTop: 4,
+    },
+    userEmail: {
+      fontSize: 13,
+      color: p.colors.text.tertiary,
+    },
+    roleBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      gap: 4,
+      marginTop: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 6,
+      backgroundColor: p.colors.roleTint,
+    },
+    roleText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: p.colors.tertiary,
+      textTransform: 'uppercase',
+    },
+    section: {
+      marginTop: 28,
+      gap: 12,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: p.colors.text.tertiary,
+      marginBottom: 4,
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+    },
+    menuItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: p.colors.menuTint,
+      borderRadius: 14,
+      paddingVertical: 14,
+      paddingHorizontal: 16,
+      borderWidth: 1,
+      borderColor: p.colors.menuBorder,
+    },
+    menuIconBox: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: p.colors.iconBoxTint,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 14,
+    },
+    menuLabel: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: '500',
+      color: p.colors.text.primary,
+    },
+    logoutContainer: {
+      marginTop: 36,
+    },
+    logoutButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      paddingVertical: 15,
+      borderRadius: 9999,
+      backgroundColor: p.colors.dangerTint,
+      borderWidth: 1,
+      borderColor: p.colors.dangerBorder,
+    },
+    logoutText: {
+      color: p.colors.dangerAccent,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+  });

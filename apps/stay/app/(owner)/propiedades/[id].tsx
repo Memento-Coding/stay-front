@@ -2,7 +2,8 @@ import { View, ScrollView, Image, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -25,6 +26,9 @@ import { getPropiedad, reviews, proximosEventos } from '../../../utils/owner/moc
 
 export default function DetallePropiedad() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = getPropiedad(id);
 

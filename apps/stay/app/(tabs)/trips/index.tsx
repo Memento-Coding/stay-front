@@ -1,11 +1,11 @@
 import { View, ScrollView, Image, Pressable } from 'react-native';
 import { Text, Button } from '@stay/ui';
-import { tripsStyles } from '@stay/styles';
+import { createTripsStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Menu, Plus, Sparkles } from 'lucide-react-native';
-import { colors } from '@stay/styles';
 import { SegmentedTabs } from '@stay/ui';
 import TripCard from '../../../components/TripCard';
 import {
@@ -18,13 +18,15 @@ export default function TripsScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TripTab>('upcoming');
   const sections = getTripsByTab(activeTab);
+  const tripsStyles = useThemedStyles(createTripsStyles);
+  const { palette } = useTheme();
 
   return (
     <SafeAreaView style={tripsStyles.container}>
       {/* Header */}
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
-          <Menu size={24} color={colors.text.primary} />
+          <Menu size={24} color={palette.colors.text.primary} />
           <Text style={tripsStyles.headerTitle}>MIS VIAJES</Text>
         </View>
         <Image
@@ -50,7 +52,7 @@ export default function TripsScreen() {
         <Pressable
           onPress={() => router.push('/agente')}
           style={{
-            backgroundColor: colors.tertiary,
+            backgroundColor: palette.colors.tertiary,
             borderRadius: 20,
             padding: 18,
             marginBottom: 24,
@@ -64,17 +66,17 @@ export default function TripsScreen() {
               width: 44,
               height: 44,
               borderRadius: 22,
-              backgroundColor: colors.background,
+              backgroundColor: palette.colors.background,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Sparkles size={22} color={colors.tertiary} />
+            <Sparkles size={22} color={palette.colors.tertiary} />
           </View>
           <View style={{ flex: 1 }}>
             <Text
               style={{
-                color: colors.background,
+                color: palette.colors.background,
                 fontWeight: '800',
                 fontSize: 15,
                 marginBottom: 2,
@@ -82,7 +84,7 @@ export default function TripsScreen() {
             >
               Planifica con IA
             </Text>
-            <Text style={{ color: colors.background, fontSize: 12, opacity: 0.8 }}>
+            <Text style={{ color: palette.colors.background, fontSize: 12, opacity: 0.8 }}>
               Deja que el agente arme tu itinerario ideal
             </Text>
           </View>

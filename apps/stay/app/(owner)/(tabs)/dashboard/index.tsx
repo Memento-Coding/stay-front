@@ -1,8 +1,9 @@
 import { View, ScrollView, Image, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, SegmentedTabs } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
 import {
   Building2,
   CalendarPlus,
@@ -23,8 +24,17 @@ import {
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { ownerPerfil, propiedades, proximosEventos } from '../../../../utils/owner/mockData';
 
+const THEME_TABS = [
+  { key: 'light', label: 'Claro' },
+  { key: 'dark', label: 'Oscuro' },
+  { key: 'system', label: 'Sistema' },
+];
+
 export default function OwnerDashboard() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette, mode, setMode } = useTheme();
+  const c = palette.ownerColors;
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -75,7 +85,7 @@ export default function OwnerDashboard() {
           <View style={s.metricCard}>
             <View style={s.metricTopRow}>
               <View style={s.metricIconBox}>
-                <CalendarDaysIcon />
+                <CalendarPlus size={18} color={c.secondary} />
               </View>
               <View style={s.badgeSuccess}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
@@ -195,7 +205,7 @@ export default function OwnerDashboard() {
             <View>
               <Image source={{ uri: p.imagen }} style={s.listImage} />
               {(p.destacada || p.altaDemanda) && (
-                <View style={[s.listImageTag, { backgroundColor: 'rgba(2,15,59,0.7)' }]}>
+                <View style={s.listImageTag}>
                   {p.destacada ? (
                     <BadgeCheck size={14} color={c.secondary} />
                   ) : (
@@ -204,7 +214,7 @@ export default function OwnerDashboard() {
                   <Text style={s.listImageTagText}>{p.destacada ? 'Destacada' : 'Alta Demanda'}</Text>
                 </View>
               )}
-              <View style={[s.listImageTag, { left: undefined, right: 12, backgroundColor: 'rgba(10,215,234,0.2)' }]}>
+              <View style={[s.listImageTag, { left: undefined, right: 12, backgroundColor: c.tagBgAccent }]}>
                 <Zap size={14} color={c.secondary} />
                 <Text style={s.listImageTagText}>{p.eventosProgramados} eventos activos</Text>
               </View>
@@ -237,12 +247,17 @@ export default function OwnerDashboard() {
             </View>
           </View>
         ))}
+        {/* Apariencia */}
+        <View style={s.card}>
+          <Text style={s.sectionTitle}>Apariencia</Text>
+          <SegmentedTabs
+            variant="filled"
+            tabs={THEME_TABS}
+            activeTab={mode}
+            onTabPress={(k) => setMode(k as ThemeMode)}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-// Pequeño wrapper para el icono de eventos en la métrica.
-function CalendarDaysIcon() {
-  return <CalendarPlus size={18} color={c.secondary} />;
 }

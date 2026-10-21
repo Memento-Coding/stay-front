@@ -9,7 +9,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { preferencesStyles as s, ownerColors as c } from '@stay/styles';
+import { createPreferencesStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Search,
   Check,
@@ -36,6 +37,9 @@ import {
 
 export default function PreferenciasScreen() {
   const router = useRouter();
+  const s = useThemedStyles(createPreferencesStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const usuario = useAuthStore((st) => st.usuario);
   const userId = usuario?.id_usuario;
 

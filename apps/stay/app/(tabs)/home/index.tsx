@@ -1,10 +1,10 @@
 import { View, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { Text, InputSearch } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { Menu, Calendar } from 'lucide-react-native';
-import { colors } from '@stay/styles';
 import CategoryChip from '../../../components/CategoryChip';
 import EventCard from '../../../components/EventCard';
 import PromoCard from '../../../components/PromoCard';
@@ -19,6 +19,8 @@ export default function HomeScreen() {
 
   const propiedades = usePropiedadesView();
   const eventos = useEventosView();
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
 
   return (
     <SafeAreaView style={homeStyles.container}>
@@ -30,7 +32,7 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={homeStyles.header}>
           <View style={homeStyles.headerLeft}>
-            <Menu size={24} color={colors.text.primary} />
+            <Menu size={24} color={palette.colors.text.primary} />
             <Text style={homeStyles.headerLogo}>STAY</Text>
           </View>
           <Image
@@ -77,13 +79,13 @@ export default function HomeScreen() {
         <View style={homeStyles.sectionHeader}>
           <Text style={homeStyles.sectionTitle}>Eventos Próximos</Text>
           <View style={homeStyles.sectionLinkRow}>
-            <Calendar size={14} color={colors.primary} />
+            <Calendar size={14} color={palette.colors.primary} />
             <Text style={homeStyles.sectionLink}>Calendario</Text>
           </View>
         </View>
 
         {eventos.isLoading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={palette.colors.primary} />
         ) : eventos.items.length === 0 ? (
           <Text style={homeStyles.eventCardLocation}>
             {eventos.isError
@@ -131,7 +133,7 @@ export default function HomeScreen() {
         </View>
 
         {propiedades.isLoading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={palette.colors.primary} />
         ) : propiedades.items.length === 0 ? (
           <Text style={homeStyles.experienceCardSubtitle}>
             {propiedades.isError

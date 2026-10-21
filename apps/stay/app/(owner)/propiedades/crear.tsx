@@ -3,7 +3,8 @@ import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -26,6 +27,9 @@ import { amenidades } from '../../../utils/owner/mockData';
 
 export default function CrearPropiedad() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [nombre, setNombre] = useState('Villa Serenade Luxury');
   const [nit, setNit] = useState('901.452.883-1');
   const [direccion, setDireccion] = useState('Calle 93 # 14-20, Zona Rosa, Bogotá');

@@ -1,6 +1,7 @@
 import { View, FlatList, Image, Pressable, ActivityIndicator } from 'react-native';
 import { Text } from '@stay/ui';
-import { containerStyles, homeStyles, colors } from '@stay/styles';
+import { createContainerStyles, createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MapPin } from 'lucide-react-native';
@@ -11,6 +12,9 @@ import {
 
 export default function ExploreScreen() {
   const router = useRouter();
+  const containerStyles = useThemedStyles(createContainerStyles);
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
   const { items, isLoading, isError, refetch, isRefetching } =
     usePropiedadesView();
 
@@ -26,7 +30,7 @@ export default function ExploreScreen() {
       />
       <Text style={homeStyles.experienceCardTitle}>{item.title}</Text>
       <View style={homeStyles.eventCardLocationRow}>
-        <MapPin size={12} color={colors.text.tertiary} />
+        <MapPin size={12} color={palette.colors.text.tertiary} />
         <Text style={homeStyles.experienceCardSubtitle}>{item.address}</Text>
       </View>
     </Pressable>
@@ -37,7 +41,7 @@ export default function ExploreScreen() {
     return (
       <SafeAreaView style={containerStyles.base}>
         <View style={[containerStyles.withPadding, { justifyContent: 'center', alignItems: 'center' }]}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={palette.colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -49,7 +53,7 @@ export default function ExploreScreen() {
       <SafeAreaView style={containerStyles.base}>
         <View style={[containerStyles.withPadding, { justifyContent: 'center', alignItems: 'center' }]}>
           <Text variant="title">Explorar</Text>
-          <Text style={{ color: colors.text.tertiary, textAlign: 'center', marginTop: 12 }}>
+          <Text style={{ color: palette.colors.text.tertiary, textAlign: 'center', marginTop: 12 }}>
             No pudimos cargar las propiedades. Desliza hacia abajo para reintentar.
           </Text>
         </View>
@@ -76,7 +80,7 @@ export default function ExploreScreen() {
         }
         ListEmptyComponent={
           <View style={{ paddingVertical: 48, alignItems: 'center' }}>
-            <Text style={{ color: colors.text.tertiary, textAlign: 'center' }}>
+            <Text style={{ color: palette.colors.text.tertiary, textAlign: 'center' }}>
               No hay propiedades disponibles por ahora.
             </Text>
           </View>

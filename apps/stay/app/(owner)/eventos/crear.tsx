@@ -3,7 +3,8 @@ import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -29,6 +30,9 @@ const SEDES = [
 
 export default function CrearEvento() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [nombre, setNombre] = useState('Gala Sunset & Cócteles de Autor');
   const [inicio] = useState('24 Oct 2024, 18:00');
   const [fin] = useState('24 Oct 2024, 23:30');

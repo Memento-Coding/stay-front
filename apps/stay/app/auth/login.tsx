@@ -15,7 +15,8 @@ import {
   GoogleAuthError,
 } from '@stay/auth';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { authStyles } from '@stay/styles';
+import { createAuthStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
 
@@ -23,6 +24,7 @@ const googleIcon = require('../../assets/images/google.png');
 
 export default function LoginScreen() {
   const router = useRouter();
+  const authStyles = useThemedStyles(createAuthStyles);
   // Params al venir desde el registro: muestra aviso y prellena el correo.
   const { registrado, correo } = useLocalSearchParams<{
     registrado?: string;

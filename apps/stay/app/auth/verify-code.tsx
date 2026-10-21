@@ -1,7 +1,7 @@
 import { View, Pressable, ScrollView } from 'react-native';
 import { Text, Button, OTPInput } from '@stay/ui';
-import { authStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createAuthStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
@@ -9,6 +9,8 @@ import { ChevronLeft } from 'lucide-react-native';
 
 export default function VerifyCodeScreen() {
   const router = useRouter();
+  const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const [code, setCode] = useState('');
   const [timer, setTimer] = useState(59);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -41,7 +43,7 @@ export default function VerifyCodeScreen() {
         {/* Header */}
         <View style={authStyles.header}>
           <Pressable style={authStyles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={20} color={colors.text.primary} />
+            <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
           <Text style={authStyles.headerTitle}>Stay</Text>
         </View>

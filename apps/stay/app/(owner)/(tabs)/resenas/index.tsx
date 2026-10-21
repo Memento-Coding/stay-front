@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Search,
   SearchCheck,
@@ -21,6 +22,9 @@ import { propiedades, eventos, reviews } from '../../../../utils/owner/mockData'
 const SUB = ['Todos', 'Propiedades (2)', 'Eventos (3)'];
 
 export default function OwnerResenas() {
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [tab, setTab] = useState<'general' | 'mias'>('general');
   const [query, setQuery] = useState('Terraza');
   const [sub, setSub] = useState(0);

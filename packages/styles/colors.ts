@@ -32,6 +32,7 @@ export interface AppColors {
   overlayTint: string;
   warning: string;
   dangerAccent: string;
+  dangerSoft: string;
   cardTint: string;
   cardBorder: string;
   menuTint: string;
@@ -102,6 +103,7 @@ const colorsDark: AppColors = {
   overlayTint: '#03113D33',
   warning: '#FFB300',
   dangerAccent: '#FF5A5F',
+  dangerSoft: '#ff8a8a',
   cardTint: 'rgba(255,255,255,0.05)',
   cardBorder: 'rgba(255,255,255,0.1)',
   menuTint: 'rgba(255,255,255,0.03)',
@@ -140,6 +142,7 @@ const colorsLight: AppColors = {
   overlayTint: 'rgba(11,27,51,0.08)',
   warning: '#B8860B',
   dangerAccent: '#D32F2F',
+  dangerSoft: '#D32F2F',
   cardTint: 'rgba(0,0,0,0.04)',
   cardBorder: 'rgba(0,0,0,0.08)',
   menuTint: 'rgba(0,0,0,0.03)',

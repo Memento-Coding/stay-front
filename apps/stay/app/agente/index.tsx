@@ -10,7 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text, Button } from '@stay/ui';
-import { colors } from '@stay/styles';
+import { type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Sparkles,
   ChevronLeft,
@@ -79,6 +80,8 @@ const MENSAJES_CARGA = [
 // Loader animado: 3 puntos pulsantes + mensaje que rota.
 // ---------------------------------------------------------------------
 function LoaderAnimado() {
+  const styles = useThemedStyles(createStyles);
+  const { palette } = useTheme();
   const d1 = useRef(new Animated.Value(0)).current;
   const d2 = useRef(new Animated.Value(0)).current;
   const d3 = useRef(new Animated.Value(0)).current;
@@ -139,7 +142,7 @@ function LoaderAnimado() {
   return (
     <View style={styles.loadingBox}>
       <View style={styles.pulseCircle}>
-        <Sparkles size={30} color={colors.tertiary} />
+        <Sparkles size={30} color={palette.colors.tertiary} />
       </View>
       <View style={styles.dotsRow}>
         <Animated.View style={[styles.dotPulse, dotStyle(d1)]} />
@@ -169,6 +172,8 @@ function ParadaCard({
   activa: boolean;
   onPress: () => void;
 }) {
+  const styles = useThemedStyles(createStyles);
+  const { palette } = useTheme();
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -207,7 +212,7 @@ function ParadaCard({
         <View style={[styles.stepCard, activa && styles.stepCardActive]}>
           <View style={styles.stepTop}>
             <View style={styles.horaPill}>
-              <Clock size={12} color={colors.primary} />
+              <Clock size={12} color={palette.colors.primary} />
               <Text style={styles.horaText}>{p.hora}</Text>
             </View>
             {p.actividad ? (
@@ -220,13 +225,13 @@ function ParadaCard({
           <View style={styles.metaRow}>
             {p.categoria ? (
               <View style={styles.metaItem}>
-                <MapPin size={12} color={colors.text.tertiary} />
+                <MapPin size={12} color={palette.colors.text.tertiary} />
                 <Text style={styles.metaText}>{p.categoria}</Text>
               </View>
             ) : null}
             {typeof p.distancia_desde_anterior_km === 'number' ? (
               <View style={styles.metaItem}>
-                <Navigation size={12} color={colors.text.tertiary} />
+                <Navigation size={12} color={palette.colors.text.tertiary} />
                 <Text style={styles.metaText}>
                   {p.distancia_desde_anterior_km} km
                 </Text>
@@ -234,7 +239,7 @@ function ParadaCard({
             ) : null}
             {p.calificacion ? (
               <View style={styles.metaItem}>
-                <Star size={12} color={colors.tertiary} />
+                <Star size={12} color={palette.colors.tertiary} />
                 <Text style={styles.metaText}>{p.calificacion}</Text>
               </View>
             ) : null}
@@ -247,6 +252,8 @@ function ParadaCard({
 
 export default function AgenteScreen() {
   const router = useRouter();
+  const styles = useThemedStyles(createStyles);
+  const { palette } = useTheme();
   // Pide permiso y obtiene la ubicación actual al entrar al módulo.
   const { coords, status: locStatus, error: locError, retry: retryLocation } =
     useCurrentLocation();
@@ -318,10 +325,10 @@ export default function AgenteScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={26} color={colors.text.primary} />
+          <ChevronLeft size={26} color={palette.colors.text.primary} />
         </Pressable>
         <View style={styles.headerTitleRow}>
-          <Sparkles size={18} color={colors.tertiary} />
+          <Sparkles size={18} color={palette.colors.tertiary} />
           <Text style={styles.headerTitle}>Planificador IA</Text>
         </View>
         <View style={{ width: 26 }} />
@@ -341,10 +348,10 @@ export default function AgenteScreen() {
             size={16}
             color={
               locStatus === 'granted'
-                ? colors.tertiary
+                ? palette.colors.tertiary
                 : locStatus === 'denied' || locStatus === 'error'
-                  ? '#ff8a8a'
-                  : colors.text.tertiary
+                  ? palette.colors.dangerSoft
+                  : palette.colors.text.tertiary
             }
           />
           {locStatus === 'requesting' || locStatus === 'idle' ? (
@@ -355,7 +362,7 @@ export default function AgenteScreen() {
             </Text>
           ) : (
             <View style={styles.locDeniedRow}>
-              <Text style={[styles.locText, { color: '#ff8a8a', flex: 1 }]}>
+              <Text style={[styles.locText, { color: palette.colors.dangerSoft, flex: 1 }]}>
                 {locError ?? 'No pudimos acceder a tu ubicación.'}
               </Text>
               <Pressable onPress={retryLocation} hitSlop={8}>
@@ -451,26 +458,26 @@ export default function AgenteScreen() {
                 {/* Tarjeta-resumen construida desde el JSON (no texto crudo) */}
                 <View style={styles.resumenCard}>
                   <View style={styles.resumenHeader}>
-                    <Sparkles size={16} color={colors.background} />
+                    <Sparkles size={16} color={palette.colors.background} />
                     <Text style={styles.resumenHeaderText}>
                       Tu plan en {resultado.ciudad}
                     </Text>
                   </View>
                   <View style={styles.resumenStats}>
                     <View style={styles.resumenStat}>
-                      <Route size={18} color={colors.background} />
+                      <Route size={18} color={palette.colors.background} />
                       <Text style={styles.resumenNum}>{resumen.total}</Text>
                       <Text style={styles.resumenLabel}>paradas</Text>
                     </View>
                     <View style={styles.resumenDivider} />
                     <View style={styles.resumenStat}>
-                      <Clock size={18} color={colors.background} />
+                      <Clock size={18} color={palette.colors.background} />
                       <Text style={styles.resumenNum}>{resumen.horaInicio}</Text>
                       <Text style={styles.resumenLabel}>inicio</Text>
                     </View>
                     <View style={styles.resumenDivider} />
                     <View style={styles.resumenStat}>
-                      <Footprints size={18} color={colors.background} />
+                      <Footprints size={18} color={palette.colors.background} />
                       <Text style={styles.resumenNum}>
                         {resumen.distanciaTotal}
                       </Text>
@@ -523,187 +530,188 @@ export default function AgenteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: colors.text.primary },
-  scroll: { paddingHorizontal: 20, paddingBottom: 120 },
-  subtitle: {
-    color: colors.surfaceOpacity,
-    fontSize: 14,
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  locBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#ffffff10',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-  },
-  locText: { color: colors.text.primary, fontSize: 13 },
-  locDeniedRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  locRetry: { color: colors.tertiary, fontSize: 13, fontWeight: '700' },
-  sectionLabel: {
-    color: colors.text.primary,
-    fontSize: 15,
-    fontWeight: '600',
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
-  },
-  chipActive: { backgroundColor: colors.tertiary, borderColor: colors.tertiary },
-  chipText: { color: colors.text.primary, fontSize: 13 },
-  chipTextActive: { color: colors.background, fontWeight: '700' },
-  countRow: { flexDirection: 'row', gap: 12 },
-  countChip: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  countChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  countText: { color: colors.text.primary, fontSize: 16, fontWeight: '600' },
-  countTextActive: { color: colors.text.primary },
-  error: { color: '#ff8a8a', marginTop: 16, textAlign: 'center' },
-  // Loader
-  loadingBox: { marginTop: 40, alignItems: 'center', gap: 18 },
-  pulseCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#ffffff12',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dotsRow: { flexDirection: 'row', gap: 10 },
-  dotPulse: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.tertiary,
-  },
-  loadingText: {
-    color: colors.text.primary,
-    fontSize: 14,
-    textAlign: 'center',
-    paddingHorizontal: 20,
-    minHeight: 20,
-  },
-  // Tarjeta-resumen (construida desde el JSON)
-  resumenCard: {
-    backgroundColor: colors.tertiary,
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 20,
-  },
-  resumenHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 14,
-  },
-  resumenHeaderText: {
-    color: colors.background,
-    fontWeight: '800',
-    fontSize: 15,
-  },
-  resumenStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  resumenStat: { flex: 1, alignItems: 'center', gap: 2 },
-  resumenNum: { color: colors.background, fontSize: 18, fontWeight: '800' },
-  resumenLabel: { color: colors.background, fontSize: 11, opacity: 0.75 },
-  resumenDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: '#03113D33',
-  },
-  rutaTitle: {
-    color: colors.text.primary,
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 18,
-  },
-  // Timeline
-  stepRow: { flexDirection: 'row', gap: 14 },
-  timeline: { alignItems: 'center', width: 30 },
-  dot: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dotActive: { backgroundColor: '#FFB300' },
-  dotText: { color: colors.text.primary, fontWeight: '700', fontSize: 13 },
-  line: { width: 2, flex: 1, backgroundColor: '#ffffff33', marginVertical: 4 },
-  stepCard: {
-    flex: 1,
-    backgroundColor: '#ffffff12',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 16,
-  },
-  stepCardActive: {
-    backgroundColor: '#ffffff22',
-    borderWidth: 1,
-    borderColor: '#FFB300',
-  },
-  stepTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 6,
-  },
-  horaPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  horaText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
-  actividad: { color: colors.tertiary, fontSize: 12, fontWeight: '600' },
-  lugarNombre: {
-    color: colors.text.primary,
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { color: colors.text.tertiary, fontSize: 12 },
-});
+const createStyles = (p: Palette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: p.colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+    },
+    headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    headerTitle: { fontSize: 18, fontWeight: '700', color: p.colors.text.primary },
+    scroll: { paddingHorizontal: 20, paddingBottom: 120 },
+    subtitle: {
+      color: p.colors.surfaceOpacity,
+      fontSize: 14,
+      marginBottom: 16,
+      lineHeight: 20,
+    },
+    locBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: p.colors.surfaceTint,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      marginBottom: 20,
+    },
+    locText: { color: p.colors.text.primary, fontSize: 13 },
+    locDeniedRow: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    locRetry: { color: p.colors.tertiary, fontSize: 13, fontWeight: '700' },
+    sectionLabel: {
+      color: p.colors.text.primary,
+      fontSize: 15,
+      fontWeight: '600',
+      marginBottom: 12,
+      marginTop: 8,
+    },
+    chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    chip: {
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: p.colors.borderTint,
+      backgroundColor: p.colors.surfaceTint,
+    },
+    chipActive: { backgroundColor: p.colors.tertiary, borderColor: p.colors.tertiary },
+    chipText: { color: p.colors.text.primary, fontSize: 13 },
+    chipTextActive: { color: p.colors.background, fontWeight: '700' },
+    countRow: { flexDirection: 'row', gap: 12 },
+    countChip: {
+      width: 48,
+      height: 48,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: p.colors.borderTint,
+      backgroundColor: p.colors.surfaceTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    countChipActive: { backgroundColor: p.colors.primary, borderColor: p.colors.primary },
+    countText: { color: p.colors.text.primary, fontSize: 16, fontWeight: '600' },
+    countTextActive: { color: p.colors.text.primary },
+    error: { color: p.colors.dangerSoft, marginTop: 16, textAlign: 'center' },
+    // Loader
+    loadingBox: { marginTop: 40, alignItems: 'center', gap: 18 },
+    pulseCircle: {
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      backgroundColor: p.colors.surfaceTintStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dotsRow: { flexDirection: 'row', gap: 10 },
+    dotPulse: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: p.colors.tertiary,
+    },
+    loadingText: {
+      color: p.colors.text.primary,
+      fontSize: 14,
+      textAlign: 'center',
+      paddingHorizontal: 20,
+      minHeight: 20,
+    },
+    // Tarjeta-resumen (construida desde el JSON)
+    resumenCard: {
+      backgroundColor: p.colors.tertiary,
+      borderRadius: 20,
+      padding: 18,
+      marginBottom: 20,
+    },
+    resumenHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 14,
+    },
+    resumenHeaderText: {
+      color: p.colors.background,
+      fontWeight: '800',
+      fontSize: 15,
+    },
+    resumenStats: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    resumenStat: { flex: 1, alignItems: 'center', gap: 2 },
+    resumenNum: { color: p.colors.background, fontSize: 18, fontWeight: '800' },
+    resumenLabel: { color: p.colors.background, fontSize: 11, opacity: 0.75 },
+    resumenDivider: {
+      width: 1,
+      height: 36,
+      backgroundColor: p.colors.overlayTint,
+    },
+    rutaTitle: {
+      color: p.colors.text.primary,
+      fontSize: 16,
+      fontWeight: '700',
+      marginBottom: 18,
+    },
+    // Timeline
+    stepRow: { flexDirection: 'row', gap: 14 },
+    timeline: { alignItems: 'center', width: 30 },
+    dot: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: p.colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dotActive: { backgroundColor: p.colors.warning },
+    dotText: { color: p.colors.text.primary, fontWeight: '700', fontSize: 13 },
+    line: { width: 2, flex: 1, backgroundColor: p.colors.borderTint, marginVertical: 4 },
+    stepCard: {
+      flex: 1,
+      backgroundColor: p.colors.surfaceTintStrong,
+      borderRadius: 16,
+      padding: 14,
+      marginBottom: 16,
+    },
+    stepCardActive: {
+      backgroundColor: p.colors.surfaceTintActive,
+      borderWidth: 1,
+      borderColor: p.colors.warning,
+    },
+    stepTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 6,
+    },
+    horaPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: p.colors.surface,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+    },
+    horaText: { color: p.colors.primary, fontSize: 12, fontWeight: '700' },
+    actividad: { color: p.colors.tertiary, fontSize: 12, fontWeight: '600' },
+    lugarNombre: {
+      color: p.colors.text.primary,
+      fontSize: 16,
+      fontWeight: '700',
+      marginBottom: 8,
+    },
+    metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+    metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    metaText: { color: p.colors.text.tertiary, fontSize: 12 },
+  });

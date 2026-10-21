@@ -3,7 +3,8 @@ import { View, ScrollView, Image, Pressable, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -22,6 +23,9 @@ import { getEvento } from '../../../utils/owner/mockData';
 
 export default function DetalleEvento() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
   const e = getEvento(id);
   const [showDelete, setShowDelete] = useState(false);
@@ -148,7 +152,7 @@ export default function DetalleEvento() {
               </View>
             </View>
             <Pressable style={s.modalDangerButton} onPress={() => { setShowDelete(false); router.back(); }}>
-              <Trash2 size={18} color="#7F1D1D" />
+              <Trash2 size={18} color={c.modalDangerText} />
               <Text style={s.modalDangerText}>Sí, Eliminar Evento</Text>
             </Pressable>
             <Pressable style={s.modalCancel} onPress={() => setShowDelete(false)}>

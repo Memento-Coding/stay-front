@@ -3,7 +3,8 @@ import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Search,
   Plus,
@@ -26,6 +27,9 @@ const FILTERS = ['Activas (8)', 'En revisión (2)', 'Más eventos'];
 
 export default function OwnerPropiedades() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(0);
 
