@@ -1,15 +1,16 @@
-import { View, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Text, InputSearch } from '@stay/ui';
 import { createHomeStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
-import { Menu, Calendar } from 'lucide-react-native';
+import { Calendar } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
+import { UserAvatar } from '../../../components/UserAvatar';
 import CategoryChip from '../../../components/CategoryChip';
 import EventCard from '../../../components/EventCard';
-import PromoCard from '../../../components/PromoCard';
 import ExperienceCard from '../../../components/ExperienceCard';
-import { CATEGORIES, PROMOS } from '../../../utils/home/mockData';
+import { CATEGORIES } from '../../../utils/home/mockData';
 import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
 import { useEventosView } from '../../../hooks/useEventosView';
 
@@ -22,6 +23,13 @@ export default function HomeScreen() {
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
 
+  // Nombre real del usuario autenticado para el saludo dinámico.
+  const usuario = useAuthStore((st) => st.userData ?? st.usuario);
+  const primerNombre = usuario?.nombre?.trim().split(' ')[0];
+  const saludo = primerNombre
+    ? `¡Hola, ${primerNombre}! ¿A dónde te gustaría ir hoy?`
+    : '¿A dónde te gustaría ir hoy?';
+
   return (
     <SafeAreaView style={homeStyles.container}>
       <ScrollView
@@ -32,12 +40,12 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={homeStyles.header}>
           <View style={homeStyles.headerLeft}>
-            <Menu size={24} color={palette.colors.text.primary} />
             <Text style={homeStyles.headerLogo}>STAY</Text>
           </View>
-          <Image
-            source={{ uri: 'https://i.pravatar.cc/100' }}
-            style={homeStyles.headerAvatar}
+          <UserAvatar
+            size={36}
+            backgroundColor={palette.colors.primary}
+            foregroundColor={palette.colors.background}
           />
         </View>
 
@@ -49,9 +57,7 @@ export default function HomeScreen() {
         />
 
         {/* Greeting */}
-        <Text style={homeStyles.greeting}>
-          Hola, ¿a dónde te gustaría ir hoy?
-        </Text>
+        <Text style={homeStyles.greeting}>{saludo}</Text>
 
         {/* Categories */}
         <View style={homeStyles.sectionHeader}>
@@ -110,21 +116,6 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         )}
-
-        {/* Promos */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Promociones Exclusivas</Text>
-        </View>
-
-        {PROMOS.map((promo) => (
-          <PromoCard
-            key={promo.id}
-            badge={promo.badge}
-            discount={promo.discount}
-            description={promo.description}
-            image={promo.image}
-          />
-        ))}
 
         {/* Experiences (Alojamientos) */}
         <View style={homeStyles.sectionHeader}>

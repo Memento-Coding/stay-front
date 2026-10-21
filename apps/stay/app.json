@@ -54,8 +54,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Stay necesita acceso a tus fotos para subir la foto de tu cédula.",
-          "cameraPermission": "Stay necesita acceso a la cámara para tomar la foto de tu cédula."
+          "photosPermission": "Stay necesita acceso a tus fotos para tu foto de perfil y tus documentos.",
+          "cameraPermission": "Stay necesita acceso a la cámara para tu foto de perfil y tus documentos."
         }
       ]
     ],

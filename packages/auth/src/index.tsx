@@ -9,6 +9,8 @@ export {
   asignarRol,
   obtenerUploadUrl,
   subirArchivoS3,
+  actualizarUsuario,
+  subirAvatar,
   getCognitoSub,
 } from './api';
 export type {
@@ -22,6 +24,8 @@ export type {
   UploadUrlInput,
   UploadUrlResult,
   TipoDocumento,
+  TipoUpload,
+  ActualizarUsuarioInput,
 } from './api';
 export { loginWithGoogle, GoogleAuthError, decodeJwtPayload } from './google';
 export {

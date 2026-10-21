@@ -2,9 +2,10 @@ import { View, Pressable, Alert } from 'react-native';
 import { Text } from '@stay/ui';
 import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
-import { Building2, Bell, User } from 'lucide-react-native';
+import { Building2, Bell } from 'lucide-react-native';
 import { useAuthStore } from '@stay/store';
 import { useRouter } from 'expo-router';
+import { UserAvatar } from '../UserAvatar';
 
 type Props = {
   title: string;
@@ -51,12 +52,15 @@ export function OwnerHeader({ title, eyebrow = 'STAY PROPIETARIO' }: Props) {
           <Bell size={22} color={palette.ownerColors.onSurfaceVariant} />
         </Pressable>
         <Pressable
-          style={ownerStyles.avatar}
           onPress={handleAvatarPress}
           accessibilityLabel="Opciones de cuenta / Cerrar sesión"
           accessibilityRole="button"
         >
-          <User size={20} color={palette.ownerColors.onPrimary} />
+          <UserAvatar
+            size={40}
+            backgroundColor={palette.ownerColors.primary}
+            foregroundColor={palette.ownerColors.onPrimary}
+          />
         </Pressable>
       </View>
     </View>
