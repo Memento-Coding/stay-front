@@ -1,135 +1,72 @@
-import { View, ScrollView, Image, Pressable } from 'react-native';
-import { Text, Button } from '@stay/ui';
+import { View } from 'react-native';
+import { Text } from '@stay/ui';
 import { createTripsStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
-import { Menu, Plus, Sparkles } from 'lucide-react-native';
-import { SegmentedTabs } from '@stay/ui';
-import TripCard from '../../../components/TripCard';
-import {
-  TRIP_TABS,
-  getTripsByTab,
-  TripTab,
-} from '../../../utils/trips/mockData';
+import { MapPinned } from 'lucide-react-native';
+import { UserAvatar } from '../../../components/UserAvatar';
 
 export default function TripsScreen() {
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState<TripTab>('upcoming');
-  const sections = getTripsByTab(activeTab);
   const tripsStyles = useThemedStyles(createTripsStyles);
   const { palette } = useTheme();
+  const c = palette.colors;
 
   return (
     <SafeAreaView style={tripsStyles.container}>
       {/* Header */}
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
-          <Menu size={24} color={palette.colors.text.primary} />
-          <Text style={tripsStyles.headerTitle}>MIS VIAJES</Text>
+          <Text style={tripsStyles.headerTitle}>Planea un viaje</Text>
         </View>
-        <Image
-          source={{ uri: 'https://i.pravatar.cc/100' }}
-          style={tripsStyles.headerAvatar}
+        <UserAvatar
+          size={36}
+          backgroundColor={c.primary}
+          foregroundColor={c.background}
         />
       </View>
 
-      {/* Sub-nav tabs */}
-      <SegmentedTabs
-        tabs={TRIP_TABS}
-        activeTab={activeTab}
-        onTabPress={(key) => setActiveTab(key as TripTab)}
-        containerStyle={tripsStyles.subNavContainer}
-      />
-
-      {/* Content */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={tripsStyles.scrollContent}
+      {/* Estado base: pantalla limpia, sin vacío abrupto */}
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 40,
+          gap: 16,
+        }}
       >
-        {/* Banner: Planificador con IA */}
-        <Pressable
-          onPress={() => router.push('/agente')}
+        <View
           style={{
-            backgroundColor: palette.colors.tertiary,
-            borderRadius: 20,
-            padding: 18,
-            marginBottom: 24,
-            flexDirection: 'row',
+            width: 88,
+            height: 88,
+            borderRadius: 44,
             alignItems: 'center',
-            gap: 14,
+            justifyContent: 'center',
+            backgroundColor: c.surfaceOpacity,
           }}
         >
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: palette.colors.background,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Sparkles size={22} color={palette.colors.tertiary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                color: palette.colors.background,
-                fontWeight: '800',
-                fontSize: 15,
-                marginBottom: 2,
-              }}
-            >
-              Planifica con IA
-            </Text>
-            <Text style={{ color: palette.colors.background, fontSize: 12, opacity: 0.8 }}>
-              Deja que el agente arme tu itinerario ideal
-            </Text>
-          </View>
-        </Pressable>
-
-        {sections.length === 0 ? (
-          <View style={tripsStyles.sectionHeader}>
-            <Text style={tripsStyles.sectionHeaderText}>
-              No hay viajes en esta categoría
-            </Text>
-          </View>
-        ) : (
-          sections.map((section) => (
-            <View key={section.month}>
-              {/* Month header */}
-              <View style={tripsStyles.sectionHeader}>
-                <Text style={tripsStyles.sectionHeaderText}>{section.month}</Text>
-              </View>
-
-              {/* Trip cards */}
-              {section.trips.map((trip) => (
-                <TripCard
-                  key={trip.id}
-                  title={trip.title}
-                  dateRange={trip.dateRange}
-                  savedPlaces={trip.savedPlaces}
-                  image={trip.image}
-                  companions={trip.companions}
-                  onPressDetails={() => {}}
-                />
-              ))}
-            </View>
-          ))
-        )}
-      </ScrollView>
-
-      {/* FAB - Planificar con IA */}
-      <View style={tripsStyles.fabContainer}>
-        <Button
-          onPress={() => router.push('/agente')}
-          icon={Sparkles}
-          variant="success"
+          <MapPinned size={40} color={c.primary} />
+        </View>
+        <Text
+          style={{
+            color: c.text.primary,
+            fontSize: 20,
+            fontWeight: '700',
+            textAlign: 'center',
+          }}
         >
-          PLANIFICAR CON IA
-        </Button>
+          Planea tu próximo viaje
+        </Text>
+        <Text
+          style={{
+            color: c.text.tertiary,
+            fontSize: 14,
+            textAlign: 'center',
+            lineHeight: 20,
+          }}
+        >
+          Aquí organizarás tus escapadas y descubrirás lugares para tu próxima aventura.
+        </Text>
       </View>
     </SafeAreaView>
   );

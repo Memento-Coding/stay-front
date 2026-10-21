@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { LayoutDashboard, Building2, CalendarDays, Star } from 'lucide-react-native';
+import { LayoutDashboard, Building2, CalendarDays, Star, User } from 'lucide-react-native';
 import { useTheme } from '@stay/theme';
 
 export default function OwnerTabsLayout() {
@@ -50,6 +50,13 @@ export default function OwnerTabsLayout() {
         options={{
           title: 'Reseñas',
           tabBarIcon: ({ color, size }) => <Star size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />
     </Tabs>

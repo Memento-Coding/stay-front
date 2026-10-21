@@ -139,7 +139,10 @@ export function RegisterForm({
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
         <Text variant="body" style={textStyles.title}>
           ¿Ya tienes una cuenta?{' '}
-          <Text style={textStyles.base} onPress={onLoginPress}>
+          <Text
+            style={[textStyles.base, { fontWeight: '700' }]}
+            onPress={onLoginPress}
+          >
             Inicia sesión
           </Text>
         </Text>

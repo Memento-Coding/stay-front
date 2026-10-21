@@ -21,6 +21,7 @@ import {
   Calendar,
   Users,
 } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { ownerPerfil, propiedades, proximosEventos } from '../../../../utils/owner/mockData';
 
@@ -36,6 +37,13 @@ export default function OwnerDashboard() {
   const { palette, mode, setMode } = useTheme();
   const c = palette.ownerColors;
 
+  // Nombre real del propietario autenticado.
+  const usuario = useAuthStore((st) => st.userData ?? st.usuario);
+  const nombrePropietario = usuario?.nombre?.trim();
+  const saludo = nombrePropietario
+    ? `¡Hola de nuevo, ${nombrePropietario}!`
+    : '¡Hola de nuevo!';
+
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
@@ -47,12 +55,7 @@ export default function OwnerDashboard() {
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
             <Text style={s.badgeSuccessText}>PANEL DE CONTROL</Text>
           </View>
-          <Text style={[s.displayTitle, { fontSize: 26 }]}>¡Hola de nuevo, {ownerPerfil.nombre}!</Text>
-          <Text style={s.subtitle}>
-            Tu portafolio está rindiendo un{' '}
-            <Text style={{ color: c.secondary, fontWeight: '700' }}>{ownerPerfil.rendimiento}</Text> sobre
-            la media local.
-          </Text>
+          <Text style={[s.displayTitle, { fontSize: 26 }]}>{saludo}</Text>
         </View>
 
         {/* CTAs */}
