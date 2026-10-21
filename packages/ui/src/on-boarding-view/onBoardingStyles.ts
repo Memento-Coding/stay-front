@@ -1,9 +1,21 @@
 import { StyleSheet } from 'react-native';
-import { containerStyles, textStyles, buttonStyles, imageStyles, onboardingStyles } from '@stay/styles';
+import {
+    createContainerStyles,
+    createTextStyles,
+    createButtonStyles,
+    createImageStyles,
+    createOnboardingStyles,
+} from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { useResponsiveSizes } from './hooks/useResponsiveSizes';
 
 export function useOnboardingStyles() {
     const sizes = useResponsiveSizes();
+    const containerStyles = useThemedStyles(createContainerStyles);
+    const textStyles = useThemedStyles(createTextStyles);
+    const buttonStyles = useThemedStyles(createButtonStyles);
+    const imageStyles = useThemedStyles(createImageStyles);
+    const onboardingStyles = useThemedStyles(createOnboardingStyles);
 
     return StyleSheet.create({
         // Estilos base reutilizados

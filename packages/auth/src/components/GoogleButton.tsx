@@ -1,5 +1,6 @@
 import { Pressable, Image, ActivityIndicator, ImageSourcePropType } from 'react-native';
-import { buttonStyles } from '@stay/styles';
+import { createButtonStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 
 type Props = {
   icon: ImageSourcePropType;
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export function GoogleButton({ icon, onPress, loading = false, disabled = false }: Props) {
+  const buttonStyles = useThemedStyles(createButtonStyles);
   const isDisabled = disabled || loading;
 
   return (

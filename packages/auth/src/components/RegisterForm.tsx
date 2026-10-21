@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock, User } from 'lucide-react-native';
-import { textStyles, authStyles } from '@stay/styles';
+import { createTextStyles, createAuthStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -29,6 +30,8 @@ export function RegisterForm({
   googleLoading = false,
   errorMessage,
 }: RegisterFormProps) {
+  const textStyles = useThemedStyles(createTextStyles);
+  const authStyles = useThemedStyles(createAuthStyles);
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

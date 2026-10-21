@@ -2,9 +2,10 @@
 
 import React from "react";
 import { Animated } from "react-native";
-import { loadingStyles } from "./useLoading";
+import { useLoadingStyles } from "./useLoading";
 
 export const LoadingView = ({ visible = true }) => {
+  const loadingStyles = useLoadingStyles();
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
   const scaleAnim = React.useRef(new Animated.Value(0.5)).current;
 
