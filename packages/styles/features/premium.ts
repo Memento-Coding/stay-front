@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,11 +7,12 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para la pantalla de Stay Premium (Paywall)
  */
-export const premiumStyles = StyleSheet.create({
+export const createPremiumStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Scroll content
@@ -39,7 +40,7 @@ export const premiumStyles = StyleSheet.create({
   headerRestoreText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: colors.primary,
+    color: p.colors.primary,
   },
 
   // Hero image
@@ -63,14 +64,14 @@ export const premiumStyles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
-    borderColor: colors.secondary,
+    borderColor: p.colors.secondary,
     marginBottom: spacing.lg,
   },
 
   premiumBadgeText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
-    color: colors.secondary,
+    color: p.colors.secondary,
     letterSpacing: 1,
   },
 
@@ -78,7 +79,7 @@ export const premiumStyles = StyleSheet.create({
   title: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.xxl,
   },
 
@@ -98,7 +99,7 @@ export const premiumStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: borderRadius.md,
-    backgroundColor: colors.surfaceOpacity,
+    backgroundColor: p.colors.surfaceOpacity,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -110,13 +111,13 @@ export const premiumStyles = StyleSheet.create({
   featureTitle: {
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.xs,
   },
 
   featureDescription: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     lineHeight: 20,
   },
 
@@ -129,7 +130,7 @@ export const premiumStyles = StyleSheet.create({
   pricingSectionTitle: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.primary,
+    color: p.colors.primary,
     letterSpacing: 1,
     marginBottom: spacing.lg,
   },
@@ -138,13 +139,13 @@ export const premiumStyles = StyleSheet.create({
   pricingCard: {
     borderRadius: borderRadius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
     padding: spacing.xl,
     marginBottom: spacing.lg,
   },
 
   pricingCardActive: {
-    borderColor: colors.primary,
+    borderColor: p.colors.primary,
     borderWidth: 2,
   },
 
@@ -158,20 +159,20 @@ export const premiumStyles = StyleSheet.create({
   pricingCardTitle: {
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   pricingCardBadge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   pricingCardBadgeText: {
     fontSize: 10,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.secondary,
+    color: p.colors.text.secondary,
   },
 
   pricingCardPrice: {
@@ -183,12 +184,12 @@ export const premiumStyles = StyleSheet.create({
   pricingCardAmount: {
     fontSize: typography.fontSize.xxl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   pricingCardPeriod: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginLeft: spacing.xs,
   },
 
@@ -205,7 +206,7 @@ export const premiumStyles = StyleSheet.create({
 
   pricingBenefitText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   // CTA section
@@ -217,7 +218,7 @@ export const premiumStyles = StyleSheet.create({
   // Legal text
   legalText: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     textAlign: 'center',
     lineHeight: 18,
     marginTop: spacing.lg,
@@ -233,7 +234,9 @@ export const premiumStyles = StyleSheet.create({
 
   legalLink: {
     fontSize: typography.fontSize.xs,
-    color: colors.primary,
+    color: p.colors.primary,
     fontWeight: typography.fontWeight.medium,
   },
 });
+
+export type PremiumStyles = ReturnType<typeof createPremiumStyles>;

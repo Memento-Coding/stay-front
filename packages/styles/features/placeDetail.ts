@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,11 +7,12 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para la pantalla de detalle de lugar (Place Detail)
  */
-export const placeDetailStyles = StyleSheet.create({
+export const createPlaceDetailStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Scroll content
@@ -40,7 +41,7 @@ export const placeDetailStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     opacity: 0.85,
@@ -63,13 +64,13 @@ export const placeDetailStyles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
   },
 
   badgeText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.secondary,
+    color: p.colors.text.secondary,
   },
 
   badgeOutline: {
@@ -77,20 +78,20 @@ export const placeDetailStyles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
-    borderColor: colors.text.tertiary,
+    borderColor: p.colors.text.tertiary,
   },
 
   badgeOutlineText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.medium,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   // Título del lugar
   placeTitle: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.sm,
   },
 
@@ -105,19 +106,19 @@ export const placeDetailStyles = StyleSheet.create({
   ratingText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   metaText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   metaDot: {
     width: 4,
     height: 4,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.text.tertiary,
+    backgroundColor: p.colors.text.tertiary,
   },
 
   // Sección genérica
@@ -128,14 +129,14 @@ export const placeDetailStyles = StyleSheet.create({
   sectionTitle: {
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.md,
   },
 
   // Descripción
   descriptionText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     lineHeight: 22,
   },
 
@@ -143,9 +144,9 @@ export const placeDetailStyles = StyleSheet.create({
   mapCard: {
     borderRadius: borderRadius.lg,
     overflow: 'hidden',
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
   },
 
   mapImage: {
@@ -159,19 +160,19 @@ export const placeDetailStyles = StyleSheet.create({
 
   mapAddress: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.xs,
   },
 
   mapCity: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   mapLink: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.primary,
+    color: p.colors.primary,
     marginTop: spacing.sm,
   },
 
@@ -182,14 +183,14 @@ export const placeDetailStyles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md,
     borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
+    borderBottomColor: p.colors.border,
   },
 
   infoRowIcon: {
     width: 36,
     height: 36,
     borderRadius: borderRadius.md,
-    backgroundColor: colors.surfaceOpacity,
+    backgroundColor: p.colors.surfaceOpacity,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -200,13 +201,13 @@ export const placeDetailStyles = StyleSheet.create({
 
   infoRowLabel: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginBottom: spacing.xs,
   },
 
   infoRowValue: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     fontWeight: typography.fontWeight.medium,
   },
 
@@ -231,7 +232,7 @@ export const placeDetailStyles = StyleSheet.create({
   similarCardTitle: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginTop: spacing.sm,
   },
 
@@ -243,9 +244,9 @@ export const placeDetailStyles = StyleSheet.create({
     right: 0,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
     borderTopWidth: 0.5,
-    borderTopColor: colors.border,
+    borderTopColor: p.colors.border,
   },
 
   ctaButton: {
@@ -260,9 +261,9 @@ export const placeDetailStyles = StyleSheet.create({
     paddingVertical: spacing.md,
     marginTop: spacing.xl,
     borderTopWidth: 0.5,
-    borderTopColor: colors.border,
+    borderTopColor: p.colors.border,
     borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
+    borderBottomColor: p.colors.border,
   },
 
   tabItem: {
@@ -272,7 +273,9 @@ export const placeDetailStyles = StyleSheet.create({
 
   tabItemText: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     fontWeight: typography.fontWeight.medium,
   },
 });
+
+export type PlaceDetailStyles = ReturnType<typeof createPlaceDetailStyles>;

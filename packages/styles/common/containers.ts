@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 
-export const containerStyles = StyleSheet.create({
+export const createContainerStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container base - Contenedor principal genérico
   base: {
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
     flex: 1,
   },
   
@@ -13,7 +14,7 @@ export const containerStyles = StyleSheet.create({
     flex: 1,
     paddingTop: 10,
     paddingHorizontal: 20,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
   
   // Container para PagerView
@@ -30,3 +31,5 @@ export const containerStyles = StyleSheet.create({
     marginBottom: 20,
   },
 });
+
+export type ContainerStyles = ReturnType<typeof createContainerStyles>;
