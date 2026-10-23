@@ -25,7 +25,7 @@ export default function TripsScreen() {
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
           <Menu size={24} color={colors.text.primary} />
-          <Text style={tripsStyles.headerTitle}>MIS VIAJES</Text>
+          <Text style={tripsStyles.headerTitle}>Planea tu viaje</Text>
         </View>
         <Image
           source={{ uri: 'https://i.pravatar.cc/100' }}
