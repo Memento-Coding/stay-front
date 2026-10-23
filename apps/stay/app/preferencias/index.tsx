@@ -92,14 +92,19 @@ export default function PreferenciasScreen() {
     saveMutation.mutate(seleccion, { onSuccess: goHome });
   };
 
-  // Filtro por texto sobre la ventana visible.
+  // Filtro por texto:
+  // - Sin query  → ventana visible paginada (comportamiento de exploración).
+  // - Con query  → busca en TODO el pool, evaluando categoria + slug + terminos_busqueda.
   const filtradas = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return visibles;
-    return visibles.filter((cat) =>
-      (cat.categoria || cat.slug).toLowerCase().includes(q),
-    );
-  }, [visibles, query]);
+    return pool.filter((cat) => {
+      const nombre = (cat.categoria || cat.slug).toLowerCase();
+      const terminos = (cat.terminos_busqueda ?? '').toLowerCase();
+      const slug = cat.slug.toLowerCase();
+      return nombre.includes(q) || slug.includes(q) || terminos.includes(q);
+    });
+  }, [pool, visibles, query]);
 
   // ----------------------------------------------------------------
   // Estado 1: verificando preferencias (evita flash de la pantalla).
@@ -276,12 +281,23 @@ export default function PreferenciasScreen() {
           })}
         </View>
 
-        {/* Explorar más (rota la ventana sin perder la selección) */}
-        {pool.length > SAMPLE_SIZE ? (
+        {/* Explorar más (solo cuando no hay búsqueda activa) */}
+        {pool.length > SAMPLE_SIZE && !query.trim() ? (
           <Pressable style={s.exploreButton} onPress={handleExplorarMas}>
             <Plus size={16} color={c.secondary} />
             <Text style={s.exploreText}>Explorar más categorías</Text>
           </Pressable>
+        ) : null}
+
+        {/* Mensaje cuando la búsqueda no tiene resultados */}
+        {query.trim() !== '' && filtradas.length === 0 ? (
+          <View style={s.centerBox}>
+            <Search size={32} color={c.onSurfaceVariant} />
+            <Text style={s.stateTitle}>Sin resultados</Text>
+            <Text style={s.stateText}>
+              No encontramos categorías para «{query.trim()}». Intenta otro término.
+            </Text>
+          </View>
         ) : null}
       </ScrollView>
 

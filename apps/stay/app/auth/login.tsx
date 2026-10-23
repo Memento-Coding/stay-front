@@ -15,7 +15,6 @@ import {
   GoogleAuthError,
 } from '@stay/auth';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useAuthStore } from '@stay/store';
 import { authStyles } from '@stay/styles';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
@@ -31,11 +30,10 @@ export default function LoginScreen() {
   }>();
   const loginMutation = useLoginMutation();
   const googleMutation = useGoogleLoginMutation();
-  const loginAction = useAuthStore((s) => s.login);
 
   // Tras login: propietario va a su área; usuario pasa por preferencias.
+  // La sesión ya la guarda useLoginMutation/useGoogleLoginMutation en onSuccess.
   const goHome = (data: LoginResult) => {
-    loginAction(data.usuario, data.tokens.accessToken);
     router.replace(postAuthRoute(data.usuario) as never);
   };
 

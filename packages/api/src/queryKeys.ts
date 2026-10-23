@@ -36,4 +36,18 @@ export const queryKeys = {
     byEvento: (idEvento: UUID) =>
       [...queryKeys.eventoCalificacion.all, idEvento] as const,
   },
+  /**
+   * Módulo de categorías y preferencias de usuario.
+   * Los endpoints viven en EXPO_PUBLIC_AGENT_URL, pero las keys
+   * se registran aquí para evitar strings literales dispersos.
+   */
+  categorias: {
+    all: ['categorias'] as const,
+    /** Catálogo global de categorías (sin filtros). */
+    catalogo: () => [...queryKeys.categorias.all, 'catalogo'] as const,
+    /** Preferencias guardadas de un usuario concreto. */
+    preferencias: (userId: string) =>
+      [...queryKeys.categorias.all, 'preferencias', userId] as const,
+  },
 } as const;
+

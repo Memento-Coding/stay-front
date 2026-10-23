@@ -40,7 +40,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="trips"
         options={{
-          title: 'Mis Viajes',
+          title: 'Planea tu viaje',
           tabBarIcon: ({ color, size }) => <Luggage size={size} color={color} />,
         }}
       />

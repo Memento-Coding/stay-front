@@ -25,22 +25,27 @@ export default function SeleccionCuentaScreen() {
   const router = useRouter();
   const usuario = useAuthStore((st) => st.usuario);
   const hydrated = useAuthStore((st) => st.hydrated);
+  const isAuthenticated = useAuthStore((st) => st.isAuthenticated);
+  const logout = useAuthStore((st) => st.logout);
 
   const [seleccion, setSeleccion] = useState<Rol | null>(null);
   const asignarRol = useAsignarRolMutation();
 
-  // Guard de reentrada gated por hidratación: si el usuario ya tiene rol,
-  // continúa su onboarding según el rol (Usuario -> preferencias;
-  // Propietario -> su panel). Usamos postAuthRoute, no el home directo, para
-  // que el usuario pase por la selección de preferencias.
   useEffect(() => {
-    if (hydrated && usuario?.rol != null) {
+    if (!hydrated) return;
+    // Sin sesión → volver al login
+    if (!isAuthenticated) {
+      router.replace('/auth/login');
+      return;
+    }
+    // Ya tiene rol → continuar según el rol asignado
+    if (usuario?.rol != null) {
       router.replace(postAuthRoute(usuario) as never);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, usuario?.rol]);
+  }, [hydrated, isAuthenticated, usuario?.rol]);
 
-  if (!hydrated) {
+  if (!hydrated || !isAuthenticated) {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
@@ -85,9 +90,15 @@ export default function SeleccionCuentaScreen() {
             <Text style={s.brand}>Stay</Text>
             <Text style={s.brandMuted}>· Configuración inicial</Text>
           </View>
-          <View style={s.avatar}>
+          <Pressable
+            style={s.avatar}
+            onPress={logout}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sesión"
+            hitSlop={10}
+          >
             <User size={18} color={c.onPrimary} />
-          </View>
+          </Pressable>
         </View>
 
         {/* Stepper (paso 1 de 2 del onboarding de usuario) */}

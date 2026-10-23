@@ -9,7 +9,7 @@ import CategoryChip from '../../../components/CategoryChip';
 import EventCard from '../../../components/EventCard';
 import PromoCard from '../../../components/PromoCard';
 import ExperienceCard from '../../../components/ExperienceCard';
-import { CATEGORIES, PROMOS } from '../../../utils/home/mockData';
+import { CATEGORIES } from '../../../utils/home/mockData';
 import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
 import { useEventosView } from '../../../hooks/useEventosView';
 
@@ -30,7 +30,6 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={homeStyles.header}>
           <View style={homeStyles.headerLeft}>
-            <Menu size={24} color={colors.text.primary} />
             <Text style={homeStyles.headerLogo}>STAY</Text>
           </View>
           <Image
@@ -108,21 +107,6 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         )}
-
-        {/* Promos */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Promociones Exclusivas</Text>
-        </View>
-
-        {PROMOS.map((promo) => (
-          <PromoCard
-            key={promo.id}
-            badge={promo.badge}
-            discount={promo.discount}
-            description={promo.description}
-            image={promo.image}
-          />
-        ))}
 
         {/* Experiences (Alojamientos) */}
         <View style={homeStyles.sectionHeader}>

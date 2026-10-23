@@ -35,34 +35,45 @@ export default function RootLayout() {
 
     const inAuthGroup = segments[0] === 'auth';
     const inOnboarding = segments[0] === 'onboarding';
-    const isSplash = segments.length === 0 || segments[0] === 'index';
+    // La intro del onboarding (/onboarding/index) es pública.
+    // Las rutas de configuración post-login requieren autenticación.
+    const inOnboardingPostLogin =
+      inOnboarding &&
+      (segments[1] === 'seleccion-cuenta' ||
+        segments[1] === 'verificacion-propietario');
+    const isSplash = !segments[0] || segments[0] === ('index' as string);
 
     // No interferir con la transición inicial del splash screen (index.tsx)
     if (isSplash) return;
 
     if (!hasSeenOnboarding && !inOnboarding) {
       router.replace('/onboarding');
-    } else if (hasSeenOnboarding && !isAuthenticated && !inAuthGroup) {
+    } else if (
+      hasSeenOnboarding &&
+      !isAuthenticated &&
+      !inAuthGroup &&
+      !inOnboarding
+    ) {
+      router.replace('/auth/login');
+    } else if (inOnboardingPostLogin && !isAuthenticated) {
+      // Rutas de onboarding post-login sin sesión → login
       router.replace('/auth/login');
     } else if (hasSeenOnboarding && isAuthenticated) {
-      // Usuario autenticado: redirigir según su rol al recargar la app.
-      // postAuthRoute devuelve:
-      //   - '/onboarding/seleccion-cuenta'  → sin rol (usuario recién creado)
-      //   - '/(owner)/(tabs)/dashboard'      → Propietario
-      //   - '/preferencias'                  → Usuario sin preferencias
-      const target = postAuthRoute(userData);
+      // El layout solo interviene si el usuario está en un lugar que no
+      // corresponde a su estado. Si ya está en su área, no tocamos nada.
+      const inTabs = segments[0] === '(tabs)';
+      const inOwner = segments[0] === '(owner)';
+      const inPreferencias = segments[0] === 'preferencias';
 
-      // Sólo redirigir si la pantalla actual no es ya el destino correcto
-      // para evitar bucles (p.ej. el usuario ya está en seleccion-cuenta).
+      // Si ya está en un área "de destino", no redirigir — evita bucles.
+      if (inTabs || inOwner || inPreferencias) return;
+
+      // Si está en auth o en onboarding de intro, sí redirigir al destino.
+      const target = postAuthRoute(userData);
       const currentPath = '/' + segments.join('/');
       const alreadyAtTarget =
         currentPath === target ||
-        // Para rutas de tabs/owner no bloqueamos si ya están dentro del área correcta
-        (target.includes('/(tabs)/') && segments[0] === '(tabs)') ||
-        (target.includes('/(owner)/') && segments[0] === '(owner)') ||
-        // No redirigir si ya está en onboarding/seleccion-cuenta o preferencias
-        (target === '/onboarding/seleccion-cuenta' && inOnboarding) ||
-        (target === '/preferencias' && segments[0] === 'preferencias');
+        (target === '/onboarding/seleccion-cuenta' && inOnboarding);
 
       if (!alreadyAtTarget) {
         router.replace(target as never);

@@ -163,7 +163,7 @@ export async function subirArchivoS3(
     const res = await fetch(uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Type': contentType },
-      body: webFile as BodyInit,
+      body: webFile as Blob,
     });
     if (!res.ok) {
       throw new ApiError(

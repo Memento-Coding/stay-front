@@ -74,16 +74,6 @@ export const EVENTS: EventItem[] = [
   },
 ];
 
-export const PROMOS: PromoItem[] = [
-  {
-    id: 'promo-1',
-    badge: 'HOT DEAL',
-    discount: '20% OFF',
-    description: 'En hoteles seleccionados',
-    image: PLACEHOLDER_PROMO,
-  },
-];
-
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'exp-1',
