@@ -1,9 +1,14 @@
 // Contratos del módulo Eventos (/evento).
 
-import type { UUID, ISODateString, SoftDeletable } from '../common.types';
+import type {
+  UUID,
+  ISODateString,
+  SoftDeletable,
+  ConCalificacionAgregada,
+} from '../common.types';
 
 /** Entidad Evento tal como la devuelve el backend. */
-export interface Evento extends SoftDeletable {
+export interface Evento extends SoftDeletable, ConCalificacionAgregada {
   id_evento: UUID;
   nombre: string;
   fecha_hora_inicio: ISODateString;

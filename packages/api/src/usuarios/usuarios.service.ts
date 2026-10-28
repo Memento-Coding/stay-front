@@ -7,6 +7,7 @@ import type {
   Usuario,
   CreateUsuarioRequest,
   UpdateUsuarioRequest,
+  UsuarioMessageResponse,
 } from './usuarios.types';
 
 const BASE = '/usuarios';
@@ -16,7 +17,11 @@ export function getUsuarios(signal?: AbortSignal): Promise<Usuario[]> {
   return apiFetch<Usuario[]>(BASE, { method: 'GET', signal });
 }
 
-/** GET /usuarios/{id} — Usuario por ID. */
+/**
+ * GET /usuarios/{id} — Usuario por ID. Es la única forma de leer un usuario
+ * concreto: `GET /usuarios?id={id}` existe pero el backend ignora el
+ * parámetro y devuelve la lista completa.
+ */
 export function getUsuario(id: UUID, signal?: AbortSignal): Promise<Usuario> {
   return apiFetch<Usuario>(`${BASE}/${id}`, { method: 'GET', signal });
 }
@@ -26,12 +31,18 @@ export function createUsuario(body: CreateUsuarioRequest): Promise<Usuario> {
   return apiFetch<Usuario>(BASE, { method: 'POST', body });
 }
 
-/** PUT /usuarios/{id} — Actualización parcial de un usuario. */
+/**
+ * PUT /usuarios/{id} — Actualización parcial de un usuario.
+ * El backend responde solo `{ message }` (no la entidad actualizada).
+ */
 export function updateUsuario(
   id: UUID,
   body: UpdateUsuarioRequest,
-): Promise<Usuario> {
-  return apiFetch<Usuario>(`${BASE}/${id}`, { method: 'PUT', body });
+): Promise<UsuarioMessageResponse> {
+  return apiFetch<UsuarioMessageResponse>(`${BASE}/${id}`, {
+    method: 'PUT',
+    body,
+  });
 }
 
 /** DELETE /usuarios/{id} — Borrado lógico del usuario. */

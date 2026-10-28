@@ -5,6 +5,7 @@ import { queryKeys } from '../queryKeys';
 import type { UUID, DeleteResponse } from '../common.types';
 import {
   getPropiedades,
+  getPropiedadesPorNombre,
   createPropiedad,
   updatePropiedad,
   deletePropiedad,
@@ -16,11 +17,34 @@ import type {
   UpdatePropiedadRequest,
 } from './propiedad.types';
 
-/** Lista de propiedades no eliminadas. */
+/**
+ * Lista de propiedades no eliminadas.
+ *
+ * El backend no pagina ni filtra: devuelve el catálogo completo (~5000
+ * registros, ~1.9 MB, ~6 s). Por eso se cachea mucho más tiempo que el
+ * `staleTime` global de 1 minuto: refetchearlo es caro y los datos cambian
+ * poco. Para buscar, usar `usePropiedadesPorNombre` (server-side).
+ */
 export function usePropiedades() {
   return useQuery<Propiedad[], Error>({
     queryKey: queryKeys.propiedades.lists(),
     queryFn: ({ signal }) => getPropiedades(signal),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+}
+
+/**
+ * Búsqueda de propiedades por nombre (match parcial server-side).
+ * Deshabilitada mientras el término esté vacío.
+ */
+export function usePropiedadesPorNombre(nombre: string | undefined) {
+  const termino = nombre?.trim() ?? '';
+  return useQuery<Propiedad[], Error>({
+    queryKey: queryKeys.propiedades.porNombre(termino),
+    queryFn: ({ signal }) => getPropiedadesPorNombre(termino, signal),
+    enabled: termino.length > 0,
+    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -30,8 +54,14 @@ export function useCreatePropiedad() {
   return useMutation<Propiedad, Error, CreatePropiedadRequest>({
     mutationKey: [...queryKeys.propiedades.all, 'create'],
     mutationFn: (body) => createPropiedad(body),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.propiedades.lists() });
+    onSuccess: (creada) => {
+      // Se inserta ya en la caché: el refetch de la lista completa tarda ~6 s
+      // y, sin esto, la propiedad nueva no aparecería hasta que termine.
+      qc.setQueryData<Propiedad[]>(queryKeys.propiedades.lists(), (prev) =>
+        prev ? [creada, ...prev] : prev,
+      );
+      // `all` y no `lists()`: cubre también las búsquedas por nombre.
+      qc.invalidateQueries({ queryKey: queryKeys.propiedades.all });
     },
   });
 }
@@ -48,7 +78,7 @@ export function useUpdatePropiedad() {
     mutationKey: [...queryKeys.propiedades.all, 'update'],
     mutationFn: ({ idPropiedad, body }) => updatePropiedad(idPropiedad, body),
     onSuccess: (_data, { idPropiedad }) => {
-      qc.invalidateQueries({ queryKey: queryKeys.propiedades.lists() });
+      qc.invalidateQueries({ queryKey: queryKeys.propiedades.all });
       qc.invalidateQueries({
         queryKey: queryKeys.propiedades.detail(idPropiedad),
       });
@@ -63,7 +93,7 @@ export function useDeletePropiedad() {
     mutationKey: [...queryKeys.propiedades.all, 'delete'],
     mutationFn: (idPropiedad) => deletePropiedad(idPropiedad),
     onSuccess: (_data, idPropiedad) => {
-      qc.invalidateQueries({ queryKey: queryKeys.propiedades.lists() });
+      qc.invalidateQueries({ queryKey: queryKeys.propiedades.all });
       qc.removeQueries({ queryKey: queryKeys.propiedades.detail(idPropiedad) });
     },
   });

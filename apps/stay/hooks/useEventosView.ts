@@ -1,33 +1,55 @@
-import type { ImageSourcePropType } from 'react-native';
-import { useEventos } from '@stay/api';
+import { useMemo } from 'react';
+import { useEventos, parsePromedio } from '@stay/api';
 import type { Evento } from '@stay/api';
 
-const FALLBACK_EVENT_IMAGE: ImageSourcePropType = {
-  uri: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=300&fit=crop',
-};
+// El backend guarda la hora local pero la devuelve con sufijo `Z`: se formatea
+// en UTC para mostrar la hora tal cual se guardó. En la zona del dispositivo
+// saldría desplazada 5 h (ver useMisEventosView.ts).
+const DIA = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+const HORA = new Intl.DateTimeFormat('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+const FECHA_LARGA = new Intl.DateTimeFormat('es-CO', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
-/** Formatea una fecha ISO a una etiqueta corta tipo "01 OCT • 18:00". */
-function formatBadge(fechaInicio: string): string {
-  const date = new Date(fechaInicio);
-  if (Number.isNaN(date.getTime())) return '';
-  const dia = date.toLocaleDateString('es-ES', {
-    day: '2-digit',
-    month: 'short',
-  });
-  const hora = date.toLocaleTimeString('es-ES', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${dia.toUpperCase()} • ${hora}`;
+function fecha(iso: string): Date | null {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Etiqueta corta tipo "01 OCT • 18:00". */
+export function formatBadge(iso: string): string {
+  const d = fecha(iso);
+  if (!d) return '';
+  return `${DIA.format(d).replace('.', '').toUpperCase()} • ${HORA.format(d)}`;
+}
+
+/** "miércoles, 1 de octubre de 2026" */
+export function formatFechaLarga(iso: string): string {
+  const d = fecha(iso);
+  return d ? FECHA_LARGA.format(d) : '';
+}
+
+/** "18:00 – 23:00" */
+export function formatHorario(inicio: string, fin: string): string {
+  const a = fecha(inicio);
+  const b = fecha(fin);
+  if (!a || !b) return '';
+  return `${HORA.format(a)} – ${HORA.format(b)}`;
 }
 
 /** View-model para EventCard. */
 export interface EventoCardVM {
   id: string;
   title: string;
-  location: string;
-  image: ImageSourcePropType;
-  badge?: string;
+  /** Fecha y horario legibles: el backend no expone ubicación del evento. */
+  subtitle: string;
+  badge: string;
+  rating: number;
+  reviews: number;
   fecha_hora_inicio: string;
   fecha_hora_fin: string;
 }
@@ -37,10 +59,10 @@ export function toEventoCard(e: Evento): EventoCardVM {
   return {
     id: e.id_evento,
     title: e.nombre,
-    // El backend de eventos no expone ubicación; usamos el rango como apoyo.
-    location: '',
-    image: FALLBACK_EVENT_IMAGE,
+    subtitle: `${formatFechaLarga(e.fecha_hora_inicio)} · ${formatHorario(e.fecha_hora_inicio, e.fecha_hora_fin)}`,
     badge: formatBadge(e.fecha_hora_inicio),
+    rating: parsePromedio(e.calificacion_promedio),
+    reviews: e.total_calificaciones ?? 0,
     fecha_hora_inicio: e.fecha_hora_inicio,
     fecha_hora_fin: e.fecha_hora_fin,
   };
@@ -48,15 +70,23 @@ export function toEventoCard(e: Evento): EventoCardVM {
 
 /**
  * Hook de vista para eventos. Envuelve useEventos() y expone los datos ya
- * mapeados a EventCard. Tolera arrays vacíos y errores HTTP.
+ * mapeados a EventCard, ordenados por fecha de inicio. Tolera arrays vacíos
+ * y errores HTTP.
  */
 export function useEventosView() {
   const query = useEventos();
-  const items: EventoCardVM[] = (query.data ?? []).map(toEventoCard);
+  const raw = useMemo(() => query.data ?? [], [query.data]);
+  const items: EventoCardVM[] = useMemo(
+    () =>
+      raw
+        .map(toEventoCard)
+        .sort((a, b) => a.fecha_hora_inicio.localeCompare(b.fecha_hora_inicio)),
+    [raw],
+  );
 
   return {
     items,
-    raw: query.data ?? [],
+    raw,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ?? null,

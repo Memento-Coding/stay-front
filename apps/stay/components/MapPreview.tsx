@@ -3,7 +3,8 @@ import { Text } from '@stay/ui';
 import { placeDetailStyles } from '@stay/styles';
 
 type MapPreviewProps = {
-  mapImage: ImageSourcePropType;
+  /** Opcional: sin clave de Google Static Maps no hay imagen que mostrar. */
+  mapImage?: ImageSourcePropType;
   address: string;
   city: string;
   linkText: string;
@@ -13,13 +14,23 @@ type MapPreviewProps = {
 export default function MapPreview({ mapImage, address, city, linkText, onPressLink }: MapPreviewProps) {
   return (
     <View style={placeDetailStyles.mapCard}>
-      <Image source={mapImage} style={placeDetailStyles.mapImage} resizeMode="cover" />
+      {mapImage ? (
+        <Image source={mapImage} style={placeDetailStyles.mapImage} resizeMode="cover" accessible={false} />
+      ) : null}
       <View style={placeDetailStyles.mapContent}>
         <Text style={placeDetailStyles.mapAddress}>{address}</Text>
-        <Text style={placeDetailStyles.mapCity}>{city}</Text>
-        <Pressable onPress={onPressLink}>
-          <Text style={placeDetailStyles.mapLink}>{linkText}</Text>
-        </Pressable>
+        {city ? <Text style={placeDetailStyles.mapCity}>{city}</Text> : null}
+        {onPressLink ? (
+          <Pressable
+            onPress={onPressLink}
+            hitSlop={12}
+            accessibilityRole="link"
+            accessibilityLabel={`Ver ${address} en el mapa`}
+            accessibilityHint="Abre la aplicación de mapas."
+          >
+            <Text style={placeDetailStyles.mapLink}>{linkText}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

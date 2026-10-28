@@ -1,35 +1,48 @@
-import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
+import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
-import { MapPin } from 'lucide-react-native';
-import { colors } from '@stay/styles';
+import { homeStyles, colors } from '@stay/styles';
+import { Calendar } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { ImagenConRespaldo } from './ImagenConRespaldo';
 
 type EventCardProps = {
   id: string;
   title: string;
-  location: string;
-  image: ImageSourcePropType;
+  subtitle: string;
   badge?: string;
+  rating?: number;
+  reviews?: number;
+  style?: StyleProp<ViewStyle>;
 };
 
-export default function EventCard({ id, title, location, image, badge }: EventCardProps) {
+export default function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
   const router = useRouter();
+  const valoracion = reviews > 0 ? `${rating.toFixed(1)} de 5, ${reviews} reseñas` : 'sin reseñas';
 
   return (
-    <Pressable style={homeStyles.eventCard} onPress={() => router.push(`/place/${id}`)}>
+    <Pressable
+      style={[homeStyles.eventCard, style]}
+      onPress={() => router.push({ pathname: '/evento/[id]', params: { id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`Evento: ${title}. ${subtitle}. ${valoracion}`}
+      accessibilityHint="Abre el detalle del evento."
+    >
       <View>
-        <Image source={image} style={homeStyles.eventCardImage} resizeMode="cover" />
-        {badge && (
+        <ImagenConRespaldo id={id} tipo="evento" style={homeStyles.eventCardImage} />
+        {badge ? (
           <View style={homeStyles.eventCardBadge}>
             <Text style={homeStyles.eventCardBadgeText}>{badge}</Text>
           </View>
-        )}
+        ) : null}
       </View>
-      <Text style={homeStyles.eventCardTitle}>{title}</Text>
+      <Text style={homeStyles.eventCardTitle} numberOfLines={2}>
+        {title}
+      </Text>
       <View style={homeStyles.eventCardLocationRow}>
-        <MapPin size={12} color={colors.text.tertiary} />
-        <Text style={homeStyles.eventCardLocation}>{location}</Text>
+        <Calendar size={12} color={colors.text.tertiary} />
+        <Text style={homeStyles.eventCardLocation} numberOfLines={1}>
+          {subtitle}
+        </Text>
       </View>
     </Pressable>
   );

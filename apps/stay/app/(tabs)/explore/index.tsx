@@ -1,87 +1,366 @@
-import { View, FlatList, Image, Pressable, ActivityIndicator } from 'react-native';
-import { Text } from '@stay/ui';
-import { containerStyles, homeStyles, colors } from '@stay/styles';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { MapPin } from 'lucide-react-native';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  usePropiedadesView,
-  type PropiedadCardVM,
-} from '../../../hooks/usePropiedadesView';
+  View,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  TextInput,
+  StyleSheet,
+  AccessibilityInfo,
+} from 'react-native';
+import { Text } from '@stay/ui';
+import { containerStyles, homeStyles, colors, spacing, borderRadius, typography } from '@stay/styles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
+import { Search, RotateCcw, X, ChevronDown } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
+import EventCard from '../../../components/EventCard';
+import ExperienceCard from '../../../components/ExperienceCard';
+import CategoryChip from '../../../components/CategoryChip';
+import { useBusqueda, type ResultadoBusqueda, type TipoResultado } from '../../../hooks/useBusqueda';
+import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
+
+// El backend no pagina: se muestran bloques de 20 y el usuario decide cuándo
+// cargar el siguiente con «Mostrar más» (no hay scroll infinito).
+const PAGINA = 20;
+
+const TIPOS: { valor: TipoResultado; label: string }[] = [
+  { valor: 'todo', label: 'Todo' },
+  { valor: 'lugar', label: 'Lugares' },
+  { valor: 'evento', label: 'Eventos' },
+];
+
+function esTipo(v: unknown): v is TipoResultado {
+  return v === 'todo' || v === 'lugar' || v === 'evento';
+}
 
 export default function ExploreScreen() {
-  const router = useRouter();
-  const { items, isLoading, isError, refetch, isRefetching } =
-    usePropiedadesView();
+  const params = useLocalSearchParams<{ q?: string; categoria?: string; tipo?: string }>();
+  const usuario = useAuthStore((s) => s.usuario);
 
-  const renderItem = ({ item }: { item: PropiedadCardVM }) => (
-    <Pressable
-      style={homeStyles.experienceCard}
-      onPress={() => router.push(`/place/${item.id}`)}
-    >
-      <Image
-        source={item.image}
-        style={homeStyles.experienceCardImage}
-        resizeMode="cover"
-      />
-      <Text style={homeStyles.experienceCardTitle}>{item.title}</Text>
-      <View style={homeStyles.eventCardLocationRow}>
-        <MapPin size={12} color={colors.text.tertiary} />
-        <Text style={homeStyles.experienceCardSubtitle}>{item.address}</Text>
-      </View>
-    </Pressable>
+  const [consulta, setConsulta] = useState(params.q ?? '');
+  const [consultaDebounced, setConsultaDebounced] = useState(params.q ?? '');
+  const [tipo, setTipo] = useState<TipoResultado>(esTipo(params.tipo) ? params.tipo : 'todo');
+  const [slugCategoria, setSlugCategoria] = useState<string | null>(params.categoria ?? null);
+  const [pagina, setPagina] = useState(1);
+
+  // Al llegar desde el home con otros parámetros, la pestaña ya montada se
+  // sincroniza con ellos.
+  useEffect(() => {
+    if (params.q !== undefined) {
+      setConsulta(params.q);
+      setConsultaDebounced(params.q);
+    }
+    if (params.categoria !== undefined) setSlugCategoria(params.categoria || null);
+    if (esTipo(params.tipo)) setTipo(params.tipo);
+  }, [params.q, params.categoria, params.tipo]);
+
+  useEffect(() => {
+    const id = setTimeout(() => setConsultaDebounced(consulta), 300);
+    return () => clearTimeout(id);
+  }, [consulta]);
+
+  const categorias = useCategoriasOrdenadas(usuario?.id_usuario);
+  const categoria = useMemo(
+    () => categorias.items.find((c) => c.slug === slugCategoria) ?? null,
+    [categorias.items, slugCategoria],
+  );
+  // La categoría elegida va primero para que se vea sin desplazar la fila.
+  const chips = useMemo(
+    () => (categoria ? [categoria, ...categorias.items.filter((c) => c.slug !== categoria.slug)] : categorias.items),
+    [categorias.items, categoria],
   );
 
-  // Estado de carga inicial (sin datos aún).
-  if (isLoading) {
+  const busqueda = useBusqueda({ consulta: consultaDebounced, tipo, categoria });
+
+  useEffect(() => setPagina(1), [consultaDebounced, tipo, slugCategoria]);
+
+  const total = busqueda.resultados.length;
+  const visibles = useMemo(() => busqueda.resultados.slice(0, pagina * PAGINA), [busqueda.resultados, pagina]);
+  const restantes = total - visibles.length;
+  const filtrando = consultaDebounced.trim().length > 0 || Boolean(categoria);
+
+  // El lector de pantalla no ve cambiar la lista: se anuncia el recuento.
+  useEffect(() => {
+    if (busqueda.isLoading || !filtrando) return;
+    AccessibilityInfo.announceForAccessibility(
+      total === 0 ? 'Sin resultados' : `${total} ${total === 1 ? 'resultado' : 'resultados'}`,
+    );
+  }, [total, filtrando, busqueda.isLoading]);
+
+  const renderItem = ({ item }: { item: ResultadoBusqueda }) =>
+    item.tipo === 'evento' ? (
+      <EventCard
+        id={item.id}
+        title={item.item.title}
+        subtitle={item.item.subtitle}
+        badge={item.item.badge}
+        rating={item.item.rating}
+        reviews={item.item.reviews}
+        style={styles.celda}
+      />
+    ) : (
+      <ExperienceCard
+        id={item.id}
+        title={item.item.title}
+        subtitle={item.item.address}
+        foto={item.item.foto}
+        rating={item.item.rating}
+        reviews={item.item.reviews}
+        style={styles.celda}
+      />
+    );
+
+  if (busqueda.isLoading) {
     return (
       <SafeAreaView style={containerStyles.base}>
-        <View style={[containerStyles.withPadding, { justifyContent: 'center', alignItems: 'center' }]}>
+        <View style={styles.centerBox}>
           <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.stateText}>Cargando lugares y eventos...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
-  // Estado de error.
-  if (isError) {
+  if (busqueda.isError) {
     return (
       <SafeAreaView style={containerStyles.base}>
-        <View style={[containerStyles.withPadding, { justifyContent: 'center', alignItems: 'center' }]}>
-          <Text variant="title">Explorar</Text>
-          <Text style={{ color: colors.text.tertiary, textAlign: 'center', marginTop: 12 }}>
-            No pudimos cargar las propiedades. Desliza hacia abajo para reintentar.
+        <View style={styles.centerBox}>
+          <Text variant="title" accessibilityRole="header">
+            Explorar
           </Text>
+          <Text style={styles.stateText}>No pudimos cargar lugares ni eventos.</Text>
+          <Pressable style={styles.retryButton} onPress={busqueda.refetch} accessibilityRole="button">
+            <RotateCcw size={16} color={colors.primary} />
+            <Text style={styles.retryText}>Reintentar</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
   }
+
+  const cabecera = (
+    <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
+      <Text variant="title" accessibilityRole="header">
+        Explorar
+      </Text>
+
+      <View style={styles.searchBar}>
+        <Search size={18} color={colors.text.tertiary} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Busca por nombre, dirección o descripción"
+          placeholderTextColor={colors.text.tertiary}
+          value={consulta}
+          onChangeText={setConsulta}
+          returnKeyType="search"
+          autoCorrect={false}
+          accessibilityLabel="Buscar lugares o eventos"
+          accessibilityHint="No importan las tildes ni el orden de las palabras."
+        />
+        {consulta ? (
+          <Pressable onPress={() => setConsulta('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
+            <X size={18} color={colors.text.tertiary} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View style={styles.segmentos} accessibilityRole="tablist">
+        {TIPOS.map((t) => (
+          <Pressable
+            key={t.valor}
+            style={[styles.segmento, tipo === t.valor && styles.segmentoActivo]}
+            onPress={() => setTipo(t.valor)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tipo === t.valor }}
+          >
+            <Text style={[styles.segmentoTexto, tipo === t.valor && styles.segmentoTextoActivo]}>{t.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {chips.length > 0 ? (
+        <FlatList
+          horizontal
+          data={chips}
+          keyExtractor={(c) => c.slug}
+          renderItem={({ item }) => (
+            <CategoryChip
+              label={item.categoria}
+              isActive={item.slug === slugCategoria}
+              onPress={() => setSlugCategoria((prev) => (prev === item.slug ? null : item.slug))}
+              hint={item.slug === slugCategoria ? 'Toca para quitar el filtro.' : undefined}
+            />
+          )}
+          contentContainerStyle={{ gap: spacing.sm }}
+          showsHorizontalScrollIndicator={false}
+          initialNumToRender={6}
+          windowSize={3}
+        />
+      ) : null}
+
+      {categoria ? (
+        <Text style={styles.nota}>
+          Coincidencias aproximadas con «{categoria.categoria}»: los lugares no tienen categoría en el sistema, así que
+          se buscan sus términos relacionados en el nombre y la descripción.
+        </Text>
+      ) : null}
+
+      {busqueda.errorParcial ? (
+        <Text style={styles.nota}>Parte del catálogo no se pudo cargar; los resultados pueden estar incompletos.</Text>
+      ) : null}
+
+      {filtrando ? (
+        <Text style={styles.recuento} accessibilityLiveRegion="polite">
+          {total === 0 ? 'Sin resultados' : `${total} ${total === 1 ? 'resultado' : 'resultados'}`}
+        </Text>
+      ) : null}
+    </View>
+  );
 
   return (
     <SafeAreaView style={containerStyles.base}>
       <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
+        data={visibles}
+        keyExtractor={(item) => `${item.tipo}-${item.id}`}
         renderItem={renderItem}
         numColumns={2}
-        columnWrapperStyle={{ gap: 16 }}
-        contentContainerStyle={{ padding: 20, gap: 16 }}
+        columnWrapperStyle={{ gap: spacing.lg }}
+        contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
         showsVerticalScrollIndicator={false}
-        refreshing={isRefetching}
-        onRefresh={refetch}
-        ListHeaderComponent={
-          <Text variant="title" style={{ marginBottom: 12 }}>
-            Explorar
-          </Text>
+        refreshing={busqueda.isRefetching}
+        onRefresh={busqueda.refetch}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+        removeClippedSubviews
+        ListHeaderComponent={cabecera}
+        ListFooterComponent={
+          restantes > 0 ? (
+            <Pressable
+              style={styles.masButton}
+              onPress={() => setPagina((p) => p + 1)}
+              accessibilityRole="button"
+              accessibilityLabel={`Mostrar ${Math.min(PAGINA, restantes)} más, quedan ${restantes}`}
+            >
+              <ChevronDown size={16} color={colors.primary} />
+              <Text style={styles.retryText}>Mostrar más ({restantes} restantes)</Text>
+            </Pressable>
+          ) : null
         }
         ListEmptyComponent={
-          <View style={{ paddingVertical: 48, alignItems: 'center' }}>
-            <Text style={{ color: colors.text.tertiary, textAlign: 'center' }}>
-              No hay propiedades disponibles por ahora.
+          <View style={{ paddingVertical: 48, alignItems: 'center', gap: spacing.md }}>
+            <Text style={styles.stateText}>
+              {consultaDebounced.trim()
+                ? `No encontramos resultados para «${consultaDebounced.trim()}».`
+                : 'No hay resultados con estos filtros.'}
             </Text>
+            {filtrando ? (
+              <Pressable
+                style={styles.retryButton}
+                onPress={() => {
+                  setConsulta('');
+                  setSlugCategoria(null);
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.retryText}>Quitar filtros</Text>
+              </Pressable>
+            ) : null}
           </View>
         }
       />
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  celda: {
+    flex: 1,
+    width: undefined,
+    // Si la última fila tiene una sola tarjeta, no se estira a todo el ancho.
+    maxWidth: '48%',
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: '#ffffff10',
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.md,
+    minHeight: 48,
+  },
+  searchInput: {
+    flex: 1,
+    color: colors.text.primary,
+    fontSize: typography.fontSize.md,
+    paddingVertical: spacing.sm,
+  },
+  segmentos: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  segmento: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: borderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff10',
+  },
+  segmentoActivo: {
+    backgroundColor: colors.primary,
+  },
+  segmentoTexto: {
+    color: colors.text.primary,
+    fontWeight: typography.fontWeight.semiBold,
+  },
+  segmentoTextoActivo: {
+    color: colors.text.secondary,
+  },
+  nota: {
+    color: colors.text.tertiary,
+    fontSize: typography.fontSize.xs,
+  },
+  recuento: {
+    ...homeStyles.sectionLink,
+  },
+  centerBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+    gap: spacing.md,
+  },
+  stateText: {
+    color: colors.text.tertiary,
+    textAlign: 'center',
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    minHeight: 44,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  retryText: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  masButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 48,
+    marginTop: spacing.md,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+});
