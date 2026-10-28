@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useMemo, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Pressable,
   TextInput,
@@ -24,7 +32,9 @@ interface InputSearchProps extends Omit<TextInputProps, 'style'> {
   disabled?: boolean;
 }
 
-export const InputSearch = forwardRef<TextInput, InputSearchProps>(
+export const InputSearch: ForwardRefExoticComponent<
+  InputSearchProps & RefAttributes<ComponentRef<typeof TextInput>>
+> = forwardRef<ComponentRef<typeof TextInput>, InputSearchProps>(
   (
     {
       value,

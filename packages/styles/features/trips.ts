@@ -5,7 +5,7 @@ import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
 
 /**
- * Estilos específicos para la pantalla de Mis Viajes (Trips)
+ * Estilos específicos para la pantalla de Planea tu Viaje (Trips)
  */
 export const createTripsStyles = (p: Palette) =>
   StyleSheet.create({

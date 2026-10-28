@@ -5,7 +5,12 @@ import { useColor } from '../../hooks/useColor';
 import { CORNERS, FONT_SIZE, HEIGHT } from '../../theme/globals';
 import * as Haptics from 'expo-haptics';
 import { LucideProps } from 'lucide-react-native';
-import { forwardRef } from 'react';
+import {
+  forwardRef,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Pressable,
   TextStyle,
@@ -47,7 +52,9 @@ export interface ButtonProps extends Omit<TouchableOpacityProps, 'style'> {
   textStyle?: TextStyle;
 }
 
-export const Button = forwardRef<View, ButtonProps>(
+export const Button: ForwardRefExoticComponent<
+  ButtonProps & RefAttributes<ComponentRef<typeof View>>
+> = forwardRef<ComponentRef<typeof View>, ButtonProps>(
   (
     {
       children,

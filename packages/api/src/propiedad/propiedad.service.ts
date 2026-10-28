@@ -1,7 +1,7 @@
 // Capa de servicio HTTP del módulo Propiedades.
 // El backend expone lista + create/update/delete (sin GET por ID).
 
-import { apiFetch } from '@stay/query';
+import { apiFetch, ApiError } from '@stay/query';
 import type { UUID, DeleteResponse } from '../common.types';
 import type {
   Propiedad,
@@ -28,6 +28,33 @@ export async function getPropiedades(
   });
   if (Array.isArray(res)) return res;
   return res?.propiedades ?? [];
+}
+
+/**
+ * GET /propiedad/nombre/{nombre} — Búsqueda server-side por nombre
+ * (match parcial, tipo LIKE). Es la única forma barata de buscar: la lista
+ * completa son ~5000 registros y el backend no acepta paginación ni filtros.
+ *
+ * Dos rarezas del handler, ambas tratadas aquí como "sin resultados":
+ * - devuelve 404 cuando no hay coincidencias;
+ * - devuelve 404 también si `nombre` contiene espacios, así que conviene
+ *   pasarle un solo término y refinar en el cliente.
+ */
+export async function getPropiedadesPorNombre(
+  nombre: string,
+  signal?: AbortSignal,
+): Promise<Propiedad[]> {
+  try {
+    const res = await apiFetch<PropiedadListResponse | Propiedad[]>(
+      `${BASE}/nombre/${encodeURIComponent(nombre)}`,
+      { method: 'GET', signal },
+    );
+    if (Array.isArray(res)) return res;
+    return res?.propiedades ?? [];
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return [];
+    throw error;
+  }
 }
 
 /**

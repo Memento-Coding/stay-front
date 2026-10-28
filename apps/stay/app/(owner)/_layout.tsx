@@ -9,6 +9,7 @@ export default function OwnerLayout() {
   const { palette } = useTheme();
   return (
     <Stack
+      id={undefined}
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: palette.ownerColors.surface },

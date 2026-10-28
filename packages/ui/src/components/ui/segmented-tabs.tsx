@@ -1,4 +1,9 @@
-import { forwardRef } from 'react';
+import {
+  forwardRef,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import { View, Pressable, ViewStyle, TextStyle } from 'react-native';
 import { Text } from './text';
 import { useColor } from '../../hooks/useColor';
@@ -19,7 +24,9 @@ export interface SegmentedTabsProps {
   containerStyle?: ViewStyle;
 }
 
-export const SegmentedTabs = forwardRef<View, SegmentedTabsProps>(
+export const SegmentedTabs: ForwardRefExoticComponent<
+  SegmentedTabsProps & RefAttributes<ComponentRef<typeof View>>
+> = forwardRef<ComponentRef<typeof View>, SegmentedTabsProps>(
   ({ tabs, activeTab, onTabPress, variant = 'underline', containerStyle }, ref) => {
     const primaryColor = useColor('blue');
     const mutedColor = useColor('mutedForeground');

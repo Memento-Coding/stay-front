@@ -1,8 +1,16 @@
 import { useRef, useMemo, useEffect } from 'react';
+import type { ComponentType, Ref } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { WebView as RNWebView, type WebViewProps } from 'react-native-webview';
 import { type Palette } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
+
+// react-native-webview@14 declara overloads incompatibles con los tipos de
+// React 19 (las props resuelven a `undefined`). El runtime es correcto; solo
+// re-tipamos el componente para que el JSX compile.
+const WebView = RNWebView as unknown as ComponentType<
+  WebViewProps & { ref?: Ref<RNWebView> }
+>;
 import type { Parada } from '../utils/agente/api';
 
 type MapaRutaProps = {
@@ -30,7 +38,7 @@ export default function MapaRuta({
   onSelectParada,
   height = 260,
 }: MapaRutaProps) {
-  const webRef = useRef<WebView>(null);
+  const webRef = useRef<RNWebView>(null);
   const styles = useThemedStyles(createStyles);
   const { palette } = useTheme();
 

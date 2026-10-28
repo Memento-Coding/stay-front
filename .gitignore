@@ -42,3 +42,7 @@ yarn-error.log*
 
 # Artefactos de workflows de agentes (planes, reviews, mocks) — no son código del proyecto
 .agents/
+.claude/
+
+skills-lock.json
+

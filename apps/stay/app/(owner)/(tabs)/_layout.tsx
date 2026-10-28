@@ -6,6 +6,7 @@ export default function OwnerTabsLayout() {
   const { palette } = useTheme();
   return (
     <Tabs
+      id={undefined}
       screenOptions={{
         headerShown: false,
         tabBarStyle: {

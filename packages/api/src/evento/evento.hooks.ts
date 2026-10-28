@@ -5,6 +5,7 @@ import { queryKeys } from '../queryKeys';
 import type { UUID, DeleteResponse } from '../common.types';
 import {
   getEventos,
+  getEventosPorPropietario,
   getEvento,
   createEvento,
   updateEvento,
@@ -25,6 +26,19 @@ export function useEventos() {
   });
 }
 
+/**
+ * Eventos de un propietario. Deshabilitado si no hay id.
+ * Es la única vía: `Evento` no expone `id_propietario`.
+ */
+export function useEventosPorPropietario(idPropietario: UUID | undefined) {
+  return useQuery<Evento[], Error>({
+    queryKey: queryKeys.eventos.porPropietario(idPropietario ?? ''),
+    queryFn: ({ signal }) =>
+      getEventosPorPropietario(idPropietario as UUID, signal),
+    enabled: Boolean(idPropietario),
+  });
+}
+
 /** Detalle de un evento por ID. */
 export function useEvento(id: UUID | undefined) {
   return useQuery<Evento, Error>({
@@ -41,7 +55,8 @@ export function useCreateEvento() {
     mutationKey: [...queryKeys.eventos.all, 'create'],
     mutationFn: (body) => createEvento(body),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.eventos.lists() });
+      // `all` y no `lists()`: cubre también las listas por propietario.
+      qc.invalidateQueries({ queryKey: queryKeys.eventos.all });
     },
   });
 }
@@ -58,7 +73,7 @@ export function useUpdateEvento() {
     mutationKey: [...queryKeys.eventos.all, 'update'],
     mutationFn: ({ id, body }) => updateEvento(id, body),
     onSuccess: (_data, { id }) => {
-      qc.invalidateQueries({ queryKey: queryKeys.eventos.lists() });
+      qc.invalidateQueries({ queryKey: queryKeys.eventos.all });
       qc.invalidateQueries({ queryKey: queryKeys.eventos.detail(id) });
     },
   });
@@ -71,7 +86,7 @@ export function useDeleteEvento() {
     mutationKey: [...queryKeys.eventos.all, 'delete'],
     mutationFn: (id) => deleteEvento(id),
     onSuccess: (_data, id) => {
-      qc.invalidateQueries({ queryKey: queryKeys.eventos.lists() });
+      qc.invalidateQueries({ queryKey: queryKeys.eventos.all });
       qc.removeQueries({ queryKey: queryKeys.eventos.detail(id) });
     },
   });

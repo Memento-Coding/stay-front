@@ -57,7 +57,8 @@
           "photosPermission": "Stay necesita acceso a tus fotos para tu foto de perfil y tus documentos.",
           "cameraPermission": "Stay necesita acceso a la cámara para tu foto de perfil y tus documentos."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

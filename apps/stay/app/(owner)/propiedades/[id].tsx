@@ -1,4 +1,4 @@
-import { View, ScrollView, Image, Pressable } from 'react-native';
+import { View, ScrollView, Image, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
@@ -7,7 +7,6 @@ import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
-  MoreVertical,
   Camera,
   CheckCircle2,
   Star,
@@ -18,11 +17,11 @@ import {
   CalendarPlus,
   Pencil,
   Trash2,
-  Calendar,
-  Clock,
-  ChevronRight,
+  RotateCcw,
 } from 'lucide-react-native';
-import { getPropiedad, reviews, proximosEventos } from '../../../utils/owner/mockData';
+import { useDeletePropiedad } from '@stay/api';
+import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
+import { reviews } from '../../../utils/owner/mockData';
 
 export default function DetallePropiedad() {
   const router = useRouter();
@@ -30,30 +29,80 @@ export default function DetallePropiedad() {
   const { palette } = useTheme();
   const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
-  const p = getPropiedad(id);
 
-  const eventosAsociados = [
-    { mes: 'OCT', dia: '24', nombre: 'Noche de Jazz & Degustación', horario: '19:00 - 23:00', estado: 'Confirmado' },
-    { mes: 'NOV', dia: '02', nombre: 'Workshop Fotografía Urbana', horario: '10:00 - 15:00', estado: 'Confirmado' },
-    { mes: 'NOV', dia: '15', nombre: 'Lanzamiento de Marca Terra', horario: '18:00 - 22:00', estado: 'En Planificación' },
-  ];
+  const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
+  const eliminar = useDeletePropiedad();
+
+  const header = (
+    <View style={[s.header, { paddingHorizontal: 20 }]}>
+      <View style={s.headerLeft}>
+        <Pressable onPress={() => router.back()}>
+          <ArrowLeft size={24} color={c.onSurface} />
+        </Pressable>
+        <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
+      </View>
+      <View style={s.avatar}>
+        <User size={20} color={c.onPrimary} />
+      </View>
+    </View>
+  );
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        {header}
+        <View style={s.centerBox}>
+          <ActivityIndicator color={c.secondary} />
+          <Text style={s.stateText}>Cargando la propiedad...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Sin fallback silencioso: antes un id inválido mostraba otra propiedad.
+  if (isError || !p) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        {header}
+        <View style={s.centerBox}>
+          <Text style={s.stateTitle}>Propiedad no disponible</Text>
+          <Text style={s.stateText}>
+            {isError
+              ? 'No pudimos cargar esta propiedad.'
+              : 'No encontramos la propiedad solicitada.'}
+          </Text>
+          <Pressable style={s.retryButton} onPress={() => refetch()}>
+            <RotateCcw size={16} color={c.secondary} />
+            <Text style={s.retryText}>Reintentar</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const confirmarBorrado = () => {
+    Alert.alert(
+      'Eliminar propiedad',
+      `¿Seguro que quieres eliminar «${p.nombre}»?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () =>
+            eliminar.mutate(p.id, { onSuccess: () => router.back() }),
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <View style={[s.header, { paddingHorizontal: 20 }]}>
-        <View style={s.headerLeft}>
-          <Pressable onPress={() => router.back()}>
-            <ArrowLeft size={24} color={c.onSurface} />
-          </Pressable>
-          <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
-        </View>
-        <View style={s.avatar}>
-          <User size={20} color={c.onPrimary} />
-        </View>
-      </View>
+      {header}
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Hero */}
+        {/* Hero. Los badges de verificación y el contador de fotos son
+            decorativos: el backend solo guarda una `foto`. */}
         <View style={s.detailHero}>
           <Image source={{ uri: p.imagen }} style={s.detailHeroImage} />
           <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -63,7 +112,7 @@ export default function DetallePropiedad() {
             </View>
             <View style={[s.chip, { backgroundColor: 'rgba(2,15,59,0.7)' }]}>
               <Camera size={13} color={c.onSurface} />
-              <Text style={s.chipText}>1/18</Text>
+              <Text style={s.chipText}>1/1</Text>
             </View>
           </View>
         </View>
@@ -75,24 +124,25 @@ export default function DetallePropiedad() {
             <Text style={{ color: c.onSurface, fontWeight: '600' }}>NIT: {p.nit}</Text>
             <Text style={{ color: c.onSurfaceVariant }}>•</Text>
             <Star size={14} color={c.secondary} />
-            <Text style={s.ratingText}>{p.rating} ({p.reviews} reseñas)</Text>
+            <Text style={s.ratingText}>
+              {p.reviews > 0
+                ? `${p.rating.toFixed(1)} (${p.reviews} reseñas)`
+                : 'Sin reseñas'}
+            </Text>
           </View>
           <View style={s.metaRow}>
             <MapPin size={14} color={c.secondary} />
-            <Text style={[s.metaText, { color: c.secondary }]}>{p.direccion}, Bogotá</Text>
+            <Text style={[s.metaText, { color: c.secondary }]}>{p.direccion}</Text>
           </View>
-          <Text style={s.bodyText}>
-            Espectacular residencia con jardines privados, piscina climatizada, salón audiovisual y capacidad para
-            cócteles de hasta 120 personas.
-          </Text>
+          <Text style={s.bodyText}>{p.descripcion}</Text>
         </View>
 
-        {/* Stats */}
+        {/* Stats: decorativos, el backend no expone capacidad ni amenidades. */}
         <View style={s.statRow}>
           <View style={s.statCard}>
             <Users size={18} color={c.secondary} />
             <Text style={s.statCardLabel}>Capacidad</Text>
-            <Text style={s.statCardValue}>{p.capacidad}</Text>
+            <Text style={s.statCardValue}>120 pax</Text>
           </View>
           <View style={s.statCard}>
             <Waves size={18} color={c.secondary} />
@@ -106,62 +156,42 @@ export default function DetallePropiedad() {
           </View>
         </View>
 
+        {eliminar.isError ? (
+          <View style={s.errorBanner}>
+            <Text style={s.errorBannerText}>
+              {eliminar.error?.message ?? 'No se pudo eliminar la propiedad.'}
+            </Text>
+          </View>
+        ) : null}
+
         {/* CTAs */}
-        <Pressable style={s.primaryButton} onPress={() => router.push('/(owner)/eventos/crear')}>
+        <Pressable
+          style={s.primaryButton}
+          onPress={() => router.push({ pathname: '/(owner)/eventos/crear', params: { id_propiedad: p.id } })}
+        >
           <CalendarPlus size={18} color={c.onPrimary} />
           <Text style={s.primaryButtonText}>+ Crear Evento aquí</Text>
         </Pressable>
         <View style={s.ctaRow}>
-          <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push('/(owner)/propiedades/crear')}>
+          <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push({ pathname: '/(owner)/propiedades/crear', params: { id: p.id } })}>
             <Pencil size={16} color={c.onSurface} />
             <Text style={s.ghostButtonText}>Editar</Text>
           </Pressable>
-          <Pressable style={[s.dangerButton, { flex: 1 }]}>
+          <Pressable
+            style={[s.dangerButton, { flex: 1 }]}
+            onPress={confirmarBorrado}
+            disabled={eliminar.isPending}
+          >
             <Trash2 size={16} color={c.onSurface} />
             <Text style={s.dangerButtonText}>Eliminar</Text>
           </Pressable>
         </View>
 
-        {/* Eventos asociados */}
-        <View style={s.sectionHeaderRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Calendar size={18} color={c.secondary} />
-            <Text style={s.sectionTitle}>Eventos Asociados</Text>
-          </View>
-          <View style={s.badgeSuccess}>
-            <Text style={s.badgeSuccessText}>3 activos</Text>
-          </View>
-        </View>
-
-        {eventosAsociados.map((e) => (
-          <Pressable key={e.nombre} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
-            <View style={s.dateBox}>
-              <Text style={s.dateMonth}>{e.mes}</Text>
-              <Text style={s.dateDay}>{e.dia}</Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ color: c.onSurface, fontSize: 15, fontWeight: '700' }}>{e.nombre}</Text>
-              <View style={s.metaRow}>
-                <Clock size={13} color={c.onSurfaceVariant} />
-                <Text style={s.metaText}>{e.horario}</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: e.estado === 'Confirmado' ? c.secondary : c.warning,
-                  }}
-                />
-                <Text style={[s.metaText, { color: e.estado === 'Confirmado' ? c.secondary : c.warning }]}>
-                  {e.estado}
-                </Text>
-              </View>
-            </View>
-            <ChevronRight size={20} color={c.onSurfaceVariant} />
-          </Pressable>
-        ))}
+        {/*
+          Se quitó "Eventos Asociados": solo existe POST /propiedad-evento,
+          sin GET, así que no se puede consultar qué eventos tiene una
+          propiedad.
+        */}
 
         {/* Reseñas */}
         <View style={s.sectionHeaderRow}>
@@ -169,9 +199,18 @@ export default function DetallePropiedad() {
             <Star size={18} color={c.secondary} />
             <Text style={s.sectionTitle}>Calificaciones y Reseñas</Text>
           </View>
-          <Text style={[s.ratingText, { color: c.secondary }]}>★ {p.rating} promedio</Text>
+          <Text style={[s.ratingText, { color: c.secondary }]}>
+            {p.reviews > 0 ? `★ ${p.rating.toFixed(1)} promedio` : 'Sin datos'}
+          </Text>
         </View>
 
+        {/*
+          El promedio y el total de arriba sí son reales (vienen embebidos en
+          la propiedad), pero las reseñas individuales son datos de ejemplo:
+          el backend no tiene endpoint para listar las calificaciones de una
+          propiedad (`GET /calificacion` responde 400 y no existe
+          `GET /propiedad-calificacion/{id}`).
+        */}
         {reviews.map((r) => (
           <View key={r.id} style={s.reviewCard}>
             <View style={s.reviewHeader}>

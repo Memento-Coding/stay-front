@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { View, Image, Pressable, ActivityIndicator } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Text } from '@stay/ui';
+import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { ImagePlus, X } from 'lucide-react-native';
+import { decorativo } from '../../utils/owner/a11y';
+
+export const MAX_IMAGENES = 5;
+
+interface GaleriaImagenesProps {
+  /** URIs locales de las imágenes elegidas. */
+  imagenes: string[];
+  onChange: (imagenes: string[]) => void;
+  label?: string;
+}
+
+/**
+ * Selector de hasta 5 imágenes de la galería del dispositivo.
+ *
+ * Solo visual: el backend recibe `foto` como URL y no hay endpoint para subir
+ * imágenes de propiedades o eventos, así que estas URIs locales no se envían.
+ */
+export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imágenes' }: GaleriaImagenesProps) {
+  const [abriendo, setAbriendo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const restantes = MAX_IMAGENES - imagenes.length;
+
+  const agregar = async () => {
+    if (restantes <= 0 || abriendo) return;
+    setError(null);
+    setAbriendo(true);
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: true,
+        selectionLimit: restantes,
+        orderedSelection: true,
+        quality: 0.8,
+      });
+      if (res.canceled || !res.assets) return;
+      // En web `selectionLimit` no aplica: se recorta aquí.
+      const nuevas = res.assets
+        .map((a) => a.uri)
+        .filter((uri) => !imagenes.includes(uri))
+        .slice(0, restantes);
+      if (res.assets.length > restantes) {
+        setError(`Solo se añadieron ${restantes}: el máximo es ${MAX_IMAGENES} imágenes.`);
+      }
+      onChange([...imagenes, ...nuevas]);
+    } catch {
+      setError('No se pudo abrir la galería. Revisa los permisos de fotos.');
+    } finally {
+      setAbriendo(false);
+    }
+  };
+
+  const quitar = (uri: string) => {
+    setError(null);
+    onChange(imagenes.filter((x) => x !== uri));
+  };
+
+  return (
+    <View>
+      <View
+        style={s.sectionHeaderRow}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={`${label}, ${imagenes.length} de ${MAX_IMAGENES} imágenes`}
+      >
+        <Text style={s.inputLabel}>{label}</Text>
+        <Text style={s.metaText}>
+          {imagenes.length} / {MAX_IMAGENES}
+        </Text>
+      </View>
+
+      <View style={s.galleryGrid}>
+        {imagenes.map((uri, i) => (
+          <View key={uri} style={s.galleryTile}>
+            <Image
+              source={{ uri }}
+              style={s.galleryImage}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`Imagen ${i + 1} de ${imagenes.length}${i === 0 ? ', portada' : ''}`}
+            />
+            {i === 0 ? (
+              <View style={s.galleryCoverTag} {...decorativo}>
+                <Text style={s.galleryCoverText}>PORTADA</Text>
+              </View>
+            ) : null}
+            <Pressable
+              style={s.galleryRemove}
+              onPress={() => quitar(uri)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`Quitar imagen ${i + 1}`}
+            >
+              <X size={14} color={c.onSurface} />
+            </Pressable>
+          </View>
+        ))}
+
+        {restantes > 0 ? (
+          <Pressable
+            style={s.galleryAddTile}
+            onPress={agregar}
+            disabled={abriendo}
+            accessibilityRole="button"
+            accessibilityLabel={`Añadir imágenes, quedan ${restantes}`}
+            accessibilityHint="Abre la galería de fotos del dispositivo."
+            accessibilityState={{ busy: abriendo }}
+          >
+            {abriendo ? (
+              <ActivityIndicator color={c.secondary} />
+            ) : (
+              <ImagePlus size={22} color={c.secondary} />
+            )}
+            <Text style={s.galleryAddText}>Añadir</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {error ? (
+        <Text style={s.fieldError} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : (
+        <Text style={s.fieldHint}>
+          Vista previa: las imágenes todavía no se guardan en el servidor.
+        </Text>
+      )}
+    </View>
+  );
+}

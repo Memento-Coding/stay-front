@@ -33,14 +33,81 @@ export interface ItinerarioResult {
   };
 }
 
+/** Franja de presupuesto que acepta el agente. */
+export type Presupuesto = 'bajo' | 'medio' | 'alto';
+
+/** Pesos del ranking. Deben sumar 1. */
+export interface PesosRanking {
+  relevancia: number;
+  proximidad: number;
+  calificacion: number;
+  preferencias: number;
+}
+
+/** Presets de ranking que se ofrecen en la UI. */
+export const PESOS_PRESETS = {
+  cerca: {
+    relevancia: 0.2,
+    proximidad: 0.6,
+    calificacion: 0.1,
+    preferencias: 0.1,
+  },
+  equilibrado: {
+    relevancia: 0.35,
+    proximidad: 0.4,
+    calificacion: 0.15,
+    preferencias: 0.1,
+  },
+  relevante: {
+    relevancia: 0.6,
+    proximidad: 0.15,
+    calificacion: 0.15,
+    preferencias: 0.1,
+  },
+} as const satisfies Record<string, PesosRanking>;
+
+export type PesosPreset = keyof typeof PESOS_PRESETS;
+
 /** Datos que se le pasan al agente para armar el itinerario. */
 export interface ItinerarioInput {
   lat: number;
   lon: number;
   ciudad?: string;
+  /** Texto libre; alimenta la búsqueda vectorial. */
   preferencias: string[];
+  /** Filtro estricto por nombre canónico de categoría (`categoria = ANY`). */
+  categorias?: string[];
+  presupuesto?: Presupuesto;
+  pesos?: PesosRanking;
+  /**
+   * OJO: el backend **ignora** este campo. Se envía igualmente por si lo
+   * implementa, pero hoy el agente devuelve siempre 10 paradas.
+   */
   cantidad_lugares?: number;
   tiempo_disponible_horas?: number;
+}
+
+/** Resumen calculado a partir del JSON del agente (nada de texto crudo). */
+export function resumirItinerario(res: ItinerarioResult) {
+  const paradas = res.itinerario;
+  const total = paradas.length;
+  const horaInicio = paradas[0]?.hora ?? '10:00';
+  const horaFin = paradas[total - 1]?.hora ?? horaInicio;
+  const distanciaTotal = paradas.reduce(
+    (acc, p) => acc + (p.distancia_desde_anterior_km ?? 0),
+    0,
+  );
+  // Tipos de actividad únicos, para un chip-resumen.
+  const actividades = Array.from(
+    new Set(paradas.map((p) => p.actividad).filter(Boolean)),
+  );
+  return {
+    total,
+    horaInicio,
+    horaFin,
+    distanciaTotal: Math.round(distanciaTotal * 10) / 10,
+    actividades,
+  };
 }
 
 export class AgentError extends Error {
@@ -64,6 +131,9 @@ export async function generarItinerario(
     },
     preferencias: input.preferencias,
     cantidad_lugares: input.cantidad_lugares ?? 3,
+    ...(input.categorias?.length ? { categorias: input.categorias } : {}),
+    ...(input.presupuesto ? { presupuesto: input.presupuesto } : {}),
+    ...(input.pesos ? { pesos: input.pesos } : {}),
     ...(input.tiempo_disponible_horas
       ? { tiempo_disponible_horas: input.tiempo_disponible_horas }
       : {}),

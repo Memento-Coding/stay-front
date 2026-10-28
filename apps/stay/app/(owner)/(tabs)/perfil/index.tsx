@@ -26,8 +26,20 @@ import {
   BadgeCheck,
   Info,
 } from 'lucide-react-native';
-import { ownerPerfil, propiedades } from '../../../../utils/owner/mockData';
 import { UserAvatar } from '../../../../components/UserAvatar';
+
+// Totales mostrados en el perfil (aún sin endpoint agregado propio).
+// Locales a esta pantalla para no depender de los mocks compartidos.
+const ownerPerfil = {
+  nombre: 'Alejandro',
+  rendimiento: '+18.4%',
+  totalPropiedades: 8,
+  nuevasEsteMes: 2,
+  totalEventos: 14,
+  proximos: 3,
+  ratingPromedio: 4.8,
+  totalResenas: 142,
+};
 import { AvatarOptionsModal } from '../../../../components/AvatarOptionsModal';
 import { useState } from 'react';
 
@@ -252,7 +264,7 @@ export default function OwnerPerfil() {
               <View style={s.metricIconBox}><Building2 size={18} color={c.secondary} /></View>
               <View>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis propiedades</Text>
-                <Text style={[s.metaText, { color: c.secondary }]}>{propiedades.length} activas en alquiler</Text>
+                <Text style={[s.metaText, { color: c.secondary }]}>{ownerPerfil.totalPropiedades} activas en alquiler</Text>
               </View>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />

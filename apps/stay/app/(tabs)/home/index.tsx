@@ -1,34 +1,42 @@
-import { View, ScrollView, ActivityIndicator } from 'react-native';
-import { Text, InputSearch } from '@stay/ui';
-import { createHomeStyles } from '@stay/styles';
+import { View, ScrollView, FlatList, Pressable, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
+import { Text } from '@stay/ui';
+import { createHomeStyles, colors, spacing, borderRadius, typography } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
-import { Calendar } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Calendar, Search, RotateCcw } from 'lucide-react-native';
 import { useAuthStore } from '@stay/store';
 import { UserAvatar } from '../../../components/UserAvatar';
 import CategoryChip from '../../../components/CategoryChip';
 import EventCard from '../../../components/EventCard';
 import ExperienceCard from '../../../components/ExperienceCard';
-import { CATEGORIES } from '../../../utils/home/mockData';
 import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
 import { useEventosView } from '../../../hooks/useEventosView';
+import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
+
+// En el home solo se muestra un adelanto; el resto se alcanza en Explorar.
+const MAX_CATEGORIAS = 12;
+const MAX_EVENTOS = 10;
+const MAX_LUGARES = 4;
 
 export default function HomeScreen() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-
+  const router = useRouter();
+  const usuario = useAuthStore((s) => s.usuario);
+  const [consulta, setConsulta] = useState('');
   const propiedades = usePropiedadesView();
   const eventos = useEventosView();
+  const categorias = useCategoriasOrdenadas(usuario?.id_usuario);
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
 
-  // Nombre real del usuario autenticado para el saludo dinámico.
-  const usuario = useAuthStore((st) => st.userData ?? st.usuario);
-  const primerNombre = usuario?.nombre?.trim().split(' ')[0];
-  const saludo = primerNombre
-    ? `¡Hola, ${primerNombre}! ¿A dónde te gustaría ir hoy?`
-    : '¿A dónde te gustaría ir hoy?';
+  const explorar = (params: Record<string, string>) =>
+    router.push({ pathname: '/(tabs)/explore', params });
+  const buscar = () => {
+    const q = consulta.trim();
+    if (q) explorar({ q });
+  };
+  const nombre = usuario?.nombre?.split(' ')[0];
 
   return (
     <SafeAreaView style={homeStyles.container}>
@@ -36,110 +44,158 @@ export default function HomeScreen() {
         style={homeStyles.container}
         contentContainerStyle={homeStyles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Header */}
         <View style={homeStyles.header}>
-          <View style={homeStyles.headerLeft}>
-            <Text style={homeStyles.headerLogo}>STAY</Text>
-          </View>
-          <UserAvatar
-            size={36}
-            backgroundColor={palette.colors.primary}
-            foregroundColor={palette.colors.background}
+          <Text style={homeStyles.headerLogo} accessibilityRole="header">
+            STAY
+          </Text>
+          <Pressable
+            onPress={() => router.push('/(tabs)/profile')}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Mi perfil"
+          >
+            <UserAvatar
+              size={44}
+              backgroundColor={palette.colors.primary}
+              foregroundColor={palette.colors.background}
+            />
+          </Pressable>
+        </View>
+
+        {/* Buscador: lleva a Explorar con la consulta */}
+        <View style={styles.searchBar}>
+          <Search size={18} color={palette.colors.text.tertiary} />
+          <TextInput
+            style={[styles.searchInput, { color: palette.colors.text.primary }]}
+            value={consulta}
+            onChangeText={setConsulta}
+            onSubmitEditing={buscar}
+            placeholder="Buscar lugares o eventos..."
+            placeholderTextColor={palette.colors.text.tertiary}
+            returnKeyType="search"
+            autoCorrect={false}
+            accessibilityLabel="Buscar lugares o eventos"
+            accessibilityHint="Escribe y pulsa buscar para ver los resultados en Explorar."
           />
         </View>
 
-        {/* Search */}
-        <InputSearch
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Buscar restaurantes, eventos..."
-        />
+        <Text style={homeStyles.greeting}>
+          {nombre ? `Hola, ${nombre}. ` : 'Hola. '}¿A dónde te gustaría ir hoy?
+        </Text>
 
-        {/* Greeting */}
-        <Text style={homeStyles.greeting}>{saludo}</Text>
-
-        {/* Categories */}
+        {/* Categorías */}
         <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionLink}>CATEGORÍAS</Text>
-          <Text style={homeStyles.sectionLink}>Ver todo</Text>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={homeStyles.categoriesRow}
-        >
-          {CATEGORIES.map((category) => (
-            <CategoryChip
-              key={category.id}
-              label={category.label}
-              icon={category.icon}
-              isActive={activeCategory === category.id}
-              onPress={() => setActiveCategory(category.id)}
-            />
-          ))}
-        </ScrollView>
-
-        {/* Events */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Eventos Próximos</Text>
-          <View style={homeStyles.sectionLinkRow}>
-            <Calendar size={14} color={palette.colors.primary} />
-            <Text style={homeStyles.sectionLink}>Calendario</Text>
-          </View>
-        </View>
-
-        {eventos.isLoading ? (
-          <ActivityIndicator color={palette.colors.primary} />
-        ) : eventos.items.length === 0 ? (
-          <Text style={homeStyles.eventCardLocation}>
-            {eventos.isError
-              ? 'No pudimos cargar los eventos.'
-              : 'No hay eventos próximos.'}
+          <Text style={homeStyles.sectionTitle} accessibilityRole="header">
+            Categorías
           </Text>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={homeStyles.eventsRow}
+          <Pressable
+            onPress={() => explorar({})}
+            hitSlop={10}
+            accessibilityRole="link"
+            accessibilityLabel="Ver todas las categorías"
           >
-            {eventos.items.map((event) => (
-              <EventCard
-                key={event.id}
-                id={event.id}
-                title={event.title}
-                location={event.location}
-                image={event.image}
-                badge={event.badge}
-              />
-            ))}
-          </ScrollView>
+            <Text style={homeStyles.sectionLink}>Ver todo</Text>
+          </Pressable>
+        </View>
+        {categorias.isLoading ? (
+          <ActivityIndicator color={palette.colors.primary} accessibilityLabel="Cargando categorías" />
+        ) : categorias.isError ? (
+          <Pressable style={styles.retry} onPress={() => categorias.refetch()} accessibilityRole="button">
+            <RotateCcw size={14} color={palette.colors.primary} />
+            <Text style={homeStyles.sectionLink}>No pudimos cargar las categorías. Reintentar</Text>
+          </Pressable>
+        ) : (
+          <FlatList
+            horizontal
+            data={categorias.items.slice(0, MAX_CATEGORIAS)}
+            keyExtractor={(c) => c.slug}
+            renderItem={({ item }) => (
+              <CategoryChip label={item.categoria} onPress={() => explorar({ categoria: item.slug })} />
+            )}
+            contentContainerStyle={homeStyles.categoriesRow}
+            showsHorizontalScrollIndicator={false}
+            initialNumToRender={6}
+          />
         )}
 
-        {/* Experiences (Alojamientos) */}
+        {/* Eventos */}
         <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Alojamientos Destacados</Text>
-          <Text style={homeStyles.sectionLink}>Ver todas</Text>
+          <Text style={homeStyles.sectionTitle} accessibilityRole="header">
+            Eventos Próximos
+          </Text>
+          <Pressable
+            style={homeStyles.sectionLinkRow}
+            onPress={() => explorar({ tipo: 'evento' })}
+            hitSlop={10}
+            accessibilityRole="link"
+            accessibilityLabel="Ver todos los eventos"
+          >
+            <Calendar size={14} color={palette.colors.primary} />
+            <Text style={homeStyles.sectionLink}>Ver todos</Text>
+          </Pressable>
         </View>
-
-        {propiedades.isLoading ? (
-          <ActivityIndicator color={palette.colors.primary} />
-        ) : propiedades.items.length === 0 ? (
-          <Text style={homeStyles.experienceCardSubtitle}>
-            {propiedades.isError
-              ? 'No pudimos cargar los alojamientos.'
-              : 'No hay alojamientos disponibles.'}
+        {eventos.isLoading ? (
+          <ActivityIndicator color={palette.colors.primary} accessibilityLabel="Cargando eventos" />
+        ) : eventos.items.length === 0 ? (
+          <Text style={homeStyles.eventCardLocation}>
+            {eventos.isError ? 'No pudimos cargar los eventos.' : 'No hay eventos próximos.'}
           </Text>
         ) : (
-          <View style={homeStyles.experiencesRow}>
-            {propiedades.items.slice(0, 2).map((prop) => (
+          <FlatList
+            horizontal
+            data={eventos.items.slice(0, MAX_EVENTOS)}
+            keyExtractor={(e) => e.id}
+            renderItem={({ item }) => (
+              <EventCard
+                id={item.id}
+                title={item.title}
+                subtitle={item.subtitle}
+                badge={item.badge}
+                rating={item.rating}
+                reviews={item.reviews}
+              />
+            )}
+            contentContainerStyle={homeStyles.eventsRow}
+            showsHorizontalScrollIndicator={false}
+            initialNumToRender={3}
+          />
+        )}
+
+        {/* Lugares */}
+        <View style={homeStyles.sectionHeader}>
+          <Text style={homeStyles.sectionTitle} accessibilityRole="header">
+            Alojamientos Destacados
+          </Text>
+          <Pressable
+            onPress={() => explorar({ tipo: 'lugar' })}
+            hitSlop={10}
+            accessibilityRole="link"
+            accessibilityLabel="Ver todos los lugares"
+          >
+            <Text style={homeStyles.sectionLink}>Ver todas</Text>
+          </Pressable>
+        </View>
+        {propiedades.isLoading ? (
+          <ActivityIndicator color={palette.colors.primary} accessibilityLabel="Cargando lugares" />
+        ) : propiedades.items.length === 0 ? (
+          <Text style={homeStyles.experienceCardSubtitle}>
+            {propiedades.isError ? 'No pudimos cargar los alojamientos.' : 'No hay alojamientos disponibles.'}
+          </Text>
+        ) : (
+          <View style={styles.grid}>
+            {propiedades.items.slice(0, MAX_LUGARES).map((p) => (
               <ExperienceCard
-                key={prop.id}
-                id={prop.id}
-                title={prop.title}
-                subtitle={prop.address}
-                image={prop.image}
+                key={p.id}
+                id={p.id}
+                title={p.title}
+                subtitle={p.address}
+                foto={p.foto}
+                rating={p.rating}
+                reviews={p.reviews}
+                style={styles.gridItem}
               />
             ))}
           </View>
@@ -148,3 +204,36 @@ export default function HomeScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: '#ffffff10',
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.md,
+    minHeight: 48,
+  },
+  searchInput: {
+    flex: 1,
+    color: colors.text.primary,
+    fontSize: typography.fontSize.md,
+    paddingVertical: spacing.sm,
+  },
+  retry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  gridItem: {
+    flexBasis: '47%',
+    flexGrow: 1,
+  },
+});

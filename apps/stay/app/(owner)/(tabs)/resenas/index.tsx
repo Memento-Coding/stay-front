@@ -1,9 +1,16 @@
-import { useState } from 'react';
-import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  View,
+  ScrollView,
+  Image,
+  Pressable,
+  TextInput,
+  ActivityIndicator,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { createOwnerStyles } from '@stay/styles';
-import { useThemedStyles, useTheme } from '@stay/theme';
+import { ownerStyles as s, ownerColors as c } from '@stay/styles';
 import {
   Search,
   SearchCheck,
@@ -15,25 +22,90 @@ import {
   Building2,
   PartyPopper,
   CalendarCog,
+  RotateCcw,
 } from 'lucide-react-native';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
-import { propiedades, eventos, reviews } from '../../../../utils/owner/mockData';
-
-const SUB = ['Todos', 'Propiedades (2)', 'Eventos (3)'];
+import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
+import { reviews } from '../../../../utils/owner/mockData';
 
 export default function OwnerResenas() {
-  const s = useThemedStyles(createOwnerStyles);
-  const { palette } = useTheme();
-  const c = palette.ownerColors;
+  const router = useRouter();
   const [tab, setTab] = useState<'general' | 'mias'>('general');
-  const [query, setQuery] = useState('Terraza');
+  const [query, setQuery] = useState('');
   const [sub, setSub] = useState(0);
 
-  const prop = propiedades[1]!; // Terraza Sky Lounge
+  const {
+    propiedades,
+    eventos,
+    ratingPromedio,
+    totalResenas,
+    isLoading,
+    isError,
+    refetch,
+  } = useOwnerDashboardView();
+
+  // Búsqueda en cliente sobre las propiedades y eventos del propietario.
+  const q = query.trim().toLowerCase();
+
+  const propsEncontradas = useMemo(() => {
+    if (!q) return propiedades.items;
+    return propiedades.items.filter(
+      (p) =>
+        p.nombre.toLowerCase().includes(q) ||
+        p.direccion.toLowerCase().includes(q),
+    );
+  }, [propiedades.items, q]);
+
+  const eventosEncontrados = useMemo(() => {
+    if (!q) return eventos.items;
+    return eventos.items.filter((e) => e.nombre.toLowerCase().includes(q));
+  }, [eventos.items, q]);
+
+  // Contadores reales; antes estaban quemados en el array.
+  const SUB = [
+    'Todos',
+    `Propiedades (${propsEncontradas.length})`,
+    `Eventos (${eventosEncontrados.length})`,
+  ];
+
+  const mostrarProps = sub === 0 || sub === 1;
+  const mostrarEventos = sub === 0 || sub === 2;
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        <OwnerHeader title="Calificaciones Perfil" />
+        <View style={s.centerBox}>
+          <ActivityIndicator color={c.secondary} />
+          <Text style={s.stateText}>Cargando tus calificaciones...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isError) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        <OwnerHeader title="Calificaciones Perfil" />
+        <View style={s.centerBox}>
+          <Text style={s.stateTitle}>No pudimos cargar tus calificaciones</Text>
+          <Text style={s.stateText}>Revisa tu conexión e inténtalo de nuevo.</Text>
+          <Pressable style={s.retryButton} onPress={refetch}>
+            <RotateCcw size={16} color={c.secondary} />
+            <Text style={s.retryText}>Reintentar</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={s.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <OwnerHeader title="Calificaciones Perfil" />
 
         {/* Tabs principales */}
@@ -65,6 +137,7 @@ export default function OwnerResenas() {
                   style={[s.inputText, { fontSize: 20, fontWeight: '700' }]}
                   value={query}
                   onChangeText={setQuery}
+                  placeholder="Buscar..."
                   placeholderTextColor={c.onSurfaceVariant}
                 />
                 <Pressable onPress={() => setQuery('')} style={s.iconButton}>
@@ -83,81 +156,144 @@ export default function OwnerResenas() {
             </View>
 
             {/* Propiedades encontradas */}
-            <View style={s.sectionHeaderRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Building2 size={16} color={c.secondary} />
-                <Text style={[s.eyebrow, { fontSize: 14 }]}>Propiedades encontradas</Text>
-              </View>
-              <Text style={s.metaText}>1 coincidencia</Text>
-            </View>
-
-            <Pressable style={[s.card, { flexDirection: 'row', gap: 12 }]}>
-              <Image source={{ uri: prop.imagen }} style={{ width: 90, height: 90, borderRadius: 14 }} />
-              <View style={{ flex: 1, gap: 4 }}>
+            {mostrarProps ? (
+              <>
                 <View style={s.sectionHeaderRow}>
-                  <View style={s.badgeSuccess}>
-                    <Text style={s.badgeSuccessText}>PROPIEDAD</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Building2 size={16} color={c.secondary} />
+                    <Text style={[s.eyebrow, { fontSize: 14 }]}>Propiedades encontradas</Text>
                   </View>
-                  <ChevronRight size={18} color={c.onSurfaceVariant} />
+                  <Text style={s.metaText}>
+                    {propsEncontradas.length === 1
+                      ? '1 coincidencia'
+                      : `${propsEncontradas.length} coincidencias`}
+                  </Text>
                 </View>
-                <Text style={s.propertyTitle}>{prop.nombre}</Text>
-                <View style={s.metaRow}>
-                  <MapPin size={13} color={c.onSurfaceVariant} />
-                  <Text style={s.metaText}>Cra 7 #72-41</Text>
-                </View>
-                <View style={s.metaRow}>
-                  <View style={s.chip}>
-                    <Text style={s.chipText}>Capacidad: 120 pax</Text>
+
+                {propsEncontradas.length === 0 ? (
+                  <View style={s.centerBox}>
+                    <Text style={s.stateText}>Ninguna propiedad coincide.</Text>
                   </View>
-                  <Text style={[s.metaText, { color: c.secondary }]}>Activa</Text>
-                </View>
-              </View>
-            </Pressable>
+                ) : (
+                  propsEncontradas.slice(0, 5).map((prop) => (
+                    <Pressable
+                      key={prop.id}
+                      style={[s.card, { flexDirection: 'row', gap: 12 }]}
+                      onPress={() =>
+                        router.push({ pathname: '/(owner)/propiedades/[id]', params: { id: prop.id } })
+                      }
+                    >
+                      <Image source={{ uri: prop.imagen }} style={{ width: 90, height: 90, borderRadius: 14 }} />
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View style={s.sectionHeaderRow}>
+                          <View style={s.badgeSuccess}>
+                            <Text style={s.badgeSuccessText}>PROPIEDAD</Text>
+                          </View>
+                          <ChevronRight size={18} color={c.onSurfaceVariant} />
+                        </View>
+                        <Text style={s.propertyTitle}>{prop.nombre}</Text>
+                        <View style={s.metaRow}>
+                          <MapPin size={13} color={c.onSurfaceVariant} />
+                          <Text style={s.metaText}>{prop.direccion}</Text>
+                        </View>
+                        <View style={s.metaRow}>
+                          <View style={s.chip}>
+                            <Text style={s.chipText}>
+                              {prop.reviews > 0
+                                ? `★ ${prop.rating.toFixed(1)} · ${prop.reviews} reseñas`
+                                : 'Sin reseñas'}
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    </Pressable>
+                  ))
+                )}
+              </>
+            ) : null}
 
             {/* Eventos asociados */}
-            <View style={s.sectionHeaderRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <PartyPopper size={16} color={c.secondary} />
-                <Text style={[s.eyebrow, { fontSize: 14 }]}>Eventos asociados</Text>
-              </View>
-              <Text style={s.metaText}>2 coincidencias</Text>
-            </View>
-
-            {eventos.slice(0, 2).map((e) => (
-              <View key={e.id} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
-                <View style={s.dateBox}>
-                  <Text style={s.dateMonth}>{e.mes}</Text>
-                  <Text style={s.dateDay}>{e.dia}</Text>
-                </View>
-                <View style={{ flex: 1, gap: 4 }}>
+            {mostrarEventos ? (
+              <>
+                <View style={s.sectionHeaderRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={s.chip}>
-                      <Text style={[s.chipText, { color: c.secondary }]}>EVENTO</Text>
-                    </View>
-                    <Text style={s.metaText}>{e.horario}</Text>
+                    <PartyPopper size={16} color={c.secondary} />
+                    <Text style={[s.eyebrow, { fontSize: 14 }]}>Eventos asociados</Text>
                   </View>
-                  <Text style={{ color: c.onSurface, fontSize: 16, fontWeight: '700' }}>{e.nombre}</Text>
-                  <View style={s.metaRow}>
-                    <Building2 size={13} color={c.secondary} />
-                    <Text style={s.metaText}>{e.propiedad}</Text>
-                  </View>
+                  <Text style={s.metaText}>
+                    {eventosEncontrados.length === 1
+                      ? '1 coincidencia'
+                      : `${eventosEncontrados.length} coincidencias`}
+                  </Text>
                 </View>
-                <Pressable style={s.iconButton}>
-                  <CalendarCog size={18} color={c.secondary} />
-                </Pressable>
-              </View>
-            ))}
+
+                {eventosEncontrados.length === 0 ? (
+                  <View style={s.centerBox}>
+                    <Text style={s.stateText}>Ningún evento coincide.</Text>
+                  </View>
+                ) : (
+                  eventosEncontrados.slice(0, 5).map((e) => (
+                    <View key={e.id} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
+                      <View style={s.dateBox}>
+                        <Text style={s.dateMonth}>{e.mes}</Text>
+                        <Text style={s.dateDay}>{e.dia}</Text>
+                      </View>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={s.chip}>
+                            <Text style={[s.chipText, { color: c.secondary }]}>EVENTO</Text>
+                          </View>
+                          <Text style={s.metaText}>{e.horario}</Text>
+                        </View>
+                        <Text style={{ color: c.onSurface, fontSize: 16, fontWeight: '700' }}>{e.nombre}</Text>
+                        <View style={s.metaRow}>
+                          <Star size={13} color={c.secondary} />
+                          <Text style={s.metaText}>
+                            {e.reviews > 0
+                              ? `${e.rating.toFixed(1)} de ${e.reviews} reseñas`
+                              : 'Sin reseñas'}
+                          </Text>
+                        </View>
+                      </View>
+                      <Pressable
+                        style={s.iconButton}
+                        onPress={() =>
+                          router.push({ pathname: '/(owner)/eventos/[id]', params: { id: e.id } })
+                        }
+                      >
+                        <CalendarCog size={18} color={c.secondary} />
+                      </Pressable>
+                    </View>
+                  ))
+                )}
+              </>
+            ) : null}
           </>
         ) : (
           <>
-            {/* Mis calificaciones */}
+            {/* Mis calificaciones: el promedio y el total son reales. */}
             <View style={s.sectionHeaderRow}>
               <Text style={s.sectionTitle}>Reseñas recibidas</Text>
               <View style={s.ratingPill}>
                 <Star size={14} color={c.secondary} />
-                <Text style={s.ratingText}>4.9 promedio</Text>
+                <Text style={s.ratingText}>
+                  {ratingPromedio > 0
+                    ? `${ratingPromedio.toFixed(1)} promedio`
+                    : 'Sin datos'}
+                </Text>
               </View>
             </View>
+            <Text style={s.metaText}>
+              {totalResenas} reseñas en {propiedades.items.length} propiedades
+            </Text>
+
+            {/*
+              Las reseñas individuales son datos de ejemplo. El backend no
+              expone ningún listado de calificaciones: `GET /calificacion`
+              responde 400 y no existe `GET /propiedad-calificacion/{id}`.
+              Cuando el backend lo exponga, sustituir este bloque por la
+              consulta real.
+            */}
             {reviews.map((r) => (
               <View key={r.id} style={s.reviewCard}>
                 <View style={s.reviewHeader}>
