@@ -27,6 +27,27 @@ export async function getEventos(signal?: AbortSignal): Promise<Evento[]> {
   return res?.eventos ?? [];
 }
 
+/**
+ * GET /eventos/propietario/{id} — Eventos de un propietario.
+ *
+ * OJO: la ruta usa el prefijo **plural** `/eventos`, distinto del `BASE`
+ * (`/evento`) que usa el resto del módulo.
+ *
+ * Es la única forma de obtener los eventos de un propietario: la entidad
+ * `Evento` no expone `id_propietario`, así que no se puede filtrar en cliente.
+ */
+export async function getEventosPorPropietario(
+  idPropietario: UUID,
+  signal?: AbortSignal,
+): Promise<Evento[]> {
+  const res = await apiFetch<EventoListResponse | Evento[]>(
+    `/eventos/propietario/${idPropietario}`,
+    { method: 'GET', signal },
+  );
+  if (Array.isArray(res)) return res;
+  return res?.eventos ?? [];
+}
+
 /** GET /evento/{id} — Evento por ID. */
 export function getEvento(id: UUID, signal?: AbortSignal): Promise<Evento> {
   return apiFetch<Evento>(`${BASE}/${id}`, { method: 'GET', signal });

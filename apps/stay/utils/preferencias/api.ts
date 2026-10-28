@@ -61,25 +61,33 @@ export function getPreferencias(
 /**
  * Guarda las preferencias del usuario mediante PUT /categorias/preferencias.
  * Regla de negocio: rechaza en cliente si se superan MAX_PREFERENCIAS elementos.
- * El backend resuelve slugs a nombres canónicos.
+ *
+ * Se envían slugs y el backend los resuelve a **nombres canónicos**, que son
+ * los que devuelve y persiste. Hay que propagar esa respuesta en lugar de
+ * descartarla: el agente de itinerarios filtra por nombre canónico
+ * (`categoria = ANY(:cats)`), así que cachear los slugs enviados dejaría la
+ * caché local desalineada con el servidor y rompería ese filtro.
  */
 export function savePreferencias(
   userId: string,
   categorias: string[],
-): Promise<void> {
+): Promise<string[]> {
   if (categorias.length > MAX_PREFERENCIAS) {
     return Promise.reject(
       new Error(`Solo puedes seleccionar hasta ${MAX_PREFERENCIAS} categorías.`),
     );
   }
-  return apiFetch<unknown>(`${AGENT_URL}/categorias/preferencias`, {
-    method: 'PUT',
-    auth: false,
-    body: { user_id: userId, categorias } satisfies {
-      user_id: string;
-      categorias: string[];
+  return apiFetch<PreferenciasRawResponse>(
+    `${AGENT_URL}/categorias/preferencias`,
+    {
+      method: 'PUT',
+      auth: false,
+      body: { user_id: userId, categorias } satisfies {
+        user_id: string;
+        categorias: string[];
+      },
     },
-  }).then(() => undefined);
+  ).then(normalizePreferencias);
 }
 
 // ---------------------------------------------------------------------------

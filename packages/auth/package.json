@@ -14,13 +14,13 @@
     "@stay/store": "workspace:*",
     "@stay/styles": "workspace:*",
     "@stay/ui": "workspace:*",
-    "expo-constants": "~18.0.9",
-    "expo-linking": "~8.0.8",
-    "expo-router": "~6.0.11",
-    "expo-status-bar": "~3.0.8",
-    "react-native-gesture-handler": "~2.28.0",
-    "react-native-safe-area-context": "~5.6.1",
-    "react-native-screens": "~4.16.0"
+    "expo-constants": "~58.0.13",
+    "expo-linking": "~58.0.14",
+    "expo-router": "~58.0.27",
+    "expo-status-bar": "~58.0.4",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-screens": "~4.30.0"
   },
   "peerDependencies": {
     "expo-auth-session": "*",
@@ -33,8 +33,8 @@
     "@repo/typescript-config": "workspace:*",
     "@stay/eslint-config": "workspace:*",
     "@types/node": "22.15.3",
-    "@types/react": "~19.2.18",
-    "@types/react-dom": "~19.2.2",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
     "eslint": "9.34.0",
     "typescript": "5.9.2"
   }

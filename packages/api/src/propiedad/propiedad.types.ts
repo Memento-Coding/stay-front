@@ -1,9 +1,13 @@
 // Contratos del módulo Propiedades (/propiedad).
 
-import type { UUID, SoftDeletable } from '../common.types';
+import type {
+  UUID,
+  SoftDeletable,
+  ConCalificacionAgregada,
+} from '../common.types';
 
 /** Entidad Propiedad tal como la devuelve el backend. */
-export interface Propiedad extends SoftDeletable {
+export interface Propiedad extends SoftDeletable, ConCalificacionAgregada {
   id_propiedad: UUID;
   nombre: string;
   descripcion?: string | null;

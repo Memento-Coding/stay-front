@@ -59,14 +59,11 @@ export default function RootLayout() {
       // Rutas de onboarding post-login sin sesión → login
       router.replace('/auth/login');
     } else if (hasSeenOnboarding && isAuthenticated) {
-      // El layout solo interviene si el usuario está en un lugar que no
-      // corresponde a su estado. Si ya está en su área, no tocamos nada.
-      const inTabs = segments[0] === '(tabs)';
-      const inOwner = segments[0] === '(owner)';
-      const inPreferencias = segments[0] === 'preferencias';
-
-      // Si ya está en un área "de destino", no redirigir — evita bucles.
-      if (inTabs || inOwner || inPreferencias) return;
+      // Con sesión solo se redirige desde login u onboarding de intro. Antes
+      // se usaba una lista blanca de áreas ((tabs), (owner), preferencias) y
+      // cualquier otra ruta interna (place/[id], evento/[id], agente,
+      // support, premium) rebotaba al home nada más abrirse.
+      if (!inAuthGroup && !inOnboarding) return;
 
       // Si está en auth o en onboarding de intro, sí redirigir al destino.
       const target = postAuthRoute(userData);
@@ -99,6 +96,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ title: 'Home' }} />
           <Stack.Screen name="(owner)" options={{ title: 'Propietario' }} />
           <Stack.Screen name="place/[id]" options={{ title: 'Detalle' }} />
+          <Stack.Screen name="evento/[id]" options={{ title: 'Evento' }} />
           <Stack.Screen name="support/index" options={{ title: 'Soporte' }} />
           <Stack.Screen name="agente/index" options={{ title: 'Planificador IA' }} />
           <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />

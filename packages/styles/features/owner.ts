@@ -338,6 +338,125 @@ export const ownerStyles = StyleSheet.create({
     fontSize: 15,
     textAlignVertical: 'top',
   },
+  inputInvalid: {
+    borderWidth: 1,
+    borderColor: c.dangerSoft,
+  },
+  fieldError: {
+    color: c.dangerSoft,
+    fontSize: 12,
+    marginTop: 6,
+  },
+  fieldHint: {
+    color: c.onSurfaceVariant,
+    fontSize: 12,
+    marginTop: 6,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
+  photoPreview: {
+    width: '100%',
+    height: 180,
+    borderRadius: 14,
+    marginTop: 10,
+    backgroundColor: c.surfaceContainer,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+
+  // ---------- Selector de fecha y hora ----------
+  pickerValue: {
+    flex: 1,
+    color: c.onSurface,
+    fontSize: 15,
+  },
+  pickerPlaceholder: {
+    flex: 1,
+    color: c.onSurfaceVariant,
+    fontSize: 15,
+  },
+  pickerPanel: {
+    marginTop: 10,
+    borderRadius: 14,
+    padding: 8,
+    backgroundColor: c.surfaceContainer,
+  },
+  pickerDone: {
+    alignSelf: 'flex-end',
+    minHeight: 44,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+  },
+  pickerDoneText: {
+    color: c.secondary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
+  // ---------- Galería de imágenes (formularios) ----------
+  galleryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  galleryTile: {
+    width: '31.5%',
+    aspectRatio: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: c.surfaceContainer,
+  },
+  galleryImage: {
+    width: '100%',
+    height: '100%',
+  },
+  galleryAddTile: {
+    width: '31.5%',
+    aspectRatio: 1,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: c.surfaceBright,
+    backgroundColor: c.surfaceContainerLow,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  galleryAddText: {
+    color: c.secondary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  galleryRemove: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(2,15,59,0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  galleryCoverTag: {
+    position: 'absolute',
+    left: 6,
+    bottom: 6,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderRadius: 9999,
+    backgroundColor: 'rgba(2,15,59,0.8)',
+  },
+  galleryCoverText: {
+    color: c.secondary,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
 
   // ---------- Filtros (segmented) ----------
   filterRow: {
@@ -651,10 +770,14 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 9999,
-    backgroundColor: c.secondaryContainer,
+    // Texto `secondary` sobre `surfaceBright`: ~8:1. El par anterior
+    // (`onSecondaryContainer` sobre `secondaryContainer`) daba ~3:1.
+    backgroundColor: c.surfaceBright,
+    borderWidth: 1,
+    borderColor: c.secondary,
   },
   selectedChipText: {
-    color: c.onSecondaryContainer,
+    color: c.secondary,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -662,5 +785,67 @@ export const ownerStyles = StyleSheet.create({
   divider: {
     height: 0.5,
     backgroundColor: c.ghostBorder,
+  },
+
+  // ---------- Estados (carga / error / vacío) ----------
+  // Misma convención que `preferencesStyles`, con la paleta de propietario.
+  centerBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+    gap: 12,
+  },
+  stateTitle: {
+    color: c.onSurface,
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  stateText: {
+    color: c.onSurfaceVariant,
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: c.surfaceContainerHighest,
+  },
+  retryText: {
+    color: c.secondary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  errorBanner: {
+    backgroundColor: 'rgba(229, 57, 53, 0.12)',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
+  },
+  errorBannerText: {
+    color: c.dangerSoft,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  loadMoreButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: c.surfaceContainer,
+    marginBottom: 16,
+  },
+  loadMoreText: {
+    color: c.secondary,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

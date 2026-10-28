@@ -12,8 +12,10 @@ export type {
   UUID,
   ISODateString,
   SoftDeletable,
+  ConCalificacionAgregada,
   DeleteResponse,
 } from './common.types';
+export { parsePromedio } from './common.types';
 export { queryKeys } from './queryKeys';
 
 // --- Módulos de negocio -----------------------------------------------------

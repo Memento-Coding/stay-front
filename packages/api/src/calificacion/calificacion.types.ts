@@ -14,6 +14,17 @@ export interface Calificacion extends SoftDeletable {
   id_cliente: UUID;
 }
 
+/** Respuesta de POST /calificacion: mensaje + entidad creada. */
+export interface CreateCalificacionResponse {
+  message: string;
+  calificacion: Calificacion;
+}
+
+/** Respuesta de PUT/DELETE /calificacion: solo mensaje. */
+export interface CalificacionMessageResponse {
+  message: string;
+}
+
 /** Body para crear una calificación (POST /calificacion). */
 export interface CreateCalificacionRequest {
   /** 1–5. */

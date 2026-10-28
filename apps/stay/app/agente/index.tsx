@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Animated,
   Easing,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -14,57 +15,59 @@ import { colors } from '@stay/styles';
 import {
   Sparkles,
   ChevronLeft,
+  ChevronRight,
   Clock,
   MapPin,
   Navigation,
   Star,
   Route,
   Footprints,
+  Plus,
+  RotateCcw,
 } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
 import {
-  generarItinerario,
   AgentError,
+  PESOS_PRESETS,
+  resumirItinerario,
   type ItinerarioResult,
   type Parada,
+  type PesosPreset,
+  type Presupuesto,
 } from '../../utils/agente/api';
+import { useGenerarItinerario } from '../../utils/agente/hooks';
 import { useCurrentLocation } from '../../utils/location/useCurrentLocation';
+import {
+  useCategorias,
+  usePreferencias,
+} from '../../utils/preferencias/hooks';
+import {
+  buildShuffledPool,
+  sampleWindow,
+  SAMPLE_SIZE,
+} from '../../utils/preferencias/sampling';
+import type { Categoria } from '../../utils/preferencias/api';
+import {
+  usePropiedadesView,
+  normalizarNombre,
+} from '../../hooks/usePropiedadesView';
 import MapaRuta from '../../components/MapaRuta';
 
-// Resumen calculado a partir del JSON del agente (nada de texto crudo).
-function resumirItinerario(res: ItinerarioResult) {
-  const paradas = res.itinerario;
-  const total = paradas.length;
-  const horaInicio = paradas[0]?.hora ?? '10:00';
-  const horaFin = paradas[total - 1]?.hora ?? horaInicio;
-  const distanciaTotal = paradas.reduce(
-    (acc, p) => acc + (p.distancia_desde_anterior_km ?? 0),
-    0
-  );
-  // Tipos de actividad únicos, para un chip-resumen.
-  const actividades = Array.from(
-    new Set(paradas.map((p) => p.actividad).filter(Boolean))
-  );
-  return {
-    total,
-    horaInicio,
-    horaFin,
-    distanciaTotal: Math.round(distanciaTotal * 10) / 10,
-    actividades,
-  };
-}
+// Todo el catálogo del backend de dev es de Tuluá; el agente usa la ciudad
+// para acotar la búsqueda.
+const CIUDAD = 'TULUA';
 
-const PREFERENCIAS_SUGERIDAS = [
-  'comida italiana',
-  'café',
-  'panadería',
-  'bar',
-  'farmacia',
-  'peluquería',
-  'ropa',
-  'libros',
+// El backend IGNORA cantidad_lugares (devuelve siempre 10 paradas). Se deja
+// el selector porque el valor se sigue enviando por si lo implementan.
+const CANTIDADES = [2, 3, 4, 5];
+
+const PESOS_OPCIONES: { key: PesosPreset; label: string }[] = [
+  { key: 'cerca', label: 'Cerca' },
+  { key: 'equilibrado', label: 'Equilibrado' },
+  { key: 'relevante', label: 'Relevante' },
 ];
 
-const CANTIDADES = [2, 3, 4, 5];
+const PRESUPUESTOS: Presupuesto[] = ['bajo', 'medio', 'alto'];
 
 // Mensajes que van rotando mientras el agente trabaja.
 const MENSAJES_CARGA = [
@@ -161,13 +164,18 @@ function ParadaCard({
   index,
   ultima,
   activa,
+  idPropiedad,
   onPress,
+  onVerDetalle,
 }: {
   parada: Parada;
   index: number;
   ultima: boolean;
   activa: boolean;
+  /** Id en la BD de negocio, si el nombre de la parada se pudo resolver. */
+  idPropiedad?: string;
   onPress: () => void;
+  onVerDetalle: (id: string) => void;
 }) {
   const anim = useRef(new Animated.Value(0)).current;
 
@@ -239,6 +247,17 @@ function ParadaCard({
               </View>
             ) : null}
           </View>
+
+          {/* Solo se ofrece navegación si la parada existe en la BD. */}
+          {idPropiedad ? (
+            <Pressable
+              style={styles.verDetalle}
+              onPress={() => onVerDetalle(idPropiedad)}
+            >
+              <Text style={styles.verDetalleText}>Ver detalle del lugar</Text>
+              <ChevronRight size={14} color={colors.tertiary} />
+            </Pressable>
+          ) : null}
         </View>
       </Pressable>
     </Animated.View>
@@ -247,29 +266,82 @@ function ParadaCard({
 
 export default function AgenteScreen() {
   const router = useRouter();
+  const userId = useAuthStore((st) => st.usuario?.id_usuario);
+
   // Pide permiso y obtiene la ubicación actual al entrar al módulo.
   const { coords, status: locStatus, error: locError, retry: retryLocation } =
     useCurrentLocation();
-  const [seleccionadas, setSeleccionadas] = useState<string[]>([
-    'comida italiana',
-    'café',
-  ]);
+
+  // Catálogo real de categorías (68) en lugar de una lista fija.
+  const categoriasQuery = useCategorias();
+  const prefsQuery = usePreferencias(userId);
+
+  const [seleccionadas, setSeleccionadas] = useState<string[]>([]);
+  const [tocado, setTocado] = useState(false);
   const [cantidad, setCantidad] = useState(3);
-  const [loading, setLoading] = useState(false);
+  const [preset, setPreset] = useState<PesosPreset>('equilibrado');
+  const [presupuesto, setPresupuesto] = useState<Presupuesto>('medio');
   const [error, setError] = useState<string | undefined>();
-  const [resultado, setResultado] = useState<ItinerarioResult | null>(null);
   const [paradaActiva, setParadaActiva] = useState<number | null>(null);
+  const [windowOffset, setWindowOffset] = useState(0);
 
-  // Animación de aparición del bloque de resultado (fade in).
-  const resultAnim = useRef(new Animated.Value(0)).current;
+  const generar = useGenerarItinerario();
+  const resultado: ItinerarioResult | null = generar.data ?? null;
 
-  const togglePref = (p: string) => {
+  // Precarga la selección con las preferencias guardadas del usuario, que el
+  // backend persiste como nombres canónicos: justo lo que espera `categorias`.
+  useEffect(() => {
+    if (tocado) return;
+    if (prefsQuery.isSuccess && prefsQuery.data.length > 0) {
+      setSeleccionadas(prefsQuery.data);
+    }
+  }, [prefsQuery.isSuccess, prefsQuery.data, tocado]);
+
+  // Pool barajado estable del catálogo.
+  const poolRef = useRef<Categoria[] | null>(null);
+  const pool = useMemo(() => {
+    if (!categoriasQuery.data) return [];
+    if (!poolRef.current) {
+      poolRef.current = buildShuffledPool(categoriasQuery.data);
+    }
+    return poolRef.current;
+  }, [categoriasQuery.data]);
+
+  const visibles = useMemo(
+    () => sampleWindow(pool, windowOffset),
+    [pool, windowOffset],
+  );
+
+  // Las preferencias ya elegidas se muestran siempre, aunque no caigan en la
+  // ventana visible del catálogo.
+  const chips = useMemo(() => {
+    const nombres = new Set(visibles.map((cat) => cat.categoria || cat.slug));
+    const extra = seleccionadas.filter((nombre) => !nombres.has(nombre));
+    return [...extra, ...visibles.map((cat) => cat.categoria || cat.slug)];
+  }, [visibles, seleccionadas]);
+
+  // Índice nombre -> id_propiedad para hacer navegables las paradas.
+  // Reutiliza la lista de propiedades ya cacheada por home/explore; si todavía
+  // no está cargada, las paradas simplemente no son pulsables.
+  const { raw: todasPropiedades } = usePropiedadesView();
+  const indicePorNombre = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of todasPropiedades) {
+      m.set(normalizarNombre(p.nombre), p.id_propiedad);
+    }
+    return m;
+  }, [todasPropiedades]);
+
+  const togglePref = (nombre: string) => {
+    setTocado(true);
     setSeleccionadas((prev) =>
-      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
+      prev.includes(nombre)
+        ? prev.filter((x) => x !== nombre)
+        : [...prev, nombre]
     );
   };
 
-  const handleGenerar = async () => {
+  const handleGenerar = () => {
     if (seleccionadas.length === 0) {
       setError('Elige al menos una preferencia');
       return;
@@ -279,39 +351,31 @@ export default function AgenteScreen() {
       return;
     }
     setError(undefined);
-    setLoading(true);
-    setResultado(null);
     setParadaActiva(null);
-    resultAnim.setValue(0);
-    console.log('[Itinerario] Coordenadas actuales:', {
+    generar.mutate({
       lat: coords.lat,
       lon: coords.lon,
+      ciudad: CIUDAD,
+      // El agente usa `preferencias` como texto libre (búsqueda vectorial) y
+      // `categorias` como filtro estricto por nombre canónico.
+      preferencias: seleccionadas,
+      categorias: seleccionadas,
+      presupuesto,
+      pesos: PESOS_PRESETS[preset],
+      cantidad_lugares: cantidad,
+      tiempo_disponible_horas: 5,
     });
-    try {
-      const res = await generarItinerario({
-        lat: coords.lat,
-        lon: coords.lon,
-        preferencias: seleccionadas,
-        cantidad_lugares: cantidad,
-        tiempo_disponible_horas: 5,
-      });
-      setResultado(res);
-      Animated.timing(resultAnim, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
-    } catch (e) {
-      const msg =
-        e instanceof AgentError
-          ? e.message
-          : 'No se pudo generar el itinerario. Inténtalo de nuevo.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
   };
+
+  const mensajeError =
+    error ??
+    (generar.isError
+      ? generar.error instanceof AgentError
+        ? generar.error.message
+        : 'No se pudo generar el itinerario. Inténtalo de nuevo.'
+      : undefined);
+
+  const cargandoCatalogo = categoriasQuery.isLoading;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -367,25 +431,64 @@ export default function AgenteScreen() {
 
         {/* Preferencias */}
         <Text style={styles.sectionLabel}>¿Qué te apetece?</Text>
-        <View style={styles.chipsWrap}>
-          {PREFERENCIAS_SUGERIDAS.map((p) => {
-            const activo = seleccionadas.includes(p);
-            return (
-              <Pressable
-                key={p}
-                onPress={() => togglePref(p)}
-                disabled={loading}
-                style={[styles.chip, activo && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, activo && styles.chipTextActive]}>
-                  {p}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
 
-        {/* Cantidad */}
+        {prefsQuery.isSuccess && prefsQuery.data.length > 0 && !tocado ? (
+          <Text style={styles.hint}>
+            Partimos de tus {prefsQuery.data.length} preferencias guardadas.
+          </Text>
+        ) : null}
+
+        {cargandoCatalogo ? (
+          <View style={styles.inlineLoader}>
+            <ActivityIndicator color={colors.tertiary} />
+            <Text style={styles.metaText}>Cargando categorías...</Text>
+          </View>
+        ) : categoriasQuery.isError ? (
+          <View style={styles.inlineLoader}>
+            <Text style={[styles.metaText, { color: '#ff8a8a' }]}>
+              No pudimos cargar las categorías.
+            </Text>
+            <Pressable
+              style={styles.retryChip}
+              onPress={() => categoriasQuery.refetch()}
+            >
+              <RotateCcw size={14} color={colors.tertiary} />
+              <Text style={styles.locRetry}>Reintentar</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <View style={styles.chipsWrap}>
+              {chips.map((nombre) => {
+                const activo = seleccionadas.includes(nombre);
+                return (
+                  <Pressable
+                    key={nombre}
+                    onPress={() => togglePref(nombre)}
+                    disabled={generar.isPending}
+                    style={[styles.chip, activo && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, activo && styles.chipTextActive]}>
+                      {nombre}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {pool.length > SAMPLE_SIZE ? (
+              <Pressable
+                style={styles.exploreButton}
+                onPress={() => setWindowOffset((o) => o + SAMPLE_SIZE)}
+              >
+                <Plus size={16} color={colors.tertiary} />
+                <Text style={styles.locRetry}>Explorar más categorías</Text>
+              </Pressable>
+            ) : null}
+          </>
+        )}
+
+        {/* Cantidad. Nota: el backend ignora este valor y devuelve 10 paradas. */}
         <Text style={styles.sectionLabel}>¿Cuántos lugares?</Text>
         <View style={styles.countRow}>
           {CANTIDADES.map((n) => {
@@ -394,7 +497,7 @@ export default function AgenteScreen() {
               <Pressable
                 key={n}
                 onPress={() => setCantidad(n)}
-                disabled={loading}
+                disabled={generar.isPending}
                 style={[styles.countChip, activo && styles.countChipActive]}
               >
                 <Text
@@ -407,10 +510,50 @@ export default function AgenteScreen() {
           })}
         </View>
 
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {/* Pesos del ranking */}
+        <Text style={styles.sectionLabel}>¿Qué priorizamos?</Text>
+        <View style={styles.chipsWrap}>
+          {PESOS_OPCIONES.map((opt) => {
+            const activo = preset === opt.key;
+            return (
+              <Pressable
+                key={opt.key}
+                onPress={() => setPreset(opt.key)}
+                disabled={generar.isPending}
+                style={[styles.chip, activo && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, activo && styles.chipTextActive]}>
+                  {opt.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Presupuesto */}
+        <Text style={styles.sectionLabel}>Presupuesto</Text>
+        <View style={styles.chipsWrap}>
+          {PRESUPUESTOS.map((p) => {
+            const activo = presupuesto === p;
+            return (
+              <Pressable
+                key={p}
+                onPress={() => setPresupuesto(p)}
+                disabled={generar.isPending}
+                style={[styles.chip, activo && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, activo && styles.chipTextActive]}>
+                  {p}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {mensajeError ? <Text style={styles.error}>{mensajeError}</Text> : null}
 
         {/* Botón */}
-        {!loading ? (
+        {!generar.isPending ? (
           <View style={{ marginTop: 24 }}>
             <Button
               onPress={handleGenerar}
@@ -424,30 +567,17 @@ export default function AgenteScreen() {
         ) : null}
 
         {/* Loader animado */}
-        {loading ? <LoaderAnimado /> : null}
+        {generar.isPending ? <LoaderAnimado /> : null}
 
         {/* Resultado */}
-        {resultado && !loading ? (
+        {resultado && !generar.isPending ? (
           (() => {
             const resumen = resumirItinerario(resultado);
             const conCoords = resultado.itinerario.some(
               (p) => typeof p.lat === 'number' && typeof p.lon === 'number'
             );
             return (
-              <Animated.View
-                style={{
-                  marginTop: 28,
-                  opacity: resultAnim,
-                  transform: [
-                    {
-                      translateY: resultAnim.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [20, 0],
-                      }),
-                    },
-                  ],
-                }}
-              >
+              <View style={{ marginTop: 28 }}>
                 {/* Tarjeta-resumen construida desde el JSON (no texto crudo) */}
                 <View style={styles.resumenCard}>
                   <View style={styles.resumenHeader}>
@@ -498,9 +628,11 @@ export default function AgenteScreen() {
                     index={i}
                     ultima={i === resultado.itinerario.length - 1}
                     activa={paradaActiva === i}
+                    idPropiedad={indicePorNombre.get(normalizarNombre(p.nombre))}
                     onPress={() =>
                       setParadaActiva((prev) => (prev === i ? null : i))
                     }
+                    onVerDetalle={(id) => router.push(`/place/${id}`)}
                   />
                 ))}
 
@@ -514,7 +646,7 @@ export default function AgenteScreen() {
                     Generar otro itinerario
                   </Button>
                 </View>
-              </Animated.View>
+              </View>
             );
           })()
         ) : null}
@@ -566,6 +698,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginTop: 8,
   },
+  hint: {
+    color: colors.text.tertiary,
+    fontSize: 12,
+    marginBottom: 10,
+  },
+  inlineLoader: {
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 18,
+  },
+  retryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chip: {
     paddingVertical: 10,
@@ -578,6 +725,14 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.tertiary, borderColor: colors.tertiary },
   chipText: { color: colors.text.primary, fontSize: 13 },
   chipTextActive: { color: colors.background, fontWeight: '700' },
+  exploreButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    marginTop: 12,
+  },
   countRow: { flexDirection: 'row', gap: 12 },
   countChip: {
     width: 48,
@@ -706,4 +861,15 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: colors.text.tertiary, fontSize: 12 },
+  verDetalle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 12,
+  },
+  verDetalleText: {
+    color: colors.tertiary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
 });
