@@ -61,7 +61,7 @@ export function LoginForm({
           variant="body"
           style={[textStyles.title, { textAlign: 'center', marginTop: 41 }]}
         >
-          Por favor inicia sesión para continuar en nuestra aplicación
+          Tu próximo viaje empieza aquí
         </Text>
       </View>
 
