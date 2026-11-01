@@ -9,7 +9,14 @@ import {
   AccessibilityInfo,
 } from 'react-native';
 import { Text } from '@stay/ui';
-import { containerStyles, homeStyles, colors, spacing, borderRadius, typography } from '@stay/styles';
+import {
+  createContainerStyles,
+  spacing,
+  borderRadius,
+  typography,
+  type Palette,
+} from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Search, RotateCcw, X, ChevronDown } from 'lucide-react-native';
@@ -37,6 +44,12 @@ function esTipo(v: unknown): v is TipoResultado {
 export default function ExploreScreen() {
   const params = useLocalSearchParams<{ q?: string; categoria?: string; tipo?: string }>();
   const usuario = useAuthStore((s) => s.usuario);
+
+  // Theming: paleta activa (claro/oscuro) como fuente de los colores.
+  const { palette } = useTheme();
+  const colors = palette.colors;
+  const containerStyles = useThemedStyles(createContainerStyles);
+  const styles = useThemedStyles(createExploreStyles);
 
   const [consulta, setConsulta] = useState(params.q ?? '');
   const [consultaDebounced, setConsultaDebounced] = useState(params.q ?? '');
@@ -276,91 +289,95 @@ export default function ExploreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  celda: {
-    flex: 1,
-    width: undefined,
-    // Si la última fila tiene una sola tarjeta, no se estira a todo el ancho.
-    maxWidth: '48%',
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: '#ffffff10',
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    minHeight: 48,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.text.primary,
-    fontSize: typography.fontSize.md,
-    paddingVertical: spacing.sm,
-  },
-  segmentos: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  segmento: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: borderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffffff10',
-  },
-  segmentoActivo: {
-    backgroundColor: colors.primary,
-  },
-  segmentoTexto: {
-    color: colors.text.primary,
-    fontWeight: typography.fontWeight.semiBold,
-  },
-  segmentoTextoActivo: {
-    color: colors.text.secondary,
-  },
-  nota: {
-    color: colors.text.tertiary,
-    fontSize: typography.fontSize.xs,
-  },
-  recuento: {
-    ...homeStyles.sectionLink,
-  },
-  centerBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    gap: spacing.md,
-  },
-  stateText: {
-    color: colors.text.tertiary,
-    textAlign: 'center',
-  },
-  retryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    minHeight: 44,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  retryText: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  masButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: 48,
-    marginTop: spacing.md,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-});
+// Estilos derivados de la paleta activa (reaccionan al modo claro/oscuro).
+const createExploreStyles = (p: Palette) =>
+  StyleSheet.create({
+    celda: {
+      flex: 1,
+      width: undefined,
+      // Si la última fila tiene una sola tarjeta, no se estira a todo el ancho.
+      maxWidth: '48%',
+    },
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: p.colors.surfaceOpacity,
+      borderRadius: borderRadius.lg,
+      paddingHorizontal: spacing.md,
+      minHeight: 48,
+    },
+    searchInput: {
+      flex: 1,
+      color: p.colors.text.primary,
+      fontSize: typography.fontSize.md,
+      paddingVertical: spacing.sm,
+    },
+    segmentos: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    segmento: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: borderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: p.colors.surfaceOpacity,
+    },
+    segmentoActivo: {
+      backgroundColor: p.colors.primary,
+    },
+    segmentoTexto: {
+      color: p.colors.text.primary,
+      fontWeight: typography.fontWeight.semiBold,
+    },
+    segmentoTextoActivo: {
+      color: p.colors.text.secondary,
+    },
+    nota: {
+      color: p.colors.text.tertiary,
+      fontSize: typography.fontSize.xs,
+    },
+    recuento: {
+      fontSize: typography.fontSize.sm,
+      color: p.colors.primary,
+      fontWeight: typography.fontWeight.medium,
+    },
+    centerBox: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xl,
+      gap: spacing.md,
+    },
+    stateText: {
+      color: p.colors.text.tertiary,
+      textAlign: 'center',
+    },
+    retryButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      minHeight: 44,
+      borderRadius: borderRadius.full,
+      borderWidth: 1,
+      borderColor: p.colors.primary,
+    },
+    retryText: {
+      color: p.colors.primary,
+      fontWeight: '700',
+    },
+    masButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      minHeight: 48,
+      marginTop: spacing.md,
+      borderRadius: borderRadius.full,
+      borderWidth: 1,
+      borderColor: p.colors.primary,
+    },
+  });
