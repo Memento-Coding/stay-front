@@ -8,7 +8,14 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Text } from '@stay/ui';
-import { colors, spacing, borderRadius, typography, placeDetailStyles } from '@stay/styles';
+import {
+  spacing,
+  borderRadius,
+  typography,
+  createPlaceDetailStyles,
+  type Palette,
+} from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Star } from 'lucide-react-native';
 import type { Calificacion, CantidadEstrellas } from '@stay/api';
 import { useAuthStore } from '@stay/store';
@@ -33,6 +40,9 @@ interface FormularioCalificacionProps {
 export function FormularioCalificacion({ objetivo, existente }: FormularioCalificacionProps) {
   const permiso = usePermisoCalificar(objetivo);
   const calificar = useCalificar(objetivo);
+  const styles = useThemedStyles(createResenasStyles);
+  const { palette } = useTheme();
+  const c = palette.colors;
   const [estrellas, setEstrellas] = useState<CantidadEstrellas | 0>(existente?.cantidad_estrellas ?? 0);
   const [comentario, setComentario] = useState(existente?.comentario ?? '');
   const [publicada, setPublicada] = useState(false);
@@ -91,7 +101,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
               accessibilityState={{ checked: estrellas === n }}
               accessibilityLabel={`${n} ${n === 1 ? 'estrella' : 'estrellas'}, ${NOMBRES[n]}`}
             >
-              <Star size={30} color={colors.secondary} fill={activa ? colors.secondary : 'transparent'} />
+              <Star size={30} color={c.secondary} fill={activa ? c.secondary : 'transparent'} />
             </Pressable>
           );
         })}
@@ -108,7 +118,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
           setPublicada(false);
         }}
         placeholder="Cuéntale a otros viajeros tu experiencia (opcional)"
-        placeholderTextColor={colors.text.tertiary}
+        placeholderTextColor={c.text.tertiary}
         multiline
         maxLength={MAX_COMENTARIO}
         accessibilityLabel={`Comentario, opcional, ${comentario.length} de ${MAX_COMENTARIO} caracteres`}
@@ -133,7 +143,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
         accessibilityState={{ disabled: !estrellas || calificar.isPending, busy: calificar.isPending }}
         accessibilityHint={!estrellas ? 'Elige primero una calificación de 1 a 5 estrellas.' : undefined}
       >
-        {calificar.isPending ? <ActivityIndicator color={colors.text.secondary} /> : null}
+        {calificar.isPending ? <ActivityIndicator color={c.text.secondary} /> : null}
         <Text style={styles.botonTexto}>{existente ? 'Guardar cambios' : 'Publicar reseña'}</Text>
       </Pressable>
     </View>
@@ -147,11 +157,13 @@ interface ListaResenasProps {
 
 export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
   const miId = useAuthStore((st) => st.usuario?.id_usuario);
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
+  const { palette } = useTheme();
   if (resenas.length === 0) {
     return <Text style={placeDetailStyles.descriptionText}>{vacio}</Text>;
   }
   return (
-    <View style={{ gap: spacing.sm }}>
+    <View style={listStyles.lista}>
       {resenas.map((r) => {
         const autor = r.id_cliente === miId ? 'Tú' : 'Viajero';
         const fecha = r.fecha_publicacion ? FECHA.format(new Date(r.fecha_publicacion)) : '';
@@ -163,7 +175,7 @@ export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
             accessibilityLabel={`${autor}, ${r.cantidad_estrellas} de 5 estrellas${fecha ? `, ${fecha}` : ''}. ${r.comentario ?? 'Sin comentario.'}`}
           >
             <View style={placeDetailStyles.infoRowIcon}>
-              <Star size={18} color={colors.secondary} fill={colors.secondary} />
+              <Star size={18} color={palette.colors.secondary} fill={palette.colors.secondary} />
             </View>
             <View style={placeDetailStyles.infoRowContent}>
               <Text style={placeDetailStyles.infoRowLabel}>
@@ -178,75 +190,87 @@ export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    marginTop: spacing.md,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    backgroundColor: '#ffffff10',
-    gap: spacing.sm,
-  },
-  titulo: {
-    color: colors.text.primary,
-    fontSize: typography.fontSize.md,
-    fontWeight: typography.fontWeight.bold,
-  },
-  estrellas: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  estrella: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ayuda: {
-    color: colors.text.tertiary,
-    fontSize: typography.fontSize.sm,
-  },
-  comentario: {
-    minHeight: 90,
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    backgroundColor: '#ffffff10',
-    color: colors.text.primary,
-    fontSize: typography.fontSize.md,
-    textAlignVertical: 'top',
-  },
-  error: {
-    color: '#FDA4A4',
-    fontSize: typography.fontSize.sm,
-  },
-  exito: {
-    color: colors.tertiary,
-    fontSize: typography.fontSize.sm,
-  },
-  boton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.secondary,
-  },
-  botonInactivo: {
-    opacity: 0.5,
-  },
-  botonTexto: {
-    color: colors.text.secondary,
-    fontWeight: typography.fontWeight.bold,
-    fontSize: typography.fontSize.md,
-  },
-  aviso: {
-    marginTop: spacing.md,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    backgroundColor: '#ffffff10',
-  },
-  avisoTexto: {
-    color: colors.text.tertiary,
-    fontSize: typography.fontSize.sm,
-  },
+const listStyles = StyleSheet.create({
+  lista: { gap: spacing.sm },
 });
+
+/**
+ * Estilos del formulario y lista de reseñas, derivados de la paleta activa.
+ * Antes usaban `colors` estáticos y literales `#ffffff10`/`#FDA4A4` (congelados
+ * en oscuro); ahora responden al modo claro/oscuro.
+ */
+const createResenasStyles = (p: Palette) => {
+  const c = p.colors;
+  return StyleSheet.create({
+    card: {
+      marginTop: spacing.md,
+      padding: spacing.lg,
+      borderRadius: borderRadius.lg,
+      backgroundColor: c.surfaceTint,
+      gap: spacing.sm,
+    },
+    titulo: {
+      color: c.text.primary,
+      fontSize: typography.fontSize.md,
+      fontWeight: typography.fontWeight.bold,
+    },
+    estrellas: {
+      flexDirection: 'row',
+      gap: spacing.xs,
+    },
+    estrella: {
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ayuda: {
+      color: c.text.tertiary,
+      fontSize: typography.fontSize.sm,
+    },
+    comentario: {
+      minHeight: 90,
+      borderRadius: borderRadius.md,
+      padding: spacing.md,
+      backgroundColor: c.surfaceTint,
+      color: c.text.primary,
+      fontSize: typography.fontSize.md,
+      textAlignVertical: 'top',
+    },
+    error: {
+      color: c.dangerSoft,
+      fontSize: typography.fontSize.sm,
+    },
+    exito: {
+      color: c.primary,
+      fontSize: typography.fontSize.sm,
+    },
+    boton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      minHeight: 48,
+      borderRadius: borderRadius.full,
+      backgroundColor: c.secondary,
+    },
+    botonInactivo: {
+      opacity: 0.5,
+    },
+    botonTexto: {
+      color: c.text.secondary,
+      fontWeight: typography.fontWeight.bold,
+      fontSize: typography.fontSize.md,
+    },
+    aviso: {
+      marginTop: spacing.md,
+      padding: spacing.lg,
+      borderRadius: borderRadius.lg,
+      backgroundColor: c.surfaceTint,
+    },
+    avisoTexto: {
+      color: c.text.tertiary,
+      fontSize: typography.fontSize.sm,
+    },
+  });
+};

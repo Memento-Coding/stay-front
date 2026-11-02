@@ -3,12 +3,11 @@ import {
   View,
   FlatList,
   Pressable,
-  ActivityIndicator,
   TextInput,
   StyleSheet,
   AccessibilityInfo,
 } from 'react-native';
-import { Text } from '@stay/ui';
+import { Text, Skeleton } from '@stay/ui';
 import {
   createContainerStyles,
   spacing,
@@ -127,9 +126,23 @@ export default function ExploreScreen() {
   if (busqueda.isLoading) {
     return (
       <SafeAreaView style={containerStyles.base}>
-        <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.stateText}>Cargando lugares y eventos...</Text>
+        <View style={styles.loadingWrap}>
+          <Text variant="title" accessibilityRole="header">
+            Explorar
+          </Text>
+          <View
+            style={styles.skeletonGrid}
+            accessibilityLabel="Cargando lugares y eventos"
+            accessibilityRole="progressbar"
+          >
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <View key={i} style={styles.skeletonCell}>
+                <Skeleton height={150} radius={borderRadius.lg} />
+                <Skeleton height={14} width="80%" />
+                <Skeleton height={12} width="55%" />
+              </View>
+            ))}
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -153,7 +166,7 @@ export default function ExploreScreen() {
   }
 
   const cabecera = (
-    <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
+    <View style={styles.cabecera}>
       <Text variant="title" accessibilityRole="header">
         Explorar
       </Text>
@@ -205,7 +218,7 @@ export default function ExploreScreen() {
               hint={item.slug === slugCategoria ? 'Toca para quitar el filtro.' : undefined}
             />
           )}
-          contentContainerStyle={{ gap: spacing.sm }}
+          contentContainerStyle={styles.chipsRow}
           showsHorizontalScrollIndicator={false}
           initialNumToRender={6}
           windowSize={3}
@@ -238,8 +251,8 @@ export default function ExploreScreen() {
         keyExtractor={(item) => `${item.tipo}-${item.id}`}
         renderItem={renderItem}
         numColumns={2}
-        columnWrapperStyle={{ gap: spacing.lg }}
-        contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         refreshing={busqueda.isRefetching}
         onRefresh={busqueda.refetch}
@@ -264,7 +277,7 @@ export default function ExploreScreen() {
           ) : null
         }
         ListEmptyComponent={
-          <View style={{ paddingVertical: 48, alignItems: 'center', gap: spacing.md }}>
+          <View style={styles.emptyWrap}>
             <Text style={styles.stateText}>
               {consultaDebounced.trim()
                 ? `No encontramos resultados para «${consultaDebounced.trim()}».`
@@ -292,6 +305,40 @@ export default function ExploreScreen() {
 // Estilos derivados de la paleta activa (reaccionan al modo claro/oscuro).
 const createExploreStyles = (p: Palette) =>
   StyleSheet.create({
+    cabecera: {
+      gap: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    chipsRow: {
+      gap: spacing.sm,
+    },
+    columnWrapper: {
+      gap: spacing.lg,
+    },
+    listContent: {
+      padding: spacing.xl,
+      gap: spacing.lg,
+    },
+    emptyWrap: {
+      paddingVertical: 48,
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    loadingWrap: {
+      flex: 1,
+      padding: spacing.xl,
+      gap: spacing.lg,
+    },
+    skeletonGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.lg,
+    },
+    skeletonCell: {
+      flexBasis: '47%',
+      flexGrow: 1,
+      gap: spacing.sm,
+    },
     celda: {
       flex: 1,
       width: undefined,

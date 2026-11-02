@@ -3,13 +3,12 @@ import {
   View,
   ScrollView,
   Pressable,
-  ActivityIndicator,
   Linking,
   Share,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Text, Button } from '@stay/ui';
+import { Text, Button, Skeleton } from '@stay/ui';
 import type { ScrollViewInstance } from 'react-native';
 import { createPlaceDetailStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
@@ -37,24 +36,30 @@ export default function PlaceDetailScreen() {
   if (isLoading) {
     return (
       <View
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center' }]}
+        style={placeDetailStyles.container}
         accessible
         accessibilityLabel="Cargando el lugar"
+        accessibilityRole="progressbar"
       >
-        <ActivityIndicator size="large" color={palette.colors.primary} />
+        <Skeleton height={260} radius={0} />
+        <View style={placeDetailStyles.loadingContent}>
+          <Skeleton height={14} width="30%" />
+          <Skeleton height={26} width="75%" />
+          <Skeleton height={14} width="45%" />
+          <Skeleton height={100} width="100%" />
+          <Skeleton height={120} width="100%" />
+        </View>
       </View>
     );
   }
 
   if (isError || !propiedad) {
     return (
-      <SafeAreaView
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, gap: 16 }]}
-      >
+      <SafeAreaView style={[placeDetailStyles.container, placeDetailStyles.centerState]}>
         <Text style={placeDetailStyles.placeTitle} accessibilityRole="header">
           Lugar no disponible
         </Text>
-        <Text style={{ color: palette.colors.text.tertiary, textAlign: 'center' }}>
+        <Text style={placeDetailStyles.stateMessage}>
           {isError ? 'No pudimos cargar este lugar.' : 'No encontramos el lugar solicitado.'}
         </Text>
         {isError ? <Button onPress={() => refetch()}>REINTENTAR</Button> : null}

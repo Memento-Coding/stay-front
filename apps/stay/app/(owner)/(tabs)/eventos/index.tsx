@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
-  Image,
   Pressable,
   TextInput,
   ActivityIndicator,
@@ -30,9 +29,6 @@ import {
 import { useDeleteEvento } from '@stay/api';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { useMisEventosView } from '../../../../hooks/owner/useMisEventosView';
-
-// El backend no expone imagen de evento; se usa una de apoyo para la tarjeta.
-const EVENT_IMAGE = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80';
 
 export default function OwnerEventos() {
   const router = useRouter();
@@ -93,13 +89,15 @@ export default function OwnerEventos() {
         </View>
 
         {/* Banner crear */}
-        <View style={[s.cardLow, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
-          <View style={s.metricIconBox}>
-            <PartyPopper size={20} color={c.secondary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: c.onSurface, fontWeight: '700', fontSize: 15 }}>¿Nueva experiencia?</Text>
-            <Text style={s.metaText}>Monetiza tus espacios con activaciones</Text>
+        <View style={[s.cardLow, s.promoBanner]}>
+          <View style={s.promoBannerTop}>
+            <View style={s.metricIconBox}>
+              <PartyPopper size={20} color={c.secondary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.promoBannerTitle}>¿Nueva experiencia?</Text>
+              <Text style={s.metaText}>Monetiza tus espacios con activaciones</Text>
+            </View>
           </View>
           <Pressable style={s.primaryButton} onPress={() => router.push('/(owner)/eventos/crear')}>
             <Plus size={16} color={c.onPrimary} />
@@ -169,7 +167,8 @@ export default function OwnerEventos() {
             </Text>
           </View>
         ) : (
-          filtradas.map((e) => (
+          <View style={{ gap: 12 }}>
+            {filtradas.map((e) => (
             <View key={e.id} style={s.card}>
               <View style={s.sectionHeaderRow}>
                 {/* Decorativo: el backend no expone estado de aprobación. */}
@@ -191,12 +190,15 @@ export default function OwnerEventos() {
               </View>
 
               <View style={s.eventRow}>
-                <Image source={{ uri: EVENT_IMAGE }} style={{ width: 72, height: 72, borderRadius: 14 }} />
+                <View style={s.dateBox}>
+                  <Text style={s.dateMonth}>{e.mes}</Text>
+                  <Text style={s.dateDay}>{e.dia}</Text>
+                </View>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={s.propertyTitle}>{e.nombre}</Text>
+                  <Text style={s.propertyTitle} numberOfLines={2}>{e.nombre}</Text>
                   <View style={s.metaRow}>
                     <Calendar size={14} color={c.secondary} />
-                    <Text style={s.metaText}>{e.fecha}</Text>
+                    <Text style={s.metaText} numberOfLines={1}>{e.fecha}</Text>
                   </View>
                   <View style={s.metaRow}>
                     <Clock size={14} color={c.secondary} />
@@ -236,7 +238,8 @@ export default function OwnerEventos() {
                 </Pressable>
               </View>
             </View>
-          ))
+            ))}
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>

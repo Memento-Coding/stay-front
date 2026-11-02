@@ -9,6 +9,22 @@ import { borderRadius } from '../tokens/borderRadius';
  */
 export const createPlaceDetailStyles = (p: Palette) =>
   StyleSheet.create({
+  // Estado centrado (carga/error) reutilizable en detalle de lugar y evento.
+  centerState: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    gap: 16,
+  },
+  stateMessage: {
+    color: p.colors.text.tertiary,
+    textAlign: 'center',
+  },
+  loadingContent: {
+    padding: 20,
+    gap: 14,
+  },
+
   // Container principal
   container: {
     flex: 1,

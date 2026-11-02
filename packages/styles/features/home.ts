@@ -244,6 +244,45 @@ export const createHomeStyles = (p: Palette) =>
     color: p.colors.text.tertiary,
     marginTop: spacing.xs,
   },
+
+  // Buscador (migrado desde el StyleSheet local de la pantalla a la factory
+  // para que responda al modo claro/oscuro — antes usaba literales estáticos).
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: p.colors.surfaceTint,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.md,
+    minHeight: 48,
+  },
+
+  searchInput: {
+    flex: 1,
+    color: p.colors.text.primary,
+    fontSize: typography.fontSize.md,
+    paddingVertical: spacing.sm,
+  },
+
+  // Fila de reintento (estado de error de una sección).
+  retry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+  },
+
+  // Grilla de alojamientos destacados (2 columnas).
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+
+  gridItem: {
+    flexBasis: '47%',
+    flexGrow: 1,
+  },
   });
 
 export type HomeStyles = ReturnType<typeof createHomeStyles>;

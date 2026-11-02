@@ -1,4 +1,5 @@
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
 import { createHomeStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
@@ -16,7 +17,7 @@ type ExperienceCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export default function ExperienceCard({
+function ExperienceCard({
   id,
   title,
   subtitle,
@@ -51,7 +52,7 @@ export default function ExperienceCard({
       {reviews > 0 ? (
         <View style={homeStyles.eventCardLocationRow}>
           <Star size={12} color={palette.colors.secondary} fill={palette.colors.secondary} />
-          <Text style={homeStyles.experienceCardSubtitle}>
+          <Text style={[homeStyles.experienceCardSubtitle, { fontVariant: ['tabular-nums'] }]}>
             {rating.toFixed(1)} ({reviews})
           </Text>
         </View>
@@ -59,3 +60,5 @@ export default function ExperienceCard({
     </Pressable>
   );
 }
+
+export default memo(ExperienceCard);

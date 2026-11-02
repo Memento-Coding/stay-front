@@ -9,7 +9,7 @@ export default function SocialLoginRow() {
   const { palette } = useTheme();
   return (
     <View>
-      <Text style={authStyles.dividerText}>Or connect</Text>
+      <Text style={authStyles.dividerText}>O conéctate</Text>
       <View style={authStyles.socialRow}>
         <Pressable
           // brand color — do not theme

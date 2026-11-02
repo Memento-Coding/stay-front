@@ -11,7 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text, Button } from '@stay/ui';
-import { colors } from '@stay/styles';
+import { type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Sparkles,
   ChevronLeft,
@@ -81,7 +82,7 @@ const MENSAJES_CARGA = [
 // ---------------------------------------------------------------------
 // Loader animado: 3 puntos pulsantes + mensaje que rota.
 // ---------------------------------------------------------------------
-function LoaderAnimado() {
+function LoaderAnimado({ styles, colors }: { styles: AgenteStyles; colors: Palette['colors'] }) {
   const d1 = useRef(new Animated.Value(0)).current;
   const d2 = useRef(new Animated.Value(0)).current;
   const d3 = useRef(new Animated.Value(0)).current;
@@ -167,6 +168,8 @@ function ParadaCard({
   idPropiedad,
   onPress,
   onVerDetalle,
+  styles,
+  colors,
 }: {
   parada: Parada;
   index: number;
@@ -176,6 +179,8 @@ function ParadaCard({
   idPropiedad?: string;
   onPress: () => void;
   onVerDetalle: (id: string) => void;
+  styles: AgenteStyles;
+  colors: Palette['colors'];
 }) {
   const anim = useRef(new Animated.Value(0)).current;
 
@@ -267,6 +272,9 @@ function ParadaCard({
 export default function AgenteScreen() {
   const router = useRouter();
   const userId = useAuthStore((st) => st.usuario?.id_usuario);
+  const styles = useThemedStyles(createAgenteStyles);
+  const { palette } = useTheme();
+  const colors = palette.colors;
 
   // Pide permiso y obtiene la ubicación actual al entrar al módulo.
   const { coords, status: locStatus, error: locError, retry: retryLocation } =
@@ -388,7 +396,7 @@ export default function AgenteScreen() {
           <Sparkles size={18} color={colors.tertiary} />
           <Text style={styles.headerTitle}>Planificador IA</Text>
         </View>
-        <View style={{ width: 26 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView
@@ -407,7 +415,7 @@ export default function AgenteScreen() {
               locStatus === 'granted'
                 ? colors.tertiary
                 : locStatus === 'denied' || locStatus === 'error'
-                  ? '#ff8a8a'
+                  ? colors.dangerSoft
                   : colors.text.tertiary
             }
           />
@@ -419,7 +427,7 @@ export default function AgenteScreen() {
             </Text>
           ) : (
             <View style={styles.locDeniedRow}>
-              <Text style={[styles.locText, { color: '#ff8a8a', flex: 1 }]}>
+              <Text style={[styles.locText, styles.flex1, { color: colors.dangerSoft }]}>
                 {locError ?? 'No pudimos acceder a tu ubicación.'}
               </Text>
               <Pressable onPress={retryLocation} hitSlop={8}>
@@ -445,7 +453,7 @@ export default function AgenteScreen() {
           </View>
         ) : categoriasQuery.isError ? (
           <View style={styles.inlineLoader}>
-            <Text style={[styles.metaText, { color: '#ff8a8a' }]}>
+            <Text style={[styles.metaText, { color: colors.dangerSoft }]}>
               No pudimos cargar las categorías.
             </Text>
             <Pressable
@@ -554,7 +562,7 @@ export default function AgenteScreen() {
 
         {/* Botón */}
         {!generar.isPending ? (
-          <View style={{ marginTop: 24 }}>
+          <View style={styles.generateButtonWrap}>
             <Button
               onPress={handleGenerar}
               icon={Sparkles}
@@ -567,7 +575,7 @@ export default function AgenteScreen() {
         ) : null}
 
         {/* Loader animado */}
-        {generar.isPending ? <LoaderAnimado /> : null}
+        {generar.isPending ? <LoaderAnimado styles={styles} colors={colors} /> : null}
 
         {/* Resultado */}
         {resultado && !generar.isPending ? (
@@ -577,30 +585,30 @@ export default function AgenteScreen() {
               (p) => typeof p.lat === 'number' && typeof p.lon === 'number'
             );
             return (
-              <View style={{ marginTop: 28 }}>
+              <View style={styles.resultWrap}>
                 {/* Tarjeta-resumen construida desde el JSON (no texto crudo) */}
                 <View style={styles.resumenCard}>
                   <View style={styles.resumenHeader}>
-                    <Sparkles size={16} color={colors.background} />
+                    <Sparkles size={16} color={colors.text.secondary} />
                     <Text style={styles.resumenHeaderText}>
                       Tu plan en {resultado.ciudad}
                     </Text>
                   </View>
                   <View style={styles.resumenStats}>
                     <View style={styles.resumenStat}>
-                      <Route size={18} color={colors.background} />
+                      <Route size={18} color={colors.text.secondary} />
                       <Text style={styles.resumenNum}>{resumen.total}</Text>
                       <Text style={styles.resumenLabel}>paradas</Text>
                     </View>
                     <View style={styles.resumenDivider} />
                     <View style={styles.resumenStat}>
-                      <Clock size={18} color={colors.background} />
+                      <Clock size={18} color={colors.text.secondary} />
                       <Text style={styles.resumenNum}>{resumen.horaInicio}</Text>
                       <Text style={styles.resumenLabel}>inicio</Text>
                     </View>
                     <View style={styles.resumenDivider} />
                     <View style={styles.resumenStat}>
-                      <Footprints size={18} color={colors.background} />
+                      <Footprints size={18} color={colors.text.secondary} />
                       <Text style={styles.resumenNum}>
                         {resumen.distanciaTotal}
                       </Text>
@@ -633,11 +641,13 @@ export default function AgenteScreen() {
                       setParadaActiva((prev) => (prev === i ? null : i))
                     }
                     onVerDetalle={(id) => router.push(`/place/${id}`)}
+                    styles={styles}
+                    colors={colors}
                   />
                 ))}
 
                 {/* Botón para volver a generar */}
-                <View style={{ marginTop: 12 }}>
+                <View style={styles.regenerateWrap}>
                   <Button
                     onPress={handleGenerar}
                     icon={Sparkles}
@@ -655,7 +665,9 @@ export default function AgenteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createAgenteStyles = (p: Palette) => {
+  const colors = p.colors;
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -677,7 +689,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#ffffff10',
+    backgroundColor: colors.surfaceTint,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -719,12 +731,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
+    borderColor: colors.borderTint,
+    backgroundColor: colors.surfaceTint,
   },
-  chipActive: { backgroundColor: colors.tertiary, borderColor: colors.tertiary },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { color: colors.text.primary, fontSize: 13 },
-  chipTextActive: { color: colors.background, fontWeight: '700' },
+  chipTextActive: { color: colors.text.secondary, fontWeight: '700' },
   exploreButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -739,22 +751,22 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
+    borderColor: colors.borderTint,
+    backgroundColor: colors.surfaceTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   countText: { color: colors.text.primary, fontSize: 16, fontWeight: '600' },
-  countTextActive: { color: colors.text.primary },
-  error: { color: '#ff8a8a', marginTop: 16, textAlign: 'center' },
+  countTextActive: { color: colors.text.secondary },
+  error: { color: colors.dangerSoft, marginTop: 16, textAlign: 'center' },
   // Loader
   loadingBox: { marginTop: 40, alignItems: 'center', gap: 18 },
   pulseCircle: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#ffffff12',
+    backgroundColor: colors.surfaceTintStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -774,7 +786,7 @@ const styles = StyleSheet.create({
   },
   // Tarjeta-resumen (construida desde el JSON)
   resumenCard: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: colors.primary,
     borderRadius: 20,
     padding: 18,
     marginBottom: 20,
@@ -786,7 +798,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   resumenHeaderText: {
-    color: colors.background,
+    color: colors.text.secondary,
     fontWeight: '800',
     fontSize: 15,
   },
@@ -796,12 +808,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   resumenStat: { flex: 1, alignItems: 'center', gap: 2 },
-  resumenNum: { color: colors.background, fontSize: 18, fontWeight: '800' },
-  resumenLabel: { color: colors.background, fontSize: 11, opacity: 0.75 },
+  resumenNum: { color: colors.text.secondary, fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  resumenLabel: { color: colors.text.secondary, fontSize: 11, opacity: 0.8 },
   resumenDivider: {
     width: 1,
     height: 36,
-    backgroundColor: '#03113D33',
+    backgroundColor: colors.borderTint,
   },
   rutaTitle: {
     color: colors.text.primary,
@@ -820,20 +832,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dotActive: { backgroundColor: '#FFB300' },
+  dotActive: { backgroundColor: colors.warning },
   dotText: { color: colors.text.primary, fontWeight: '700', fontSize: 13 },
-  line: { width: 2, flex: 1, backgroundColor: '#ffffff33', marginVertical: 4 },
+  line: { width: 2, flex: 1, backgroundColor: colors.borderTint, marginVertical: 4 },
   stepCard: {
     flex: 1,
-    backgroundColor: '#ffffff12',
+    backgroundColor: colors.surfaceTintStrong,
     borderRadius: 16,
     padding: 14,
     marginBottom: 16,
   },
   stepCardActive: {
-    backgroundColor: '#ffffff22',
+    backgroundColor: colors.surfaceTintActive,
     borderWidth: 1,
-    borderColor: '#FFB300',
+    borderColor: colors.warning,
   },
   stepTop: {
     flexDirection: 'row',
@@ -872,4 +884,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-});
+  headerSpacer: { width: 26 },
+  flex1: { flex: 1 },
+  generateButtonWrap: { marginTop: 24 },
+  resultWrap: { marginTop: 28 },
+  regenerateWrap: { marginTop: 12 },
+  });
+};
+
+type AgenteStyles = ReturnType<typeof createAgenteStyles>;

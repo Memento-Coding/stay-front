@@ -1,6 +1,7 @@
 import { View, ScrollView, Pressable, ActivityIndicator, Share, KeyboardAvoidingView, Platform } from 'react-native';
-import { Text, Button } from '@stay/ui';
-import { placeDetailStyles, colors } from '@stay/styles';
+import { Text, Button, Skeleton } from '@stay/ui';
+import { createPlaceDetailStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Star, Calendar, Clock, Share2 } from 'lucide-react-native';
@@ -15,6 +16,9 @@ export default function EventoDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const miId = useAuthStore((st) => st.usuario?.id_usuario);
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
+  const { palette } = useTheme();
+  const colors = palette.colors;
 
   const evento = useEvento(id);
   const resenas = useResenasEvento(id);
@@ -22,11 +26,18 @@ export default function EventoDetailScreen() {
   if (evento.isLoading) {
     return (
       <View
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center' }]}
+        style={placeDetailStyles.container}
         accessible
         accessibilityLabel="Cargando el evento"
+        accessibilityRole="progressbar"
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <Skeleton height={260} radius={0} />
+        <View style={placeDetailStyles.loadingContent}>
+          <Skeleton height={14} width="25%" />
+          <Skeleton height={26} width="70%" />
+          <Skeleton height={14} width="40%" />
+          <Skeleton height={90} width="100%" />
+        </View>
       </View>
     );
   }
@@ -34,13 +45,11 @@ export default function EventoDetailScreen() {
   const e = evento.data;
   if (evento.isError || !e) {
     return (
-      <SafeAreaView
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, gap: 16 }]}
-      >
+      <SafeAreaView style={[placeDetailStyles.container, placeDetailStyles.centerState]}>
         <Text style={placeDetailStyles.placeTitle} accessibilityRole="header">
           Evento no disponible
         </Text>
-        <Text style={{ color: colors.text.tertiary, textAlign: 'center' }}>
+        <Text style={placeDetailStyles.stateMessage}>
           {evento.isError ? 'No pudimos cargar este evento.' : 'No encontramos el evento solicitado.'}
         </Text>
         {evento.isError ? <Button onPress={() => evento.refetch()}>REINTENTAR</Button> : null}

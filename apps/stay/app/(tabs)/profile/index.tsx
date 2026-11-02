@@ -79,8 +79,8 @@ export default function ProfileScreen() {
             <Settings size={22} color={c.text.tertiary} />
             <UserAvatar
               size={36}
-              backgroundColor={c.tertiary}
-              foregroundColor={c.onPrimary ?? c.background}
+              backgroundColor={c.primary}
+              foregroundColor={c.text.secondary}
             />
           </View>
         </View>
@@ -115,7 +115,7 @@ export default function ProfileScreen() {
             onPress={() => router.push('/preferencias' as never)}
           >
             <Text style={styles.link}>Editar preferencias</Text>
-            <ChevronRight size={16} color={c.tertiary} />
+            <ChevronRight size={16} color={c.primary} />
           </Pressable>
         </View>
         <View style={styles.card}>
@@ -129,7 +129,7 @@ export default function ProfileScreen() {
                 ))}
               </View>
               <View style={styles.interestsFooter}>
-                <Sparkles size={14} color={c.tertiary} />
+                <Sparkles size={14} color={c.primary} />
                 <Text style={styles.interestsCount}>
                   {intereses.length} intereses seleccionados
                 </Text>
@@ -187,8 +187,8 @@ export default function ProfileScreen() {
             <Switch
               value={recibirNovedades}
               onValueChange={setRecibirNovedades}
-              trackColor={{ false: c.border, true: c.tertiary }}
-              thumbColor={c.background}
+              trackColor={{ false: c.border, true: c.primary }}
+              thumbColor={c.surface}
             />
           </View>
         </View>
@@ -279,14 +279,6 @@ const createProfileStyles = (p: Palette) =>
       color: p.colors.text.primary,
     },
     topBarActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    topBarAvatar: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      backgroundColor: p.colors.tertiary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
 
     // Profile header
     profileHeader: { alignItems: 'center', gap: 6, marginTop: 8, marginBottom: 8 },
@@ -295,15 +287,7 @@ const createProfileStyles = (p: Palette) =>
       height: 104,
       borderRadius: 52,
       borderWidth: 2,
-      borderColor: p.colors.secondary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    avatar: {
-      width: 92,
-      height: 92,
-      borderRadius: 46,
-      backgroundColor: p.colors.avatarTint,
+      borderColor: p.colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -328,12 +312,12 @@ const createProfileStyles = (p: Palette) =>
       width: 6,
       height: 6,
       borderRadius: 3,
-      backgroundColor: p.colors.tertiary,
+      backgroundColor: p.colors.primary,
     },
     roleText: {
       fontSize: 11,
       fontWeight: '700',
-      color: p.colors.tertiary,
+      color: p.colors.primary,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
@@ -352,7 +336,7 @@ const createProfileStyles = (p: Palette) =>
       marginTop: 10,
     },
     linkRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-    link: { fontSize: 14, fontWeight: '600', color: p.colors.tertiary },
+    link: { fontSize: 14, fontWeight: '600', color: p.colors.primary },
 
     card: {
       backgroundColor: p.colors.cardTint,

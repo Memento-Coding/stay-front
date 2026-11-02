@@ -12,7 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
 import type { TextInputInstance } from 'react-native';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { useCreatePropiedad, useUpdatePropiedad } from '@stay/api';
 import type { Propiedad, UpdatePropiedadRequest } from '@stay/api';
 import { useAuthStore } from '@stay/store';
@@ -63,6 +64,9 @@ function diferencias(original: Valores, actual: Valores): UpdatePropiedadRequest
 
 export default function FormularioPropiedad() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editando = Boolean(id);
 
@@ -221,8 +225,8 @@ export default function FormularioPropiedad() {
         >
           <View style={{ gap: 4 }}>
             <Text style={s.eyebrow}>Registro de anfitrión</Text>
-            <Text style={[s.displayTitle, { fontSize: 26 }]} accessibilityRole="header">
-              {editando ? 'Actualiza tu\nPropiedad' : 'Detalles de la\nPropiedad'}
+            <Text style={s.displayTitle} accessibilityRole="header">
+              {editando ? 'Actualiza tu Propiedad' : 'Detalles de la Propiedad'}
             </Text>
           </View>
 

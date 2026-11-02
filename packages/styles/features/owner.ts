@@ -14,7 +14,7 @@ export const createOwnerStyles = (p: Palette) =>
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 32,
+    paddingBottom: 120,
     gap: 20,
   },
 
@@ -75,9 +75,9 @@ export const createOwnerStyles = (p: Palette) =>
   },
   displayTitle: {
     color: p.ownerColors.onSurface,
-    fontSize: 34,
+    fontSize: 26,
     fontWeight: '800',
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
   sectionTitle: {
     color: p.ownerColors.onSurface,
@@ -88,6 +88,47 @@ export const createOwnerStyles = (p: Palette) =>
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  // Título de sección que ocupa el ancho flexible y deja respirar la acción.
+  // Evita que títulos largos choquen con el enlace "Ver todas".
+  sectionHeaderTitle: {
+    flex: 1,
+    marginRight: 12,
+  },
+  // La acción (enlace/chip) no se encoge ni se parte.
+  sectionHeaderAction: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  // Contador a la derecha de un título de sección (p. ej. "N coincidencias").
+  // No se encoge y mantiene una separación clara del título a su izquierda.
+  sectionHeaderCount: {
+    flexShrink: 0,
+    marginLeft: 12,
+    textAlign: 'right',
+  },
+  // Acción discreta en encabezados grandes (p. ej. "Crear" junto al título).
+  // Pastilla sutil que no compite con el título ni domina la sección.
+  headerActionButton: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 9999,
+    backgroundColor: p.ownerColors.surfaceContainer,
+  },
+  headerActionButtonText: {
+    color: p.ownerColors.secondary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  // Encabezado en columna: título arriba, indicador/subtítulo debajo.
+  sectionHeaderStack: {
+    gap: 4,
   },
   link: {
     color: p.ownerColors.secondary,
@@ -135,6 +176,8 @@ export const createOwnerStyles = (p: Palette) =>
   metricCard: {
     flexGrow: 1,
     flexBasis: '46%',
+    minHeight: 132,
+    justifyContent: 'space-between',
     backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 18,
     padding: 16,
@@ -202,7 +245,7 @@ export const createOwnerStyles = (p: Palette) =>
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: 'rgba(250, 204, 21, 0.14)',
+    backgroundColor: p.ownerColors.badgeWarnTint,
   },
   badgeWarnText: {
     color: p.ownerColors.warning,
@@ -247,7 +290,7 @@ export const createOwnerStyles = (p: Palette) =>
     gap: 8,
     backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 9999,
-    paddingVertical: 15,
+    paddingVertical: 16,
     paddingHorizontal: 20,
   },
   ghostButtonText: {
@@ -284,11 +327,26 @@ export const createOwnerStyles = (p: Palette) =>
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(229, 57, 53, 0.18)',
+    backgroundColor: p.ownerColors.dangerTint,
   },
   ctaRow: {
     flexDirection: 'row',
     gap: 12,
+  },
+  // Banner promocional (eventos): texto arriba con su icono, acción debajo a
+  // ancho completo. Evita que el botón comprima y corte el mensaje.
+  promoBanner: {
+    gap: 14,
+  },
+  promoBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  promoBannerTitle: {
+    color: p.ownerColors.onSurface,
+    fontWeight: '700',
+    fontSize: 15,
   },
 
   // ---------- Inputs ----------
@@ -439,7 +497,7 @@ export const createOwnerStyles = (p: Palette) =>
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(2,15,59,0.8)',
+    backgroundColor: p.ownerColors.tagBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -450,7 +508,7 @@ export const createOwnerStyles = (p: Palette) =>
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 9999,
-    backgroundColor: 'rgba(2,15,59,0.8)',
+    backgroundColor: p.ownerColors.tagBg,
   },
   galleryCoverText: {
     color: p.ownerColors.secondary,
@@ -492,6 +550,17 @@ export const createOwnerStyles = (p: Palette) =>
     backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 20,
     overflow: 'hidden',
+  },
+  // Media inmersiva unificada de las tarjetas de lista (reemplaza alturas
+  // dispares 180/90/72). Un solo formato en todo el panel.
+  cardMedia: {
+    width: '100%',
+    height: 170,
+  },
+  cardMediaRow: {
+    width: 96,
+    height: 96,
+    borderRadius: 16,
   },
   listImage: {
     width: '100%',
@@ -548,10 +617,13 @@ export const createOwnerStyles = (p: Palette) =>
   },
   dateBox: {
     width: 60,
+    minHeight: 60,
     borderRadius: 14,
     backgroundColor: p.ownerColors.surfaceBright,
     paddingVertical: 10,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
   },
   dateMonth: {
     color: p.ownerColors.secondary,
@@ -797,6 +869,14 @@ export const createOwnerStyles = (p: Palette) =>
     paddingHorizontal: 24,
     gap: 12,
   },
+  // Variante que llena el alto disponible (estados de pantalla completa).
+  centerBoxFill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    gap: 12,
+  },
   stateTitle: {
     color: p.ownerColors.onSurface,
     fontSize: 16,
@@ -824,7 +904,7 @@ export const createOwnerStyles = (p: Palette) =>
     fontWeight: '700',
   },
   errorBanner: {
-    backgroundColor: 'rgba(229, 57, 53, 0.12)',
+    backgroundColor: p.ownerColors.dangerTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,

@@ -1,7 +1,8 @@
 import { Pressable } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
 import { createHomeStyles } from '@stay/styles';
-import { useThemedStyles } from '@stay/theme';
+import { useThemedStyles, useTheme } from '@stay/theme';
 
 type CategoryChipProps = {
   label: string;
@@ -11,8 +12,9 @@ type CategoryChipProps = {
   hint?: string;
 };
 
-export default function CategoryChip({ label, isActive = false, onPress, hint }: CategoryChipProps) {
+function CategoryChip({ label, isActive = false, onPress, hint }: CategoryChipProps) {
   const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
   return (
     <Pressable
       style={[homeStyles.categoryChip, isActive && homeStyles.categoryChipActive]}
@@ -23,9 +25,16 @@ export default function CategoryChip({ label, isActive = false, onPress, hint }:
       accessibilityLabel={`Categoría ${label}`}
       accessibilityHint={hint}
     >
-      <Text style={[homeStyles.categoryChipText, isActive && { color: '#000000' }]}>
+      <Text
+        style={[
+          homeStyles.categoryChipText,
+          isActive && { color: palette.colors.text.secondary },
+        ]}
+      >
         {label.charAt(0).toUpperCase() + label.slice(1)}
       </Text>
     </Pressable>
   );
 }
+
+export default memo(CategoryChip);

@@ -27,19 +27,7 @@ import {
   Info,
 } from 'lucide-react-native';
 import { UserAvatar } from '../../../../components/UserAvatar';
-
-// Totales mostrados en el perfil (aún sin endpoint agregado propio).
-// Locales a esta pantalla para no depender de los mocks compartidos.
-const ownerPerfil = {
-  nombre: 'Alejandro',
-  rendimiento: '+18.4%',
-  totalPropiedades: 8,
-  nuevasEsteMes: 2,
-  totalEventos: 14,
-  proximos: 3,
-  ratingPromedio: 4.8,
-  totalResenas: 142,
-};
+import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
 import { AvatarOptionsModal } from '../../../../components/AvatarOptionsModal';
 import { useState } from 'react';
 
@@ -57,6 +45,10 @@ export default function OwnerPerfil() {
 
   const usuario = useAuthStore((st) => st.userData ?? st.usuario);
   const logout = useAuthStore((st) => st.logout);
+
+  // Métricas reales del negocio (antes eran cifras mock fijas).
+  const { totalPropiedades, totalEventos, totalResenas, ratingPromedio } =
+    useOwnerDashboardView();
 
   const nombre = usuario?.nombre?.trim() || 'Propietario';
   const correo = usuario?.correo_electronico || 'propietario@stay.com';
@@ -84,11 +76,7 @@ export default function OwnerPerfil() {
         {/* Top bar */}
         <View style={s.header}>
           <View style={s.headerLeft}>
-            <View style={s.headerLogoBox}>
-              <Building2 size={22} color={c.secondary} />
-            </View>
             <View>
-              <Text style={s.headerEyebrow}>STAY PROPIETARIO</Text>
               <Text style={s.headerTitle}>Perfil</Text>
             </View>
           </View>
@@ -107,11 +95,11 @@ export default function OwnerPerfil() {
           <View style={{ alignItems: 'center', gap: 8 }}>
             <Pressable
               style={{
-                width: 96,
-                height: 96,
-                borderRadius: 48,
+                width: 104,
+                height: 104,
+                borderRadius: 52,
                 borderWidth: 2,
-                borderColor: c.secondary,
+                borderColor: c.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -125,7 +113,7 @@ export default function OwnerPerfil() {
                 foregroundColor={c.primary}
               />
             </Pressable>
-            <Text style={[s.displayTitle, { fontSize: 24 }]}>{nombre}</Text>
+            <Text style={s.displayTitle}>{nombre}</Text>
             <Text style={s.subtitle}>{correo}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
               <View style={s.chip}>
@@ -142,8 +130,8 @@ export default function OwnerPerfil() {
 
         {/* Resumen del negocio */}
         <View style={s.sectionHeaderRow}>
-          <Text style={s.sectionTitle}>Resumen del negocio</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={[s.sectionTitle, s.sectionHeaderTitle]} numberOfLines={1}>Resumen del negocio</Text>
+          <View style={s.sectionHeaderAction}>
             <TrendingUp size={14} color={c.secondary} />
             <Text style={s.link}>Métricas clave</Text>
           </View>
@@ -151,23 +139,25 @@ export default function OwnerPerfil() {
         <View style={s.statRow}>
           <View style={s.statCard}>
             <Building2 size={18} color={c.secondary} />
-            <Text style={s.statCardValue}>{ownerPerfil.totalPropiedades}</Text>
+            <Text style={s.statCardValue}>{totalPropiedades}</Text>
             <Text style={s.statCardLabel}>Total propiedades</Text>
           </View>
           <View style={s.statCard}>
             <CalendarDays size={18} color={c.secondary} />
-            <Text style={s.statCardValue}>{ownerPerfil.totalEventos}</Text>
+            <Text style={s.statCardValue}>{totalEventos}</Text>
             <Text style={s.statCardLabel}>Total eventos</Text>
           </View>
           <View style={s.statCard}>
             <Star size={18} color={c.secondary} />
-            <Text style={[s.statCardValue, { color: c.secondary }]}>{ownerPerfil.ratingPromedio} ★</Text>
+            <Text style={[s.statCardValue, { color: c.secondary }]}>
+              {ratingPromedio > 0 ? `${ratingPromedio.toFixed(1)} ★` : '—'}
+            </Text>
             <Text style={s.statCardLabel}>Calificación</Text>
           </View>
         </View>
 
         {/* Verificación y documentos */}
-        <View style={s.sectionHeaderRow}>
+        <View style={s.sectionHeaderStack}>
           <Text style={s.sectionTitle}>Verificación y Documentos</Text>
           <Text style={s.link}>1 de 2 completado</Text>
         </View>
@@ -205,7 +195,7 @@ export default function OwnerPerfil() {
                 <IdCard size={18} color={c.secondary} />
               </View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>Cédula del propietario</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>C.C</Text>
                 <View style={s.badgeWarn}>
                   <Clock size={12} color={c.warning} />
                   <Text style={s.badgeWarnText}>Pendiente</Text>
@@ -264,7 +254,7 @@ export default function OwnerPerfil() {
               <View style={s.metricIconBox}><Building2 size={18} color={c.secondary} /></View>
               <View>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis propiedades</Text>
-                <Text style={[s.metaText, { color: c.secondary }]}>{ownerPerfil.totalPropiedades} activas en alquiler</Text>
+                <Text style={[s.metaText, { color: c.secondary }]}>{totalPropiedades} activas en alquiler</Text>
               </View>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />
@@ -275,7 +265,7 @@ export default function OwnerPerfil() {
               <View style={s.metricIconBox}><CalendarDays size={18} color={c.secondary} /></View>
               <View>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis eventos</Text>
-                <Text style={[s.metaText, { color: c.secondary }]}>{ownerPerfil.totalEventos} programados</Text>
+                <Text style={[s.metaText, { color: c.secondary }]}>{totalEventos} programados</Text>
               </View>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />
@@ -286,7 +276,7 @@ export default function OwnerPerfil() {
               <View style={s.metricIconBox}><Star size={18} color={c.secondary} /></View>
               <View>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis calificaciones y reseñas</Text>
-                <Text style={[s.metaText, { color: c.secondary }]}>{ownerPerfil.totalResenas} recibidas</Text>
+                <Text style={[s.metaText, { color: c.secondary }]}>{totalResenas} recibidas</Text>
               </View>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />
@@ -332,7 +322,7 @@ export default function OwnerPerfil() {
         </View>
 
         <Text style={[s.metaText, { textAlign: 'center', marginTop: 4 }]}>
-          Stay Host Hub · Protocolo Celestial
+          Stay · Panel de propietario
         </Text>
       </ScrollView>
 

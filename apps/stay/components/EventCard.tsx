@@ -1,4 +1,5 @@
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
 import { createHomeStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
@@ -16,7 +17,7 @@ type EventCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export default function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
+function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
   const router = useRouter();
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
@@ -50,3 +51,5 @@ export default function EventCard({ id, title, subtitle, badge, rating = 0, revi
     </Pressable>
   );
 }
+
+export default memo(EventCard);

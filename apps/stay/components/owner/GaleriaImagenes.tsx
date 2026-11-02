@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, Image, Pressable, ActivityIndicator } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { ImagePlus, X } from 'lucide-react-native';
 import { decorativo } from '../../utils/owner/a11y';
 
@@ -22,6 +23,9 @@ interface GaleriaImagenesProps {
  * imágenes de propiedades o eventos, así que estas URIs locales no se envían.
  */
 export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imágenes' }: GaleriaImagenesProps) {
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [abriendo, setAbriendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const restantes = MAX_IMAGENES - imagenes.length;

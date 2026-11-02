@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock } from 'lucide-react-native';
 import { createTextStyles, createAuthStyles } from '@stay/styles';
-import { useThemedStyles } from '@stay/theme';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -36,6 +36,7 @@ export function LoginForm({
 }: LoginFormProps) {
   const textStyles = useThemedStyles(createTextStyles);
   const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const [email, setEmail] = useState(initialEmail ?? '');
   const [password, setPassword] = useState('');
   const [touched, setTouched] = useState(false);
@@ -69,7 +70,7 @@ export function LoginForm({
       {infoMessage ? (
         <Text
           variant="caption"
-          style={{ color: '#1CF8B2', textAlign: 'center' }}
+          style={{ color: palette.colors.primary, textAlign: 'center' }}
         >
           {infoMessage}
         </Text>
@@ -116,7 +117,10 @@ export function LoginForm({
 
       {/* Error de la API */}
       {errorMessage ? (
-        <Text variant="caption" style={{ color: '#ff5a5f', textAlign: 'center' }}>
+        <Text
+          variant="caption"
+          style={{ color: palette.colors.dangerAccent, textAlign: 'center' }}
+        >
           {errorMessage}
         </Text>
       ) : null}

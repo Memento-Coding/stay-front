@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock, User } from 'lucide-react-native';
 import { createTextStyles, createAuthStyles } from '@stay/styles';
-import { useThemedStyles } from '@stay/theme';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -32,6 +32,7 @@ export function RegisterForm({
 }: RegisterFormProps) {
   const textStyles = useThemedStyles(createTextStyles);
   const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -118,7 +119,10 @@ export function RegisterForm({
 
       {/* Error de la API */}
       {errorMessage ? (
-        <Text variant="caption" style={{ color: '#ff5a5f', textAlign: 'center' }}>
+        <Text
+          variant="caption"
+          style={{ color: palette.colors.dangerAccent, textAlign: 'center' }}
+        >
           {errorMessage}
         </Text>
       ) : null}

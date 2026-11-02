@@ -1,6 +1,6 @@
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Text, Button } from '@stay/ui';
-import { createTripsStyles } from '@stay/styles';
+import { createTripsStyles, type Palette } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -33,7 +33,7 @@ export default function TripsScreen() {
   const { data: ultimo } = useUltimoItinerario();
   const resumen = ultimo ? resumirItinerario(ultimo) : null;
 
-  const styles = crearEstilos(c);
+  const styles = useThemedStyles(crearEstilos);
 
   return (
     <SafeAreaView style={tripsStyles.container}>
@@ -50,9 +50,9 @@ export default function TripsScreen() {
         {/* Banner: Planificador con IA */}
         <Pressable onPress={() => router.push('/agente')} style={styles.banner}>
           <View style={styles.bannerIcon}>
-            <Sparkles size={22} color={c.tertiary} />
+            <Sparkles size={22} color={c.primary} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.bannerBody}>
             <Text style={styles.bannerTitle}>Planifica con IA</Text>
             <Text style={styles.bannerSubtitle}>
               Deja que el agente arme tu itinerario ideal
@@ -66,25 +66,25 @@ export default function TripsScreen() {
             </View>
             <Pressable style={styles.planCard} onPress={() => router.push('/agente')}>
               <View style={styles.planHeader}>
-                <MapPin size={16} color={c.tertiary} />
+                <MapPin size={16} color={c.primary} />
                 <Text style={styles.planCity}>{ultimo.ciudad}</Text>
                 <ChevronRight size={18} color={c.text.tertiary} />
               </View>
               <View style={styles.planStats}>
                 <View style={styles.planStat}>
-                  <Route size={16} color={c.tertiary} />
+                  <Route size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.total}</Text>
                   <Text style={styles.planStatLabel}>paradas</Text>
                 </View>
                 <View style={styles.planDivider} />
                 <View style={styles.planStat}>
-                  <Clock size={16} color={c.tertiary} />
+                  <Clock size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.horaInicio}</Text>
                   <Text style={styles.planStatLabel}>inicio</Text>
                 </View>
                 <View style={styles.planDivider} />
                 <View style={styles.planStat}>
-                  <Footprints size={16} color={c.tertiary} />
+                  <Footprints size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.distanciaTotal}</Text>
                   <Text style={styles.planStatLabel}>km a pie</Text>
                 </View>
@@ -108,7 +108,7 @@ export default function TripsScreen() {
         ) : (
           <View style={styles.emptyBox}>
             <View style={styles.emptyIcon}>
-              <Route size={28} color={c.tertiary} />
+              <Route size={28} color={c.primary} />
             </View>
             <Text style={styles.emptyTitle}>Aún no tienes un plan</Text>
             <Text style={styles.emptyText}>
@@ -129,10 +129,11 @@ export default function TripsScreen() {
 }
 
 // Estilos locales derivados de la paleta activa (modo claro/oscuro).
-const crearEstilos = (c: any) =>
-  StyleSheet.create({
+const crearEstilos = (p: Palette) => {
+  const c = p.colors;
+  return StyleSheet.create({
     banner: {
-      backgroundColor: c.tertiary,
+      backgroundColor: c.primary,
       borderRadius: 20,
       padding: 18,
       marginBottom: 24,
@@ -148,19 +149,22 @@ const crearEstilos = (c: any) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
+    bannerBody: {
+      flex: 1,
+    },
     bannerTitle: {
-      color: c.background,
+      color: c.text.secondary,
       fontWeight: '800',
       fontSize: 15,
       marginBottom: 2,
     },
     bannerSubtitle: {
-      color: c.background,
+      color: c.text.secondary,
       fontSize: 12,
-      opacity: 0.8,
+      opacity: 0.85,
     },
     planCard: {
-      backgroundColor: c.surfaceOpacity,
+      backgroundColor: c.surfaceTint,
       borderRadius: 18,
       padding: 16,
       gap: 14,
@@ -186,19 +190,21 @@ const crearEstilos = (c: any) =>
       color: c.text.primary,
       fontSize: 17,
       fontWeight: '800',
+      fontVariant: ['tabular-nums'],
     },
     planStatLabel: { color: c.text.tertiary, fontSize: 11 },
-    planDivider: { width: 1, height: 32, backgroundColor: c.surfaceOpacity },
+    planDivider: { width: 1, height: 32, backgroundColor: c.borderTint },
     paradaRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
     },
     paradaHora: {
-      color: c.tertiary,
+      color: c.primary,
       fontSize: 12,
       fontWeight: '700',
       width: 44,
+      fontVariant: ['tabular-nums'],
     },
     paradaNombre: {
       flex: 1,
@@ -220,7 +226,7 @@ const crearEstilos = (c: any) =>
       width: 64,
       height: 64,
       borderRadius: 32,
-      backgroundColor: c.surfaceOpacity,
+      backgroundColor: c.surfaceTint,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -236,3 +242,4 @@ const crearEstilos = (c: any) =>
       lineHeight: 19,
     },
   });
+};

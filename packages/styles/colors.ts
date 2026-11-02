@@ -5,8 +5,25 @@
  * tipo (`AppColors` / `OwnerColors`) lo garantiza: si una variante omite una
  * clave presente en la otra, el type-check falla (AC-12).
  *
- * RNF-1: las variantes oscuras (`colorsDark` / `ownerColorsDark`) son copia
- * textual de los valores actuales; el modo oscuro debe quedar pixel-idéntico.
+ * ── Rediseño de marca: "Costa & Selva" ───────────────────────────────────
+ * App de turismo/experiencias en Tuluá (Valle del Cauca). Se abandona la
+ * dirección previa "Celestial Navigator" (midnight + neón cian/verde, que
+ * leía como fintech) por una identidad cálida y natural, propia del subject:
+ *
+ *   - Primario:   verde selva (#1F6E54 claro / #4FC7A1 oscuro) — naturaleza,
+ *                 confianza, el verde del Valle.
+ *   - Secundario: coral tropical (#E8664E) — acento cálido de energía/acción,
+ *                 un solo acento fuerte por vista (baseline-ui).
+ *   - Terciario:  dorado suave (#D9A441) — calificaciones/destacados.
+ *   - Fondo claro: blanco cálido #FBFAF7 (NO crema cliché #F4F1EA).
+ *   - Fondo oscuro: verde-carbón #0E1A17 (NO negro puro), superficies tonales.
+ *
+ * Contraste objetivo: WCAG AA en los pares texto/fondo clave.
+ *
+ * Nota: las mismas claves existen en ambas variantes (el tipo lo obliga); el
+ * rediseño sólo cambia VALORES, nunca nombres de token. Los exports de
+ * compatibilidad `colors`/`ownerColors` siguen apuntando a las variantes
+ * oscuras.
  */
 
 export interface AppColors {
@@ -67,6 +84,8 @@ export interface OwnerColors {
   glass: string;
   // Tokens de tinte (antes literales rgba/hex en owner.ts y pantallas).
   badgeSuccessTint: string;
+  badgeWarnTint: string;
+  dangerTint: string;
   modalOverlay: string;
   tagBg: string;
   tagBgAccent: string;
@@ -80,160 +99,169 @@ export interface Palette {
 
 // ===== APP (viajero) =====
 
+/**
+ * Variante OSCURA "Costa & Selva": fondo verde-carbón profundo con superficies
+ * tonales y acentos cálidos (verde selva claro + coral). Texto claro sobre
+ * fondo oscuro (contraste AA).
+ */
 const colorsDark: AppColors = {
-  primary: '#00A4FD',
-  secondary: '#0AD7EA',
-  tertiary: '#1CF8B2',
-  background: '#03113D',
-  surface: '#ffffff',
-  surfaceOpacity: '#ffffff99',
-  error: '#b00020',
-  button: '#03113D',
-  border: '#E5E7EB',
+  primary: '#4FC7A1',
+  secondary: '#F47B62',
+  tertiary: '#E6B24D',
+  background: '#0E1A17',
+  surface: '#16241F',
+  surfaceOpacity: '#16241FCC',
+  error: '#F2555A',
+  button: '#4FC7A1',
+  border: '#2A3A34',
   text: {
-    primary: '#ffffff',
-    secondary: '#000000',
-    tertiary: '#7D848D',
+    primary: '#F3F7F4',
+    secondary: '#06231A',
+    tertiary: '#9AB0A6',
   },
-  // Tintes (dark = copia textual del literal actual de la pantalla, RNF-1).
-  surfaceTint: '#ffffff10',
-  surfaceTintStrong: '#ffffff12',
-  surfaceTintActive: '#ffffff22',
-  borderTint: '#ffffff33',
-  overlayTint: '#03113D33',
-  warning: '#FFB300',
-  dangerAccent: '#FF5A5F',
-  dangerSoft: '#ff8a8a',
-  cardTint: 'rgba(255,255,255,0.05)',
-  cardBorder: 'rgba(255,255,255,0.1)',
+  // Tintes derivados de la nueva paleta (sobre fondo oscuro).
+  surfaceTint: 'rgba(255,255,255,0.05)',
+  surfaceTintStrong: 'rgba(255,255,255,0.08)',
+  surfaceTintActive: 'rgba(79,199,161,0.18)',
+  borderTint: 'rgba(255,255,255,0.12)',
+  overlayTint: 'rgba(6,14,12,0.55)',
+  warning: '#E6B24D',
+  dangerAccent: '#F2555A',
+  dangerSoft: '#F59497',
+  cardTint: 'rgba(255,255,255,0.04)',
+  cardBorder: 'rgba(255,255,255,0.08)',
   menuTint: 'rgba(255,255,255,0.03)',
   menuBorder: 'rgba(255,255,255,0.06)',
-  iconBoxTint: 'rgba(255,255,255,0.06)',
-  avatarTint: 'rgba(0,164,253,0.15)',
-  avatarBorder: 'rgba(0,164,253,0.4)',
-  roleTint: 'rgba(28,248,178,0.12)',
-  dangerTint: 'rgba(255,90,95,0.1)',
-  dangerBorder: 'rgba(255,90,95,0.35)',
+  iconBoxTint: 'rgba(79,199,161,0.12)',
+  avatarTint: 'rgba(79,199,161,0.16)',
+  avatarBorder: 'rgba(79,199,161,0.4)',
+  roleTint: 'rgba(230,178,77,0.14)',
+  dangerTint: 'rgba(242,85,90,0.12)',
+  dangerBorder: 'rgba(242,85,90,0.38)',
 };
 
 /**
- * Paleta clara "Celestial Navigator" (RF-10). Mismas claves que la oscura,
- * ajustada para legibilidad sobre fondo claro manteniendo la identidad.
+ * Variante CLARA "Costa & Selva": blanco cálido de fondo, verde selva oscuro
+ * como primario para contraste AA sobre claro, coral y dorado como acentos.
+ * Texto verde-carbón sobre fondo claro.
  */
 const colorsLight: AppColors = {
-  primary: '#007CC7',
-  secondary: '#0892A5',
-  tertiary: '#0E9F6E',
-  background: '#F4F7FB',
+  primary: '#1F6E54',
+  secondary: '#CA4A33',
+  tertiary: '#C68A1E',
+  background: '#FBFAF7',
   surface: '#FFFFFF',
   surfaceOpacity: '#FFFFFFCC',
-  error: '#B00020',
-  button: '#007CC7',
-  border: '#D4DBE6',
+  error: '#C62828',
+  button: '#1F6E54',
+  border: '#E3DFD6',
   text: {
-    primary: '#0B1B33',
-    secondary: '#1F2937',
-    tertiary: '#5B6472',
+    primary: '#14241E',
+    secondary: '#FFFFFF',
+    tertiary: '#5E6B64',
   },
-  surfaceTint: 'rgba(0,0,0,0.04)',
-  surfaceTintStrong: 'rgba(0,0,0,0.06)',
-  surfaceTintActive: 'rgba(0,0,0,0.10)',
-  borderTint: 'rgba(0,0,0,0.12)',
-  overlayTint: 'rgba(11,27,51,0.08)',
-  warning: '#B8860B',
-  dangerAccent: '#D32F2F',
-  dangerSoft: '#D32F2F',
-  cardTint: 'rgba(0,0,0,0.04)',
-  cardBorder: 'rgba(0,0,0,0.08)',
-  menuTint: 'rgba(0,0,0,0.03)',
-  menuBorder: 'rgba(0,0,0,0.06)',
-  iconBoxTint: 'rgba(0,0,0,0.06)',
-  avatarTint: 'rgba(0,124,199,0.12)',
-  avatarBorder: 'rgba(0,124,199,0.4)',
-  roleTint: 'rgba(14,159,110,0.14)',
-  dangerTint: 'rgba(211,47,47,0.1)',
-  dangerBorder: 'rgba(211,47,47,0.35)',
+  surfaceTint: 'rgba(20,36,30,0.04)',
+  surfaceTintStrong: 'rgba(20,36,30,0.06)',
+  surfaceTintActive: 'rgba(31,110,84,0.12)',
+  borderTint: 'rgba(20,36,30,0.12)',
+  overlayTint: 'rgba(20,36,30,0.08)',
+  warning: '#B8791A',
+  dangerAccent: '#C62828',
+  dangerSoft: '#C62828',
+  cardTint: 'rgba(20,36,30,0.04)',
+  cardBorder: 'rgba(20,36,30,0.08)',
+  menuTint: 'rgba(20,36,30,0.03)',
+  menuBorder: 'rgba(20,36,30,0.06)',
+  iconBoxTint: 'rgba(31,110,84,0.10)',
+  avatarTint: 'rgba(31,110,84,0.12)',
+  avatarBorder: 'rgba(31,110,84,0.4)',
+  roleTint: 'rgba(198,138,30,0.14)',
+  dangerTint: 'rgba(198,40,40,0.10)',
+  dangerBorder: 'rgba(198,40,40,0.35)',
 };
 
-// ===== OWNER (tema "Celestial Navigator") =====
+// ===== OWNER (tema "Costa & Selva") =====
 
 /**
- * Paleta del tema "Celestial Navigator" para las vistas de Propietario.
- * Fondo midnight con pila de superficies tonales (sin bordes de 1px) y
- * acentos neón como balizas de navegación.
+ * Paleta del tema owner OSCURO. Pila de superficies verde-carbón (de más
+ * profundo a más elevado) con acentos de marca (verde selva + coral) como
+ * balizas de acción.
  */
 const ownerColorsDark: OwnerColors = {
   // Pila de superficies (de más profundo a más elevado).
-  surface: '#020F3B',
-  surfaceContainerLow: '#0B1843',
-  surfaceContainer: '#0F1C47',
-  surfaceBright: '#2B3762',
-  surfaceContainerHighest: '#26325E',
+  surface: '#0B1613',
+  surfaceContainerLow: '#111F1A',
+  surfaceContainer: '#16241F',
+  surfaceBright: '#243730',
+  surfaceContainerHighest: '#1E2E28',
 
-  // Acentos neón.
-  primary: '#0AD7EA',
-  primaryContainer: '#0AD7EA',
-  secondary: '#1CF8B2',
-  secondaryContainer: '#00A574',
+  // Acentos de marca.
+  primary: '#4FC7A1',
+  primaryContainer: '#1F6E54',
+  secondary: '#F47B62',
+  secondaryContainer: '#8A3321',
 
   // Estados.
-  success: '#1CF8B2',
-  warning: '#FACC15',
-  danger: '#E53935',
-  dangerSoft: '#FDA4A4',
+  success: '#4FC7A1',
+  warning: '#E6B24D',
+  danger: '#F2555A',
+  dangerSoft: '#F59497',
 
   // Texto.
-  onSurface: '#FFFFFF',
-  onSurfaceVariant: '#BAC9CB',
-  onPrimary: '#00363C',
-  onSecondaryContainer: '#E6FFF4',
+  onSurface: '#F3F7F4',
+  onSurfaceVariant: '#A7BBB2',
+  onPrimary: '#06231A',
+  onSecondaryContainer: '#FFE7E0',
 
   // Bordes "fantasma" (apenas perceptibles).
-  ghostBorder: 'rgba(59, 73, 75, 0.15)',
-  glass: 'rgba(43, 55, 98, 0.6)',
+  ghostBorder: 'rgba(167, 187, 178, 0.14)',
+  glass: 'rgba(36, 55, 48, 0.6)',
 
-  // Tintes (dark = copia textual del literal actual, RNF-1).
-  badgeSuccessTint: 'rgba(28, 248, 178, 0.14)',
-  modalOverlay: 'rgba(2, 10, 50, 0.75)',
-  tagBg: 'rgba(2, 15, 59, 0.7)',
-  tagBgAccent: 'rgba(10, 215, 234, 0.2)',
+  // Tintes derivados de la nueva paleta.
+  badgeSuccessTint: 'rgba(79, 199, 161, 0.16)',
+  badgeWarnTint: 'rgba(230, 178, 77, 0.18)',
+  dangerTint: 'rgba(242, 85, 90, 0.16)',
+  modalOverlay: 'rgba(6, 14, 12, 0.75)',
+  tagBg: 'rgba(11, 22, 19, 0.7)',
+  tagBgAccent: 'rgba(79, 199, 161, 0.2)',
   modalDangerText: '#7F1D1D',
 };
 
 /**
- * Variante clara del tema owner: pila de superficies invertida (de clara a
- * ligeramente tonal), acentos neón oscurecidos para contraste y `onX`
- * recalculados.
+ * Variante CLARA del tema owner: pila de superficies de blanco cálido a tonal
+ * verdoso suave, acentos oscurecidos para contraste AA y `onX` recalculados.
  */
 const ownerColorsLight: OwnerColors = {
-  surface: '#F4F7FB',
+  surface: '#FBFAF7',
   surfaceContainerLow: '#FFFFFF',
-  surfaceContainer: '#EEF3FA',
-  surfaceBright: '#E2EAF4',
+  surfaceContainer: '#F2F0E9',
+  surfaceBright: '#E8E4DA',
   surfaceContainerHighest: '#FFFFFF',
 
-  primary: '#0892A5',
-  primaryContainer: '#0892A5',
-  secondary: '#0E9F6E',
-  secondaryContainer: '#C7F2E2',
+  primary: '#1F6E54',
+  primaryContainer: '#1F6E54',
+  secondary: '#E8664E',
+  secondaryContainer: '#FBD9D0',
 
-  success: '#0E9F6E',
-  warning: '#B8860B',
-  danger: '#D32F2F',
+  success: '#1F6E54',
+  warning: '#B8791A',
+  danger: '#C62828',
   dangerSoft: '#F3B4B4',
 
-  onSurface: '#0B1B33',
-  onSurfaceVariant: '#4B5563',
+  onSurface: '#14241E',
+  onSurfaceVariant: '#4E5A53',
   onPrimary: '#FFFFFF',
-  onSecondaryContainer: '#0B3D2E',
+  onSecondaryContainer: '#5A1D10',
 
-  ghostBorder: 'rgba(15, 28, 51, 0.10)',
-  glass: 'rgba(226, 234, 244, 0.70)',
+  ghostBorder: 'rgba(20, 36, 30, 0.10)',
+  glass: 'rgba(232, 228, 218, 0.70)',
 
-  badgeSuccessTint: 'rgba(14, 159, 110, 0.16)',
-  modalOverlay: 'rgba(11, 27, 51, 0.45)',
-  tagBg: 'rgba(2, 15, 59, 0.55)',
-  tagBgAccent: 'rgba(8, 146, 165, 0.22)',
+  badgeSuccessTint: 'rgba(31, 110, 84, 0.16)',
+  badgeWarnTint: 'rgba(184, 121, 26, 0.18)',
+  dangerTint: 'rgba(198, 40, 40, 0.12)',
+  modalOverlay: 'rgba(20, 36, 30, 0.45)',
+  tagBg: 'rgba(20, 36, 30, 0.55)',
+  tagBgAccent: 'rgba(31, 110, 84, 0.20)',
   modalDangerText: '#B3261E',
 };
 
