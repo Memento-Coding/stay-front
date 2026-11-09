@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
-  Image,
   Pressable,
   TextInput,
   ActivityIndicator,
@@ -10,8 +9,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, FotoFondo } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Search,
   Plus,
@@ -20,12 +20,9 @@ import {
   Eye,
   Pencil,
   Trash2,
-  Zap,
   BadgeCheck,
   Clock,
   CalendarRange,
-  TrendingUp,
-  ChevronRight,
   RotateCcw,
   Building2,
   ChevronDown,
@@ -40,6 +37,9 @@ const PAGINA = 10;
 
 export default function OwnerPropiedades() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -93,18 +93,18 @@ export default function OwnerPropiedades() {
       >
         <OwnerHeader title="Propiedades" />
 
-        <View style={s.sectionHeaderRow}>
-          <Text style={s.displayTitle}>Mis{'\n'}Propiedades</Text>
-          <View style={{ alignItems: 'flex-end', gap: 10 }}>
-            <View style={s.badgeSuccess}>
+        <View style={[s.sectionHeaderRow, { alignItems: 'flex-start' }]}>
+          <View style={s.sectionHeaderTitle}>
+            <Text style={s.displayTitle} numberOfLines={1}>Mis Propiedades</Text>
+            <View style={[s.badgeSuccess, { marginTop: 8 }]}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
               <Text style={s.badgeSuccessText}>{items.length} activas</Text>
             </View>
-            <Pressable style={s.primaryButton} onPress={() => router.push('/(owner)/propiedades/crear')}>
-              <Plus size={16} color={c.onPrimary} />
-              <Text style={s.primaryButtonText}>Crear Propiedad</Text>
-            </Pressable>
           </View>
+          <Pressable style={s.headerActionButton} onPress={() => router.push('/(owner)/propiedades/crear')}>
+            <Plus size={18} color={c.secondary} />
+            <Text style={s.headerActionButtonText}>Crear</Text>
+          </Pressable>
         </View>
 
         {/* Buscador */}
@@ -175,36 +175,35 @@ export default function OwnerPropiedades() {
             </Text>
           </View>
         ) : (
-          <>
+          <View style={{ gap: 12 }}>
             {visibles.map((p) => (
               <View key={p.id} style={s.listCard}>
-                <View>
-                  <Image source={{ uri: p.imagen }} style={s.listImage} />
-                  {/* Decorativo: el backend no expone estado de publicación. */}
+                <FotoFondo
+                  uri={p.imagen}
+                  icono={Building2}
+                  scrimVariant="bottom"
+                  recyclingKey={p.id}
+                  style={s.cardMedia}
+                >
                   <View style={s.listImageTag}>
                     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
                     <Text style={s.listImageTagText}>ACTIVA</Text>
                   </View>
-                  <View style={[s.ratingPill, { position: 'absolute', top: 12, right: 12, backgroundColor: 'rgba(2,15,59,0.8)' }]}>
+                  <View style={[s.ratingPill, { position: 'absolute', top: 12, right: 12, backgroundColor: c.tagBg }]}>
                     <Star size={13} color={c.warning} />
-                    <Text style={s.ratingText}>
+                    <Text style={[s.ratingText, { color: c.onSurface }]}>
                       {p.reviews > 0 ? `${p.rating.toFixed(1)} (${p.reviews})` : 'Sin reseñas'}
                     </Text>
                   </View>
-                  {/* Decorativo: no hay endpoint que cuente eventos por propiedad. */}
-                  <View style={[s.listImageTag, { top: undefined, bottom: 12, backgroundColor: 'rgba(2,15,59,0.7)' }]}>
-                    <Zap size={14} color={c.secondary} />
-                    <Text style={s.listImageTagText}>Eventos programados</Text>
-                  </View>
-                </View>
+                </FotoFondo>
                 <View style={s.listBody}>
-                  <Text style={s.propertyTitle}>{p.nombre}</Text>
+                  <Text style={s.propertyTitle} numberOfLines={1}>{p.nombre}</Text>
                   <View style={s.metaRow}>
-                    <Text style={s.nitText}>NIT: {p.nit}</Text>
                     <MapPin size={13} color={c.onSurfaceVariant} />
-                    <Text style={s.metaText}>{p.direccion}</Text>
+                    <Text style={s.metaText} numberOfLines={1}>{p.direccion}</Text>
                   </View>
-                  <Text style={s.bodyText}>{p.descripcion}</Text>
+                  <Text style={s.nitText}>NIT: {p.nit}</Text>
+                  <Text style={s.bodyText} numberOfLines={2}>{p.descripcion}</Text>
                   <View style={s.ctaRow}>
                     <Pressable
                       style={[s.primaryButton, { flex: 1 }]}
@@ -216,6 +215,7 @@ export default function OwnerPropiedades() {
                     <Pressable
                       style={s.iconButton}
                       onPress={() => router.push({ pathname: '/(owner)/propiedades/crear', params: { id: p.id } })}
+                      accessibilityLabel={`Editar ${p.nombre}`}
                     >
                       <Pencil size={16} color={c.secondary} />
                     </Pressable>
@@ -240,7 +240,7 @@ export default function OwnerPropiedades() {
                 </Text>
               </Pressable>
             ) : null}
-          </>
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>

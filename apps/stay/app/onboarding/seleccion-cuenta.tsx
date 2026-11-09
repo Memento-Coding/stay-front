@@ -3,7 +3,8 @@ import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { onboardingRolStyles as s, ownerColors as c } from '@stay/styles';
+import { createOnboardingRolStyles, type OnboardingRolStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +24,9 @@ import { postAuthRoute } from '../../utils/auth/redirectByRole';
 
 export default function SeleccionCuentaScreen() {
   const router = useRouter();
+  const s = useThemedStyles(createOnboardingRolStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const usuario = useAuthStore((st) => st.usuario);
   const hydrated = useAuthStore((st) => st.hydrated);
   const isAuthenticated = useAuthStore((st) => st.isAuthenticated);
@@ -140,6 +144,7 @@ export default function SeleccionCuentaScreen() {
 
         {/* Role card: Usuario */}
         <RoleCard
+          styles={s}
           selected={seleccion === 'Usuario'}
           onPress={() => setSeleccion('Usuario')}
           icon={<Compass size={24} color={c.primary} />}
@@ -157,6 +162,7 @@ export default function SeleccionCuentaScreen() {
 
         {/* Role card: Propietario */}
         <RoleCard
+          styles={s}
           selected={seleccion === 'Propietario'}
           onPress={() => setSeleccion('Propietario')}
           icon={<Store size={24} color={c.primary} />}
@@ -216,6 +222,7 @@ export default function SeleccionCuentaScreen() {
 type RoleTag = { icon: React.ReactNode; label: string };
 
 function RoleCard({
+  styles: s,
   selected,
   onPress,
   icon,
@@ -225,6 +232,7 @@ function RoleCard({
   descripcion,
   tags,
 }: {
+  styles: OnboardingRolStyles;
   selected: boolean;
   onPress: () => void;
   icon: React.ReactNode;

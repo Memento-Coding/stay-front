@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { premiumStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createPremiumStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Check } from 'lucide-react-native';
 
 type PricingBenefit = {
@@ -28,6 +28,8 @@ export default function PricingCard({
   isActive,
   onPress,
 }: PricingCardProps) {
+  const premiumStyles = useThemedStyles(createPremiumStyles);
+  const { palette } = useTheme();
   return (
     <Pressable
       style={[premiumStyles.pricingCard, isActive && premiumStyles.pricingCardActive]}
@@ -54,7 +56,7 @@ export default function PricingCard({
         <View style={premiumStyles.pricingBenefits}>
           {benefits.map((benefit) => (
             <View key={benefit.id} style={premiumStyles.pricingBenefitRow}>
-              <Check size={16} color={colors.tertiary} />
+              <Check size={16} color={palette.colors.tertiary} />
               <Text style={premiumStyles.pricingBenefitText}>{benefit.text}</Text>
             </View>
           ))}

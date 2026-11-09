@@ -1,19 +1,20 @@
 import { StyleSheet } from 'react-native';
-import { ownerColors as c } from '../colors';
+import type { Palette } from '../colors';
 
 /**
  * Estilos de las vistas de Propietario (tema "Celestial Navigator").
  * Fondo midnight, superficies tonales apiladas y acentos neón.
  */
-export const ownerStyles = StyleSheet.create({
+export const createOwnerStyles = (p: Palette) =>
+  StyleSheet.create({
   // ---------- Layout base ----------
   screen: {
     flex: 1,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 32,
+    paddingBottom: 120,
     gap: 20,
   },
 
@@ -34,19 +35,19 @@ export const ownerStyles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerEyebrow: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
   headerTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 22,
     fontWeight: '800',
   },
@@ -59,27 +60,27 @@ export const ownerStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   // ---------- Títulos de sección ----------
   eyebrow: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
   displayTitle: {
-    color: c.onSurface,
-    fontSize: 34,
+    color: p.ownerColors.onSurface,
+    fontSize: 26,
     fontWeight: '800',
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
   sectionTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 20,
     fontWeight: '700',
   },
@@ -88,37 +89,78 @@ export const ownerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  // Título de sección que ocupa el ancho flexible y deja respirar la acción.
+  // Evita que títulos largos choquen con el enlace "Ver todas".
+  sectionHeaderTitle: {
+    flex: 1,
+    marginRight: 12,
+  },
+  // La acción (enlace/chip) no se encoge ni se parte.
+  sectionHeaderAction: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  // Contador a la derecha de un título de sección (p. ej. "N coincidencias").
+  // No se encoge y mantiene una separación clara del título a su izquierda.
+  sectionHeaderCount: {
+    flexShrink: 0,
+    marginLeft: 12,
+    textAlign: 'right',
+  },
+  // Acción discreta en encabezados grandes (p. ej. "Crear" junto al título).
+  // Pastilla sutil que no compite con el título ni domina la sección.
+  headerActionButton: {
+    flexShrink: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 9999,
+    backgroundColor: p.ownerColors.surfaceContainer,
+  },
+  headerActionButtonText: {
+    color: p.ownerColors.secondary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  // Encabezado en columna: título arriba, indicador/subtítulo debajo.
+  sectionHeaderStack: {
+    gap: 4,
+  },
   link: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 14,
     fontWeight: '600',
   },
   subtitle: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     lineHeight: 20,
   },
   bodyText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     lineHeight: 21,
   },
 
   // ---------- Tarjetas / superficies ----------
   card: {
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 20,
     padding: 18,
     gap: 12,
   },
   cardLow: {
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     borderRadius: 20,
     padding: 18,
     gap: 12,
   },
   heroBanner: {
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     borderRadius: 24,
     padding: 20,
     gap: 8,
@@ -134,7 +176,9 @@ export const ownerStyles = StyleSheet.create({
   metricCard: {
     flexGrow: 1,
     flexBasis: '46%',
-    backgroundColor: c.surfaceContainer,
+    minHeight: 132,
+    justifyContent: 'space-between',
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 18,
     padding: 16,
     gap: 6,
@@ -148,17 +192,17 @@ export const ownerStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   metricValue: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 28,
     fontWeight: '800',
   },
   metricLabel: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
   },
 
@@ -171,10 +215,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 9999,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
   },
   chipText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -186,10 +230,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: 'rgba(28, 248, 178, 0.14)',
+    backgroundColor: p.ownerColors.badgeSuccessTint,
   },
   badgeSuccessText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -201,10 +245,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: 'rgba(250, 204, 21, 0.14)',
+    backgroundColor: p.ownerColors.badgeWarnTint,
   },
   badgeWarnText: {
-    color: c.warning,
+    color: p.ownerColors.warning,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -215,10 +259,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
   },
   ratingText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -229,13 +273,13 @@ export const ownerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.primaryContainer,
+    backgroundColor: p.ownerColors.primaryContainer,
     borderRadius: 9999,
     paddingVertical: 16,
     paddingHorizontal: 20,
   },
   primaryButtonText: {
-    color: c.onPrimary,
+    color: p.ownerColors.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -244,13 +288,13 @@ export const ownerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 9999,
-    paddingVertical: 15,
+    paddingVertical: 16,
     paddingHorizontal: 20,
   },
   ghostButtonText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -259,13 +303,13 @@ export const ownerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.danger,
+    backgroundColor: p.ownerColors.danger,
     borderRadius: 9999,
     paddingVertical: 15,
     paddingHorizontal: 20,
   },
   dangerButtonText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -275,7 +319,7 @@ export const ownerStyles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   iconButtonDanger: {
     width: 44,
@@ -283,11 +327,26 @@ export const ownerStyles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(229, 57, 53, 0.18)',
+    backgroundColor: p.ownerColors.dangerTint,
   },
   ctaRow: {
     flexDirection: 'row',
     gap: 12,
+  },
+  // Banner promocional (eventos): texto arriba con su icono, acción debajo a
+  // ancho completo. Evita que el botón comprima y corte el mensaje.
+  promoBanner: {
+    gap: 14,
+  },
+  promoBannerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  promoBannerTitle: {
+    color: p.ownerColors.onSurface,
+    fontWeight: '700',
+    fontSize: 15,
   },
 
   // ---------- Inputs ----------
@@ -295,19 +354,19 @@ export const ownerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
   searchInput: {
     flex: 1,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     padding: 0,
   },
   inputLabel: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -318,37 +377,37 @@ export const ownerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 14,
     paddingVertical: 15,
     paddingHorizontal: 16,
   },
   inputText: {
     flex: 1,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     padding: 0,
   },
   textArea: {
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 14,
     padding: 16,
     minHeight: 110,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     textAlignVertical: 'top',
   },
   inputInvalid: {
     borderWidth: 1,
-    borderColor: c.dangerSoft,
+    borderColor: p.ownerColors.dangerSoft,
   },
   fieldError: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 12,
     marginTop: 6,
   },
   fieldHint: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     marginTop: 6,
   },
@@ -360,7 +419,7 @@ export const ownerStyles = StyleSheet.create({
     height: 180,
     borderRadius: 14,
     marginTop: 10,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   dateRow: {
     flexDirection: 'row',
@@ -370,19 +429,19 @@ export const ownerStyles = StyleSheet.create({
   // ---------- Selector de fecha y hora ----------
   pickerValue: {
     flex: 1,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
   },
   pickerPlaceholder: {
     flex: 1,
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 15,
   },
   pickerPanel: {
     marginTop: 10,
     borderRadius: 14,
     padding: 8,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   pickerDone: {
     alignSelf: 'flex-end',
@@ -391,7 +450,7 @@ export const ownerStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   pickerDoneText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -408,7 +467,7 @@ export const ownerStyles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   galleryImage: {
     width: '100%',
@@ -420,14 +479,14 @@ export const ownerStyles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: c.surfaceBright,
-    backgroundColor: c.surfaceContainerLow,
+    borderColor: p.ownerColors.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   galleryAddText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -438,7 +497,7 @@ export const ownerStyles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(2,15,59,0.8)',
+    backgroundColor: p.ownerColors.tagBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -449,10 +508,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 9999,
-    backgroundColor: 'rgba(2,15,59,0.8)',
+    backgroundColor: p.ownerColors.tagBg,
   },
   galleryCoverText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -470,32 +529,43 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 16,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   filterChipActive: {
-    backgroundColor: c.primaryContainer,
+    backgroundColor: p.ownerColors.primaryContainer,
   },
   filterChipText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
     fontWeight: '600',
   },
   filterChipTextActive: {
-    color: c.onPrimary,
+    color: p.ownerColors.onPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
 
   // ---------- Listas de propiedades / eventos ----------
   listCard: {
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 20,
     overflow: 'hidden',
+  },
+  // Media inmersiva unificada de las tarjetas de lista (reemplaza alturas
+  // dispares 180/90/72). Un solo formato en todo el panel.
+  cardMedia: {
+    width: '100%',
+    height: 170,
+  },
+  cardMediaRow: {
+    width: 96,
+    height: 96,
+    borderRadius: 16,
   },
   listImage: {
     width: '100%',
     height: 180,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   listImageTag: {
     position: 'absolute',
@@ -507,10 +577,10 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: 'rgba(2, 15, 59, 0.7)',
+    backgroundColor: p.ownerColors.tagBg,
   },
   listImageTagText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -519,12 +589,12 @@ export const ownerStyles = StyleSheet.create({
     gap: 10,
   },
   propertyTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 18,
     fontWeight: '800',
   },
   nitText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -535,7 +605,7 @@ export const ownerStyles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   metaText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
   },
 
@@ -547,26 +617,29 @@ export const ownerStyles = StyleSheet.create({
   },
   dateBox: {
     width: 60,
+    minHeight: 60,
     borderRadius: 14,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     paddingVertical: 10,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
   },
   dateMonth: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
   dateDay: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 20,
     fontWeight: '800',
   },
 
   // ---------- Reseñas ----------
   reviewCard: {
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 18,
     padding: 16,
     gap: 10,
@@ -585,26 +658,26 @@ export const ownerStyles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: c.secondaryContainer,
+    backgroundColor: p.ownerColors.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },
   reviewAvatarText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 14,
     fontWeight: '700',
   },
   reviewName: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     fontWeight: '700',
   },
   reviewMeta: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
   },
   reviewQuote: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     fontStyle: 'italic',
     lineHeight: 20,
@@ -613,14 +686,14 @@ export const ownerStyles = StyleSheet.create({
   // ---------- Modal ----------
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(2, 10, 50, 0.75)',
+    backgroundColor: p.ownerColors.modalOverlay,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
   modalCard: {
     width: '100%',
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
     borderRadius: 24,
     padding: 24,
     gap: 16,
@@ -630,25 +703,25 @@ export const ownerStyles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: c.danger,
+    backgroundColor: p.ownerColors.danger,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 20,
     fontWeight: '800',
     textAlign: 'center',
   },
   modalText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
   },
   modalStatsRow: {
     flexDirection: 'row',
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     borderRadius: 16,
     paddingVertical: 14,
     width: '100%',
@@ -659,12 +732,12 @@ export const ownerStyles = StyleSheet.create({
     gap: 2,
   },
   modalStatValue: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 20,
     fontWeight: '800',
   },
   modalStatLabel: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
   },
   modalDangerButton: {
@@ -672,13 +745,13 @@ export const ownerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.dangerSoft,
+    backgroundColor: p.ownerColors.dangerSoft,
     borderRadius: 9999,
     paddingVertical: 15,
     width: '100%',
   },
   modalDangerText: {
-    color: '#7F1D1D',
+    color: p.ownerColors.modalDangerText,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -686,11 +759,11 @@ export const ownerStyles = StyleSheet.create({
     paddingVertical: 14,
     width: '100%',
     alignItems: 'center',
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 9999,
   },
   modalCancelText: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -700,7 +773,7 @@ export const ownerStyles = StyleSheet.create({
     width: '100%',
     height: 220,
     borderRadius: 24,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
@@ -713,20 +786,20 @@ export const ownerStyles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 16,
     paddingVertical: 16,
     alignItems: 'center',
     gap: 4,
   },
   statCardLabel: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   statCardValue: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -737,7 +810,7 @@ export const ownerStyles = StyleSheet.create({
     gap: 12,
     padding: 16,
     paddingBottom: 28,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
 
   // ---------- Selección (crear evento) ----------
@@ -751,12 +824,12 @@ export const ownerStyles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 8,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxActive: {
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   selectedChipRow: {
     flexDirection: 'row',
@@ -772,19 +845,19 @@ export const ownerStyles = StyleSheet.create({
     borderRadius: 9999,
     // Texto `secondary` sobre `surfaceBright`: ~8:1. El par anterior
     // (`onSecondaryContainer` sobre `secondaryContainer`) daba ~3:1.
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     borderWidth: 1,
-    borderColor: c.secondary,
+    borderColor: p.ownerColors.secondary,
   },
   selectedChipText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 13,
     fontWeight: '600',
   },
 
   divider: {
     height: 0.5,
-    backgroundColor: c.ghostBorder,
+    backgroundColor: p.ownerColors.ghostBorder,
   },
 
   // ---------- Estados (carga / error / vacío) ----------
@@ -796,14 +869,22 @@ export const ownerStyles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 12,
   },
+  // Variante que llena el alto disponible (estados de pantalla completa).
+  centerBoxFill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    gap: 12,
+  },
   stateTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',
   },
   stateText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 19,
@@ -815,21 +896,21 @@ export const ownerStyles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
   },
   retryText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 13,
     fontWeight: '700',
   },
   errorBanner: {
-    backgroundColor: 'rgba(229, 57, 53, 0.12)',
+    backgroundColor: p.ownerColors.dangerTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   errorBannerText: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -840,12 +921,14 @@ export const ownerStyles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     borderRadius: 14,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     marginBottom: 16,
   },
   loadMoreText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 14,
     fontWeight: '700',
   },
 });
+
+export type OwnerStyles = ReturnType<typeof createOwnerStyles>;

@@ -3,13 +3,19 @@ import {
   View,
   FlatList,
   Pressable,
-  ActivityIndicator,
   TextInput,
   StyleSheet,
   AccessibilityInfo,
 } from 'react-native';
-import { Text } from '@stay/ui';
-import { containerStyles, homeStyles, colors, spacing, borderRadius, typography } from '@stay/styles';
+import { Text, Skeleton } from '@stay/ui';
+import {
+  createContainerStyles,
+  spacing,
+  borderRadius,
+  typography,
+  type Palette,
+} from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Search, RotateCcw, X, ChevronDown } from 'lucide-react-native';
@@ -37,6 +43,12 @@ function esTipo(v: unknown): v is TipoResultado {
 export default function ExploreScreen() {
   const params = useLocalSearchParams<{ q?: string; categoria?: string; tipo?: string }>();
   const usuario = useAuthStore((s) => s.usuario);
+
+  // Theming: paleta activa (claro/oscuro) como fuente de los colores.
+  const { palette } = useTheme();
+  const colors = palette.colors;
+  const containerStyles = useThemedStyles(createContainerStyles);
+  const styles = useThemedStyles(createExploreStyles);
 
   const [consulta, setConsulta] = useState(params.q ?? '');
   const [consultaDebounced, setConsultaDebounced] = useState(params.q ?? '');
@@ -114,9 +126,23 @@ export default function ExploreScreen() {
   if (busqueda.isLoading) {
     return (
       <SafeAreaView style={containerStyles.base}>
-        <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.stateText}>Cargando lugares y eventos...</Text>
+        <View style={styles.loadingWrap}>
+          <Text variant="title" accessibilityRole="header">
+            Explorar
+          </Text>
+          <View
+            style={styles.skeletonGrid}
+            accessibilityLabel="Cargando lugares y eventos"
+            accessibilityRole="progressbar"
+          >
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <View key={i} style={styles.skeletonCell}>
+                <Skeleton height={150} radius={borderRadius.lg} />
+                <Skeleton height={14} width="80%" />
+                <Skeleton height={12} width="55%" />
+              </View>
+            ))}
+          </View>
         </View>
       </SafeAreaView>
     );
@@ -140,7 +166,7 @@ export default function ExploreScreen() {
   }
 
   const cabecera = (
-    <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
+    <View style={styles.cabecera}>
       <Text variant="title" accessibilityRole="header">
         Explorar
       </Text>
@@ -192,7 +218,7 @@ export default function ExploreScreen() {
               hint={item.slug === slugCategoria ? 'Toca para quitar el filtro.' : undefined}
             />
           )}
-          contentContainerStyle={{ gap: spacing.sm }}
+          contentContainerStyle={styles.chipsRow}
           showsHorizontalScrollIndicator={false}
           initialNumToRender={6}
           windowSize={3}
@@ -225,8 +251,8 @@ export default function ExploreScreen() {
         keyExtractor={(item) => `${item.tipo}-${item.id}`}
         renderItem={renderItem}
         numColumns={2}
-        columnWrapperStyle={{ gap: spacing.lg }}
-        contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         refreshing={busqueda.isRefetching}
         onRefresh={busqueda.refetch}
@@ -251,7 +277,7 @@ export default function ExploreScreen() {
           ) : null
         }
         ListEmptyComponent={
-          <View style={{ paddingVertical: 48, alignItems: 'center', gap: spacing.md }}>
+          <View style={styles.emptyWrap}>
             <Text style={styles.stateText}>
               {consultaDebounced.trim()
                 ? `No encontramos resultados para «${consultaDebounced.trim()}».`
@@ -276,91 +302,129 @@ export default function ExploreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  celda: {
-    flex: 1,
-    width: undefined,
-    // Si la última fila tiene una sola tarjeta, no se estira a todo el ancho.
-    maxWidth: '48%',
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: '#ffffff10',
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    minHeight: 48,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.text.primary,
-    fontSize: typography.fontSize.md,
-    paddingVertical: spacing.sm,
-  },
-  segmentos: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  segmento: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: borderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffffff10',
-  },
-  segmentoActivo: {
-    backgroundColor: colors.primary,
-  },
-  segmentoTexto: {
-    color: colors.text.primary,
-    fontWeight: typography.fontWeight.semiBold,
-  },
-  segmentoTextoActivo: {
-    color: colors.text.secondary,
-  },
-  nota: {
-    color: colors.text.tertiary,
-    fontSize: typography.fontSize.xs,
-  },
-  recuento: {
-    ...homeStyles.sectionLink,
-  },
-  centerBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    gap: spacing.md,
-  },
-  stateText: {
-    color: colors.text.tertiary,
-    textAlign: 'center',
-  },
-  retryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    minHeight: 44,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  retryText: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  masButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: 48,
-    marginTop: spacing.md,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-});
+// Estilos derivados de la paleta activa (reaccionan al modo claro/oscuro).
+const createExploreStyles = (p: Palette) =>
+  StyleSheet.create({
+    cabecera: {
+      gap: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    chipsRow: {
+      gap: spacing.sm,
+    },
+    columnWrapper: {
+      gap: spacing.lg,
+    },
+    listContent: {
+      padding: spacing.xl,
+      gap: spacing.lg,
+    },
+    emptyWrap: {
+      paddingVertical: 48,
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    loadingWrap: {
+      flex: 1,
+      padding: spacing.xl,
+      gap: spacing.lg,
+    },
+    skeletonGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.lg,
+    },
+    skeletonCell: {
+      flexBasis: '47%',
+      flexGrow: 1,
+      gap: spacing.sm,
+    },
+    celda: {
+      flex: 1,
+      width: undefined,
+      // Si la última fila tiene una sola tarjeta, no se estira a todo el ancho.
+      maxWidth: '48%',
+    },
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: p.colors.surfaceOpacity,
+      borderRadius: borderRadius.lg,
+      paddingHorizontal: spacing.md,
+      minHeight: 48,
+    },
+    searchInput: {
+      flex: 1,
+      color: p.colors.text.primary,
+      fontSize: typography.fontSize.md,
+      paddingVertical: spacing.sm,
+    },
+    segmentos: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    segmento: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: borderRadius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: p.colors.surfaceOpacity,
+    },
+    segmentoActivo: {
+      backgroundColor: p.colors.primary,
+    },
+    segmentoTexto: {
+      color: p.colors.text.primary,
+      fontWeight: typography.fontWeight.semiBold,
+    },
+    segmentoTextoActivo: {
+      color: p.colors.text.secondary,
+    },
+    nota: {
+      color: p.colors.text.tertiary,
+      fontSize: typography.fontSize.xs,
+    },
+    recuento: {
+      fontSize: typography.fontSize.sm,
+      color: p.colors.primary,
+      fontWeight: typography.fontWeight.medium,
+    },
+    centerBox: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xl,
+      gap: spacing.md,
+    },
+    stateText: {
+      color: p.colors.text.tertiary,
+      textAlign: 'center',
+    },
+    retryButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      minHeight: 44,
+      borderRadius: borderRadius.full,
+      borderWidth: 1,
+      borderColor: p.colors.primary,
+    },
+    retryText: {
+      color: p.colors.primary,
+      fontWeight: '700',
+    },
+    masButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      minHeight: 48,
+      marginTop: spacing.md,
+      borderRadius: borderRadius.full,
+      borderWidth: 1,
+      borderColor: p.colors.primary,
+    },
+  });

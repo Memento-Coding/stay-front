@@ -1,22 +1,24 @@
 import { Tabs } from 'expo-router';
 import { Home, Compass, Luggage, User } from 'lucide-react-native';
-import { colors } from '@stay/styles';
+import { useTheme } from '@stay/theme';
 
 export default function TabsLayout() {
+  const { palette } = useTheme();
   return (
     <Tabs
+      id={undefined}
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
+          backgroundColor: palette.colors.background,
+          borderTopColor: palette.colors.border,
           borderTopWidth: 0.5,
           height: 80,
           paddingBottom: 20,
           paddingTop: 10,
         },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.text.tertiary,
+        tabBarActiveTintColor: palette.colors.primary,
+        tabBarInactiveTintColor: palette.colors.text.tertiary,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '500',

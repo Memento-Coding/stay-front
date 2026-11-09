@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, type StyleProp, type ImageStyle, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Building2, PartyPopper } from 'lucide-react-native';
-import { colors } from '@stay/styles';
+import { useTheme } from '@stay/theme';
 
 type Tipo = 'lugar' | 'evento';
 
@@ -51,6 +51,7 @@ interface ImagenConRespaldoProps {
  * paso cubre la falta de red, en la que también fallaría la genérica.
  */
 export function ImagenConRespaldo({ uri, id, tipo, style, accessibilityLabel }: ImagenConRespaldoProps) {
+  const { palette } = useTheme();
   const [intento, setIntento] = useState(0);
   const fuentes = [uri, imagenRespaldo(tipo, id)].filter((u): u is string => Boolean(u));
   const fuente = fuentes[intento];
@@ -59,13 +60,16 @@ export function ImagenConRespaldo({ uri, id, tipo, style, accessibilityLabel }: 
     const Icono = tipo === 'evento' ? PartyPopper : Building2;
     return (
       <View
-        style={[style as StyleProp<ViewStyle>, { backgroundColor: '#ffffff10', alignItems: 'center', justifyContent: 'center' }]}
+        style={[
+          style as StyleProp<ViewStyle>,
+          { backgroundColor: palette.colors.surfaceTint, alignItems: 'center', justifyContent: 'center' },
+        ]}
         accessible={Boolean(accessibilityLabel)}
         accessibilityRole={accessibilityLabel ? 'image' : undefined}
         accessibilityLabel={accessibilityLabel}
         importantForAccessibility={accessibilityLabel ? 'auto' : 'no-hide-descendants'}
       >
-        <Icono size={28} color={colors.text.tertiary} />
+        <Icono size={28} color={palette.colors.text.tertiary} />
       </View>
     );
   }
@@ -73,7 +77,7 @@ export function ImagenConRespaldo({ uri, id, tipo, style, accessibilityLabel }: 
   return (
     <Image
       source={{ uri: fuente }}
-      style={[style, { backgroundColor: '#ffffff10' }]}
+      style={[style, { backgroundColor: palette.colors.surfaceTint }]}
       contentFit="cover"
       transition={200}
       cachePolicy="memory-disk"

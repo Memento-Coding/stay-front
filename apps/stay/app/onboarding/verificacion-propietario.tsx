@@ -11,7 +11,12 @@ import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { Text } from '@stay/ui';
-import { onboardingRolStyles as s, ownerColors as c } from '@stay/styles';
+import {
+  createOnboardingRolStyles,
+  type OnboardingRolStyles,
+  type OwnerColors,
+} from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   ArrowRight,
@@ -65,6 +70,9 @@ type ArchivoElegido = {
 
 export default function VerificacionPropietarioScreen() {
   const router = useRouter();
+  const s = useThemedStyles(createOnboardingRolStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const usuario = useAuthStore((st) => st.usuario);
   const hydrated = useAuthStore((st) => st.hydrated);
   const isAuthenticated = useAuthStore((st) => st.isAuthenticated);
@@ -175,6 +183,8 @@ export default function VerificacionPropietarioScreen() {
 
         {/* NIT */}
         <DocumentField
+          styles={s}
+          colors={c}
           tipo="nit"
           icon={<FileText size={22} color={c.primary} />}
           titulo="NIT (documento)"
@@ -191,6 +201,8 @@ export default function VerificacionPropietarioScreen() {
 
         {/* Cédula */}
         <DocumentField
+          styles={s}
+          colors={c}
           tipo="cedula"
           icon={<IdCard size={22} color={c.primary} />}
           titulo="Cédula del propietario"
@@ -317,6 +329,8 @@ async function resolverWebFile(
 type UploadMutation = ReturnType<typeof useUploadDocumentoMutation>;
 
 function DocumentField({
+  styles: s,
+  colors: c,
   tipo,
   icon,
   titulo,
@@ -330,6 +344,8 @@ function DocumentField({
   onDone,
   onReset,
 }: {
+  styles: OnboardingRolStyles;
+  colors: OwnerColors;
   tipo: TipoDocumento;
   icon: React.ReactNode;
   titulo: string;

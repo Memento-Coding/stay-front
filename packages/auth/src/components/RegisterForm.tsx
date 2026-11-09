@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock, User } from 'lucide-react-native';
-import { textStyles, authStyles } from '@stay/styles';
+import { createTextStyles, createAuthStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -29,6 +30,9 @@ export function RegisterForm({
   googleLoading = false,
   errorMessage,
 }: RegisterFormProps) {
+  const textStyles = useThemedStyles(createTextStyles);
+  const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -115,7 +119,10 @@ export function RegisterForm({
 
       {/* Error de la API */}
       {errorMessage ? (
-        <Text variant="caption" style={{ color: '#ff5a5f', textAlign: 'center' }}>
+        <Text
+          variant="caption"
+          style={{ color: palette.colors.dangerAccent, textAlign: 'center' }}
+        >
           {errorMessage}
         </Text>
       ) : null}
@@ -136,7 +143,10 @@ export function RegisterForm({
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
         <Text variant="body" style={textStyles.title}>
           ¿Ya tienes una cuenta?{' '}
-          <Text style={textStyles.base} onPress={onLoginPress}>
+          <Text
+            style={[textStyles.base, { fontWeight: '700' }]}
+            onPress={onLoginPress}
+          >
             Inicia sesión
           </Text>
         </Text>

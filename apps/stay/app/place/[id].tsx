@@ -3,15 +3,15 @@ import {
   View,
   ScrollView,
   Pressable,
-  ActivityIndicator,
   Linking,
   Share,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Text, Button } from '@stay/ui';
+import { Text, Button, Skeleton } from '@stay/ui';
 import type { ScrollViewInstance } from 'react-native';
-import { placeDetailStyles, colors } from '@stay/styles';
+import { createPlaceDetailStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Star, MessageSquare, Share2 } from 'lucide-react-native';
@@ -26,6 +26,8 @@ const CIUDAD = 'Tuluá, Valle del Cauca';
 export default function PlaceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
+  const { palette } = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const resenasY = useRef(0);
 
@@ -34,24 +36,30 @@ export default function PlaceDetailScreen() {
   if (isLoading) {
     return (
       <View
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center' }]}
+        style={placeDetailStyles.container}
         accessible
         accessibilityLabel="Cargando el lugar"
+        accessibilityRole="progressbar"
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <Skeleton height={260} radius={0} />
+        <View style={placeDetailStyles.loadingContent}>
+          <Skeleton height={14} width="30%" />
+          <Skeleton height={26} width="75%" />
+          <Skeleton height={14} width="45%" />
+          <Skeleton height={100} width="100%" />
+          <Skeleton height={120} width="100%" />
+        </View>
       </View>
     );
   }
 
   if (isError || !propiedad) {
     return (
-      <SafeAreaView
-        style={[placeDetailStyles.container, { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, gap: 16 }]}
-      >
+      <SafeAreaView style={[placeDetailStyles.container, placeDetailStyles.centerState]}>
         <Text style={placeDetailStyles.placeTitle} accessibilityRole="header">
           Lugar no disponible
         </Text>
-        <Text style={{ color: colors.text.tertiary, textAlign: 'center' }}>
+        <Text style={placeDetailStyles.stateMessage}>
           {isError ? 'No pudimos cargar este lugar.' : 'No encontramos el lugar solicitado.'}
         </Text>
         {isError ? <Button onPress={() => refetch()}>REINTENTAR</Button> : null}
@@ -97,7 +105,7 @@ export default function PlaceDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Volver"
             >
-              <ChevronLeft size={22} color={colors.text.primary} />
+              <ChevronLeft size={22} color={palette.colors.text.primary} />
             </Pressable>
           </SafeAreaView>
         </View>
@@ -119,7 +127,7 @@ export default function PlaceDetailScreen() {
           </Text>
 
           <View style={placeDetailStyles.metaRow} accessible accessibilityLabel={valoracion}>
-            <Star size={14} color={colors.secondary} fill={colors.secondary} />
+            <Star size={14} color={palette.colors.secondary} fill={palette.colors.secondary} />
             <Text style={placeDetailStyles.ratingText}>{reviewCount > 0 ? averageRating.toFixed(1) : '—'}</Text>
             <View style={placeDetailStyles.metaDot} />
             <Text style={placeDetailStyles.metaText}>
@@ -135,7 +143,7 @@ export default function PlaceDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ir a las opiniones"
             >
-              <MessageSquare size={20} color={colors.text.tertiary} />
+              <MessageSquare size={20} color={palette.colors.text.tertiary} />
               <Text style={placeDetailStyles.tabItemText}>Opiniones</Text>
             </Pressable>
             <Pressable
@@ -144,7 +152,7 @@ export default function PlaceDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Compartir ${propiedad.nombre}`}
             >
-              <Share2 size={20} color={colors.text.tertiary} />
+              <Share2 size={20} color={palette.colors.text.tertiary} />
               <Text style={placeDetailStyles.tabItemText}>Compartir</Text>
             </Pressable>
           </View>

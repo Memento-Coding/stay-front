@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,11 +7,12 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para la pantalla principal (Home/Explorar)
  */
-export const homeStyles = StyleSheet.create({
+export const createHomeStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal con scroll
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Contenido scrolleable con padding
@@ -37,21 +38,21 @@ export const homeStyles = StyleSheet.create({
   headerLogo: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   headerAvatar: {
     width: 36,
     height: 36,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   // Greeting / Welcome text
   greeting: {
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginTop: spacing.lg,
   },
 
@@ -67,12 +68,12 @@ export const homeStyles = StyleSheet.create({
   sectionTitle: {
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   sectionLink: {
     fontSize: typography.fontSize.sm,
-    color: colors.primary,
+    color: p.colors.primary,
     fontWeight: typography.fontWeight.medium,
   },
 
@@ -97,17 +98,17 @@ export const homeStyles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.full,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
   },
 
   categoryChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: p.colors.primary,
+    borderColor: p.colors.primary,
   },
 
   categoryChipText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     fontWeight: typography.fontWeight.medium,
   },
 
@@ -133,7 +134,7 @@ export const homeStyles = StyleSheet.create({
     position: 'absolute',
     top: spacing.sm,
     left: spacing.sm,
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
@@ -142,19 +143,19 @@ export const homeStyles = StyleSheet.create({
   eventCardBadgeText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.secondary,
+    color: p.colors.text.secondary,
   },
 
   eventCardTitle: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginTop: spacing.sm,
   },
 
   eventCardLocation: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginTop: spacing.xs,
   },
 
@@ -187,7 +188,7 @@ export const homeStyles = StyleSheet.create({
   },
 
   promoCardBadge: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
     alignSelf: 'flex-start',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
@@ -198,18 +199,18 @@ export const homeStyles = StyleSheet.create({
   promoCardBadgeText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.secondary,
+    color: p.colors.text.secondary,
   },
 
   promoCardDiscount: {
     fontSize: typography.fontSize.xxl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   promoCardDescription: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginTop: spacing.xs,
   },
 
@@ -234,13 +235,54 @@ export const homeStyles = StyleSheet.create({
   experienceCardTitle: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginTop: spacing.sm,
   },
 
   experienceCardSubtitle: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginTop: spacing.xs,
   },
-});
+
+  // Buscador (migrado desde el StyleSheet local de la pantalla a la factory
+  // para que responda al modo claro/oscuro — antes usaba literales estáticos).
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: p.colors.surfaceTint,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.md,
+    minHeight: 48,
+  },
+
+  searchInput: {
+    flex: 1,
+    color: p.colors.text.primary,
+    fontSize: typography.fontSize.md,
+    paddingVertical: spacing.sm,
+  },
+
+  // Fila de reintento (estado de error de una sección).
+  retry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+  },
+
+  // Grilla de alojamientos destacados (2 columnas).
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+
+  gridItem: {
+    flexBasis: '47%',
+    flexGrow: 1,
+  },
+  });
+
+export type HomeStyles = ReturnType<typeof createHomeStyles>;

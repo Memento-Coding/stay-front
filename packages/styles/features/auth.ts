@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,19 +7,20 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para las pantallas de autenticación (login/register/recovery)
  */
-export const authStyles = StyleSheet.create({
+export const createAuthStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal de las vistas de auth
   container: {
     flex: 1,
     paddingHorizontal: 24,
     justifyContent: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Container scrollable para vistas más largas
   scrollContainer: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   scrollContent: {
@@ -40,7 +41,7 @@ export const authStyles = StyleSheet.create({
     height: 36,
     borderRadius: borderRadius.full,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -50,7 +51,7 @@ export const authStyles = StyleSheet.create({
     textAlign: 'center',
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginRight: 36,
   },
 
@@ -58,14 +59,14 @@ export const authStyles = StyleSheet.create({
   title: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
 
   subtitle: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     textAlign: 'center',
     marginBottom: spacing.xxxl,
     lineHeight: 20,
@@ -79,7 +80,7 @@ export const authStyles = StyleSheet.create({
   inputLabel: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.primary,
+    color: p.colors.primary,
     letterSpacing: 0.5,
     marginBottom: spacing.sm,
   },
@@ -88,21 +89,21 @@ export const authStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
     borderRadius: borderRadius.lg,
     paddingHorizontal: spacing.lg,
     height: 52,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   inputWrapperFocused: {
-    borderColor: colors.primary,
+    borderColor: p.colors.primary,
   },
 
   inputField: {
     flex: 1,
     fontSize: typography.fontSize.md,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   inputIcon: {
@@ -111,7 +112,7 @@ export const authStyles = StyleSheet.create({
 
   inputHelper: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginTop: spacing.sm,
   },
 
@@ -124,7 +125,7 @@ export const authStyles = StyleSheet.create({
   forgotLinkText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: colors.tertiary,
+    color: p.colors.tertiary,
   },
 
   // Primary button container
@@ -144,19 +145,19 @@ export const authStyles = StyleSheet.create({
 
   bottomLinkText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   bottomLinkAction: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
-    color: colors.tertiary,
+    color: p.colors.tertiary,
   },
 
   // Or connect divider
   dividerText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     textAlign: 'center',
     marginBottom: spacing.xl,
   },
@@ -181,7 +182,7 @@ export const authStyles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: borderRadius.xl,
-    backgroundColor: colors.surfaceOpacity,
+    backgroundColor: p.colors.surfaceOpacity,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
@@ -200,25 +201,25 @@ export const authStyles = StyleSheet.create({
     width: 48,
     height: 56,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
     borderRadius: borderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   otpBoxFocused: {
-    borderColor: colors.primary,
+    borderColor: p.colors.primary,
   },
 
   otpBoxFilled: {
-    borderColor: colors.secondary,
+    borderColor: p.colors.secondary,
   },
 
   otpText: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   // Resend timer
@@ -230,13 +231,13 @@ export const authStyles = StyleSheet.create({
   resendText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.secondary,
+    color: p.colors.secondary,
     marginBottom: spacing.sm,
   },
 
   resendHint: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -256,7 +257,7 @@ export const authStyles = StyleSheet.create({
 
   strengthLabel: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     fontWeight: typography.fontWeight.medium,
   },
 
@@ -275,23 +276,23 @@ export const authStyles = StyleSheet.create({
     flex: 1,
     height: 4,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.border,
+    backgroundColor: p.colors.border,
   },
 
   strengthBarActive: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   strengthBarWeak: {
-    backgroundColor: colors.error,
+    backgroundColor: p.colors.error,
   },
 
   strengthBarMedium: {
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
   },
 
   strengthBarStrong: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   // Validation checks
@@ -304,16 +305,16 @@ export const authStyles = StyleSheet.create({
 
   validationText: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   validationTextValid: {
-    color: colors.tertiary,
+    color: p.colors.tertiary,
   },
 
   // Botón de login específico
   btnLogin: {
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
   },
 
   // Center content for forgot password
@@ -329,7 +330,9 @@ export const authStyles = StyleSheet.create({
 
   backToLoginText: {
     fontSize: typography.fontSize.sm,
-    color: colors.primary,
+    color: p.colors.primary,
     fontWeight: typography.fontWeight.medium,
   },
 });
+
+export type AuthStyles = ReturnType<typeof createAuthStyles>;

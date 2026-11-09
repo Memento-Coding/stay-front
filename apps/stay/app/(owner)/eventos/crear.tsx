@@ -13,7 +13,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
 import type { TextInputInstance } from 'react-native';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { useEvento, useUpdateEvento } from '@stay/api';
 import type { UpdateEventoRequest } from '@stay/api';
 import {
@@ -71,6 +72,9 @@ function desdeCampos(fecha: string, hora: string): Date | null {
 
 export default function FormularioEvento() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id, id_propiedad } = useLocalSearchParams<{ id?: string; id_propiedad?: string }>();
   const editando = Boolean(id);
 
@@ -288,7 +292,7 @@ export default function FormularioEvento() {
           <View style={[s.heroBanner, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
             <View style={{ gap: 4, flex: 1 }}>
               <Text style={s.eyebrow}>Gestión de experiencias</Text>
-              <Text style={[s.displayTitle, { fontSize: 22 }]} accessibilityRole="header">
+              <Text style={s.displayTitle} accessibilityRole="header">
                 {editando ? 'Actualiza tu Evento' : 'Detalles de la Celebración'}
               </Text>
             </View>

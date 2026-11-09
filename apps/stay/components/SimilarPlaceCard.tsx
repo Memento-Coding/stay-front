@@ -1,6 +1,7 @@
 import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { placeDetailStyles } from '@stay/styles';
+import { createPlaceDetailStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 
 type SimilarPlaceCardProps = {
   name: string;
@@ -9,6 +10,7 @@ type SimilarPlaceCardProps = {
 };
 
 export default function SimilarPlaceCard({ name, image, onPress }: SimilarPlaceCardProps) {
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
   return (
     <Pressable style={placeDetailStyles.similarCard} onPress={onPress}>
       <Image source={image} style={placeDetailStyles.similarCardImage} resizeMode="cover" />

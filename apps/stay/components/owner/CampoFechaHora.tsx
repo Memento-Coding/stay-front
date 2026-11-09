@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, Pressable, TextInput, Platform } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Calendar, Clock } from 'lucide-react-native';
 import { decorativo, etiquetaCampo } from '../../utils/owner/a11y';
 
@@ -84,6 +85,9 @@ export function CampoFechaHora({
   sugerencia,
   minimo,
 }: CampoFechaHoraProps) {
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette, scheme } = useTheme();
+  const c = palette.ownerColors;
   // Solo iOS: el selector se despliega bajo el campo. Android usa su diálogo.
   const [abierto, setAbierto] = useState<Modo | null>(null);
   const valor = aDate(fecha, hora, sugerencia);
@@ -215,7 +219,7 @@ export function CampoFechaHora({
             mode={abierto}
             display={abierto === 'date' ? 'inline' : 'spinner'}
             locale="es-CO"
-            themeVariant="dark"
+            themeVariant={scheme}
             accentColor={c.secondary}
             textColor={c.onSurface}
             minimumDate={abierto === 'date' ? minimo : undefined}

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text } from '@stay/ui';
-import { authStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createAuthStyles, type AuthStyles, type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Check } from 'lucide-react-native';
 
 type PasswordStrengthMeterProps = {
@@ -23,7 +23,7 @@ function getStrength(password: string): { level: StrengthLevel; label: string; b
   return { level: 'very-strong', label: 'Muy fuerte', bars: 4 };
 }
 
-function getBarStyle(level: StrengthLevel) {
+function getBarStyle(authStyles: AuthStyles, level: StrengthLevel) {
   switch (level) {
     case 'weak':
       return authStyles.strengthBarWeak;
@@ -36,7 +36,7 @@ function getBarStyle(level: StrengthLevel) {
   }
 }
 
-function getStrengthColor(level: StrengthLevel): string {
+function getStrengthColor(colors: Palette['colors'], level: StrengthLevel): string {
   switch (level) {
     case 'weak':
       return colors.error;
@@ -50,8 +50,10 @@ function getStrengthColor(level: StrengthLevel): string {
 }
 
 export default function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) {
+  const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const { level, label, bars } = getStrength(password);
-  const strengthColor = getStrengthColor(level);
+  const strengthColor = getStrengthColor(palette.colors, level);
 
   const hasMinLength = password.length >= 8;
   const hasSymbolOrNumber = /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password);
@@ -71,7 +73,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
             key={index}
             style={[
               authStyles.strengthBar,
-              index < bars && getBarStyle(level),
+              index < bars && getBarStyle(authStyles, level),
             ]}
           />
         ))}
@@ -79,7 +81,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
 
       {/* Validation checks */}
       <View style={authStyles.validationRow}>
-        <Check size={14} color={hasMinLength ? colors.tertiary : colors.text.tertiary} />
+        <Check size={14} color={hasMinLength ? palette.colors.tertiary : palette.colors.text.tertiary} />
         <Text
           style={[
             authStyles.validationText,
@@ -90,7 +92,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
         </Text>
       </View>
       <View style={authStyles.validationRow}>
-        <Check size={14} color={hasSymbolOrNumber ? colors.tertiary : colors.text.tertiary} />
+        <Check size={14} color={hasSymbolOrNumber ? palette.colors.tertiary : palette.colors.text.tertiary} />
         <Text
           style={[
             authStyles.validationText,

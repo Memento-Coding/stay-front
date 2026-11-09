@@ -1,25 +1,33 @@
 import { Tabs } from 'expo-router';
-import { LayoutDashboard, Building2, CalendarDays, Star } from 'lucide-react-native';
-import { ownerColors } from '@stay/styles';
+import { LayoutDashboard, Building2, CalendarDays, Star, User } from 'lucide-react-native';
+import { useTheme } from '@stay/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function OwnerTabsLayout() {
+  const { palette } = useTheme();
+  const insets = useSafeAreaInsets();
+  const barHeight = 64 + insets.bottom;
   return (
     <Tabs
+      id={undefined}
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: ownerColors.surface,
-          borderTopColor: ownerColors.ghostBorder,
+          backgroundColor: palette.ownerColors.surface,
+          borderTopColor: palette.ownerColors.ghostBorder,
           borderTopWidth: 0.5,
-          height: 84,
-          paddingBottom: 22,
+          height: barHeight,
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 10,
           paddingTop: 10,
         },
-        tabBarActiveTintColor: ownerColors.primary,
-        tabBarInactiveTintColor: ownerColors.onSurfaceVariant,
+        tabBarActiveTintColor: palette.ownerColors.primary,
+        tabBarInactiveTintColor: palette.ownerColors.onSurfaceVariant,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '500',
+        },
+        tabBarItemStyle: {
+          paddingVertical: 4,
         },
       }}
     >
@@ -49,6 +57,13 @@ export default function OwnerTabsLayout() {
         options={{
           title: 'Reseñas',
           tabBarIcon: ({ color, size }) => <Star size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />
     </Tabs>

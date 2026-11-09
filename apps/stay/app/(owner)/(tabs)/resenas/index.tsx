@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
-  Image,
   Pressable,
   TextInput,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, FotoFondo } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Search,
   SearchCheck,
@@ -30,6 +30,9 @@ import { reviews } from '../../../../utils/owner/mockData';
 
 export default function OwnerResenas() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const [tab, setTab] = useState<'general' | 'mias'>('general');
   const [query, setQuery] = useState('');
   const [sub, setSub] = useState(0);
@@ -74,8 +77,8 @@ export default function OwnerResenas() {
   if (isLoading) {
     return (
       <SafeAreaView style={s.screen} edges={['top']}>
-        <OwnerHeader title="Calificaciones Perfil" />
-        <View style={s.centerBox}>
+        <OwnerHeader title="Calificaciones" />
+        <View style={s.centerBoxFill}>
           <ActivityIndicator color={c.secondary} />
           <Text style={s.stateText}>Cargando tus calificaciones...</Text>
         </View>
@@ -86,8 +89,8 @@ export default function OwnerResenas() {
   if (isError) {
     return (
       <SafeAreaView style={s.screen} edges={['top']}>
-        <OwnerHeader title="Calificaciones Perfil" />
-        <View style={s.centerBox}>
+        <OwnerHeader title="Calificaciones" />
+        <View style={s.centerBoxFill}>
           <Text style={s.stateTitle}>No pudimos cargar tus calificaciones</Text>
           <Text style={s.stateText}>Revisa tu conexión e inténtalo de nuevo.</Text>
           <Pressable style={s.retryButton} onPress={refetch}>
@@ -106,7 +109,7 @@ export default function OwnerResenas() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <OwnerHeader title="Calificaciones Perfil" />
+        <OwnerHeader title="Calificaciones" />
 
         {/* Tabs principales */}
         <View style={s.ctaRow}>
@@ -131,39 +134,41 @@ export default function OwnerResenas() {
             {/* Búsqueda rápida */}
             <View style={s.cardLow}>
               <Text style={s.eyebrow}>Búsqueda rápida</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Search size={20} color={c.secondary} />
+              <View style={s.searchBar}>
+                <Search size={18} color={c.onSurfaceVariant} />
                 <TextInput
-                  style={[s.inputText, { fontSize: 20, fontWeight: '700' }]}
+                  style={s.searchInput}
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="Buscar..."
+                  placeholder="Buscar propiedad o evento..."
                   placeholderTextColor={c.onSurfaceVariant}
                 />
-                <Pressable onPress={() => setQuery('')} style={s.iconButton}>
-                  <X size={16} color={c.onSurfaceVariant} />
-                </Pressable>
+                {query ? (
+                  <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                    <X size={18} color={c.onSurfaceVariant} />
+                  </Pressable>
+                ) : null}
               </View>
             </View>
 
             {/* Sub-filtros */}
-            <View style={s.filterRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRow}>
               {SUB.map((f, i) => (
                 <Pressable key={f} style={[s.filterChip, sub === i && s.filterChipActive]} onPress={() => setSub(i)}>
                   <Text style={sub === i ? s.filterChipTextActive : s.filterChipText}>{f}</Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollView>
 
             {/* Propiedades encontradas */}
             {mostrarProps ? (
               <>
                 <View style={s.sectionHeaderRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={[s.sectionHeaderTitle, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <Building2 size={16} color={c.secondary} />
-                    <Text style={[s.eyebrow, { fontSize: 14 }]}>Propiedades encontradas</Text>
+                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>Propiedades encontradas</Text>
                   </View>
-                  <Text style={s.metaText}>
+                  <Text style={[s.metaText, s.sectionHeaderCount]} numberOfLines={1}>
                     {propsEncontradas.length === 1
                       ? '1 coincidencia'
                       : `${propsEncontradas.length} coincidencias`}
@@ -183,7 +188,13 @@ export default function OwnerResenas() {
                         router.push({ pathname: '/(owner)/propiedades/[id]', params: { id: prop.id } })
                       }
                     >
-                      <Image source={{ uri: prop.imagen }} style={{ width: 90, height: 90, borderRadius: 14 }} />
+                      <FotoFondo
+                        uri={prop.imagen}
+                        icono={Building2}
+                        scrim={false}
+                        recyclingKey={prop.id}
+                        style={s.cardMediaRow}
+                      />
                       <View style={{ flex: 1, gap: 4 }}>
                         <View style={s.sectionHeaderRow}>
                           <View style={s.badgeSuccess}>
@@ -191,10 +202,10 @@ export default function OwnerResenas() {
                           </View>
                           <ChevronRight size={18} color={c.onSurfaceVariant} />
                         </View>
-                        <Text style={s.propertyTitle}>{prop.nombre}</Text>
+                        <Text style={s.propertyTitle} numberOfLines={1}>{prop.nombre}</Text>
                         <View style={s.metaRow}>
                           <MapPin size={13} color={c.onSurfaceVariant} />
-                          <Text style={s.metaText}>{prop.direccion}</Text>
+                          <Text style={s.metaText} numberOfLines={1}>{prop.direccion}</Text>
                         </View>
                         <View style={s.metaRow}>
                           <View style={s.chip}>
@@ -216,11 +227,11 @@ export default function OwnerResenas() {
             {mostrarEventos ? (
               <>
                 <View style={s.sectionHeaderRow}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={[s.sectionHeaderTitle, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <PartyPopper size={16} color={c.secondary} />
-                    <Text style={[s.eyebrow, { fontSize: 14 }]}>Eventos asociados</Text>
+                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>Eventos asociados</Text>
                   </View>
-                  <Text style={s.metaText}>
+                  <Text style={[s.metaText, s.sectionHeaderCount]} numberOfLines={1}>
                     {eventosEncontrados.length === 1
                       ? '1 coincidencia'
                       : `${eventosEncontrados.length} coincidencias`}

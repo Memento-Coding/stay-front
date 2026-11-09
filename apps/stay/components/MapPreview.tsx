@@ -1,6 +1,7 @@
 import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
-import { placeDetailStyles } from '@stay/styles';
+import { createPlaceDetailStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 
 type MapPreviewProps = {
   /** Opcional: sin clave de Google Static Maps no hay imagen que mostrar. */
@@ -12,6 +13,7 @@ type MapPreviewProps = {
 };
 
 export default function MapPreview({ mapImage, address, city, linkText, onPressLink }: MapPreviewProps) {
+  const placeDetailStyles = useThemedStyles(createPlaceDetailStyles);
   return (
     <View style={placeDetailStyles.mapCard}>
       {mapImage ? (

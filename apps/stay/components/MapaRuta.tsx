@@ -1,7 +1,16 @@
 import { useRef, useMemo, useEffect } from 'react';
+import type { ComponentType, Ref } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { WebView } from 'react-native-webview';
-import { colors } from '@stay/styles';
+import { WebView as RNWebView, type WebViewProps } from 'react-native-webview';
+import { type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
+
+// react-native-webview@14 declara overloads incompatibles con los tipos de
+// React 19 (las props resuelven a `undefined`). El runtime es correcto; solo
+// re-tipamos el componente para que el JSX compile.
+const WebView = RNWebView as unknown as ComponentType<
+  WebViewProps & { ref?: Ref<RNWebView> }
+>;
 import type { Parada } from '../utils/agente/api';
 
 type MapaRutaProps = {
@@ -29,7 +38,9 @@ export default function MapaRuta({
   onSelectParada,
   height = 260,
 }: MapaRutaProps) {
-  const webRef = useRef<WebView>(null);
+  const webRef = useRef<RNWebView>(null);
+  const styles = useThemedStyles(createStyles);
+  const { palette } = useTheme();
 
   // Solo paradas con coordenadas válidas.
   const puntos = useMemo(
@@ -46,8 +57,14 @@ export default function MapaRuta({
   );
 
   const html = useMemo(
-    () => construirHtml(inicio, puntos),
-    [inicio, puntos]
+    () =>
+      construirHtml(inicio, puntos, {
+        bg: palette.colors.background,
+        tertiary: palette.colors.tertiary,
+        primary: palette.colors.primary,
+        warning: palette.colors.warning,
+      }),
+    [inicio, puntos, palette]
   );
 
   // Cuando cambia la parada activa desde RN, avisar al mapa.
@@ -86,13 +103,12 @@ export default function MapaRuta({
 // ---------------------------------------------------------------------
 function construirHtml(
   inicio: { lat: number; lon: number },
-  puntos: { orden: number; nombre: string; lat: number; lon: number }[]
+  puntos: { orden: number; nombre: string; lat: number; lon: number }[],
+  tema: { bg: string; tertiary: string; primary: string; warning: string }
 ): string {
   const puntosJson = JSON.stringify(puntos);
   const inicioJson = JSON.stringify(inicio);
-  const primary = colors.primary;
-  const tertiary = colors.tertiary;
-  const bg = colors.background;
+  const { bg, tertiary, primary, warning } = tema;
 
   return `<!DOCTYPE html>
 <html>
@@ -107,14 +123,16 @@ function construirHtml(
       display:flex; align-items:center; justify-content:center;
       width:30px; height:30px; border-radius:50% 50% 50% 0;
       transform: rotate(-45deg);
+      /* pin label — fixed white for contrast over colored pin backgrounds */
       color:#fff; font-weight:800; font-size:13px;
       box-shadow:0 2px 6px rgba(0,0,0,0.4);
+      /* pin label — fixed white for contrast over colored pin backgrounds */
       border:2px solid #fff;
     }
     .pin span { transform: rotate(45deg); }
     .pin-start { background:${tertiary}; }
     .pin-stop { background:${primary}; }
-    .pin-active { background:#FFB300; transform: rotate(-45deg) scale(1.25); z-index:1000; }
+    .pin-active { background:${warning}; transform: rotate(-45deg) scale(1.25); z-index:1000; }
     .leaflet-popup-content { font-weight:600; }
   </style>
 </head>
@@ -214,12 +232,13 @@ function construirHtml(
 </html>`;
 }
 
-const styles = StyleSheet.create({
-  wrapper: {
-    borderRadius: 18,
-    overflow: 'hidden',
-    marginBottom: 20,
-    backgroundColor: '#ffffff10',
-  },
-  web: { flex: 1, backgroundColor: 'transparent' },
-});
+const createStyles = (p: Palette) =>
+  StyleSheet.create({
+    wrapper: {
+      borderRadius: 18,
+      overflow: 'hidden',
+      marginBottom: 20,
+      backgroundColor: p.colors.surfaceTint,
+    },
+    web: { flex: 1, backgroundColor: 'transparent' },
+  });

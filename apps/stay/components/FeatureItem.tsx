@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text } from '@stay/ui';
-import { premiumStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createPremiumStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   BellOff,
   Map,
@@ -22,11 +22,13 @@ const ICON_MAP: Record<string, React.ComponentType<any>> = {
 
 export default function FeatureItem({ icon, title, description }: FeatureItemProps) {
   const IconComponent = ICON_MAP[icon] || BellOff;
+  const premiumStyles = useThemedStyles(createPremiumStyles);
+  const { palette } = useTheme();
 
   return (
     <View style={premiumStyles.featureRow}>
       <View style={premiumStyles.featureIcon}>
-        <IconComponent size={20} color={colors.primary} />
+        <IconComponent size={20} color={palette.colors.primary} />
       </View>
       <View style={premiumStyles.featureContent}>
         <Text style={premiumStyles.featureTitle}>{title}</Text>

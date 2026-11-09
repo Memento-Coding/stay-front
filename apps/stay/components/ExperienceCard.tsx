@@ -1,6 +1,8 @@
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
-import { homeStyles, colors } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { MapPin, Star } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ImagenConRespaldo } from './ImagenConRespaldo';
@@ -15,7 +17,7 @@ type ExperienceCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export default function ExperienceCard({
+function ExperienceCard({
   id,
   title,
   subtitle,
@@ -25,6 +27,8 @@ export default function ExperienceCard({
   style,
 }: ExperienceCardProps) {
   const router = useRouter();
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
   const valoracion = reviews > 0 ? `${rating.toFixed(1)} de 5, ${reviews} reseñas` : 'sin reseñas';
 
   return (
@@ -40,15 +44,15 @@ export default function ExperienceCard({
         {title}
       </Text>
       <View style={homeStyles.eventCardLocationRow}>
-        <MapPin size={12} color={colors.text.tertiary} />
+        <MapPin size={12} color={palette.colors.text.tertiary} />
         <Text style={homeStyles.experienceCardSubtitle} numberOfLines={1}>
           {subtitle}
         </Text>
       </View>
       {reviews > 0 ? (
         <View style={homeStyles.eventCardLocationRow}>
-          <Star size={12} color={colors.secondary} fill={colors.secondary} />
-          <Text style={homeStyles.experienceCardSubtitle}>
+          <Star size={12} color={palette.colors.secondary} fill={palette.colors.secondary} />
+          <Text style={[homeStyles.experienceCardSubtitle, { fontVariant: ['tabular-nums'] }]}>
             {rating.toFixed(1)} ({reviews})
           </Text>
         </View>
@@ -56,3 +60,5 @@ export default function ExperienceCard({
     </Pressable>
   );
 }
+
+export default memo(ExperienceCard);

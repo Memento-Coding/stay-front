@@ -1,4 +1,10 @@
-import { forwardRef, useState } from 'react';
+import {
+  forwardRef,
+  useState,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import { View, TextInput, TextInputProps, Pressable, ViewStyle, TextStyle } from 'react-native';
 import { Text } from './text';
 import { useColor } from '../../hooks/useColor';
@@ -11,7 +17,9 @@ export interface AuthInputProps extends Omit<TextInputProps, 'style'> {
   containerStyle?: ViewStyle;
 }
 
-export const AuthInput = forwardRef<TextInput, AuthInputProps>(
+export const AuthInput: ForwardRefExoticComponent<
+  AuthInputProps & RefAttributes<ComponentRef<typeof TextInput>>
+> = forwardRef<ComponentRef<typeof TextInput>, AuthInputProps>(
   ({ label, helper, isPassword = false, containerStyle, ...props }, ref) => {
     const [isFocused, setIsFocused] = useState(false);
     const [isSecure, setIsSecure] = useState(isPassword);

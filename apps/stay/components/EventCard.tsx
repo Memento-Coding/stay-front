@@ -1,6 +1,8 @@
 import { View, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
-import { homeStyles, colors } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { Calendar } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ImagenConRespaldo } from './ImagenConRespaldo';
@@ -15,8 +17,10 @@ type EventCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export default function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
+function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
   const router = useRouter();
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
   const valoracion = reviews > 0 ? `${rating.toFixed(1)} de 5, ${reviews} reseñas` : 'sin reseñas';
 
   return (
@@ -39,7 +43,7 @@ export default function EventCard({ id, title, subtitle, badge, rating = 0, revi
         {title}
       </Text>
       <View style={homeStyles.eventCardLocationRow}>
-        <Calendar size={12} color={colors.text.tertiary} />
+        <Calendar size={12} color={palette.colors.text.tertiary} />
         <Text style={homeStyles.eventCardLocation} numberOfLines={1}>
           {subtitle}
         </Text>
@@ -47,3 +51,5 @@ export default function EventCard({ id, title, subtitle, badge, rating = 0, revi
     </Pressable>
   );
 }
+
+export default memo(EventCard);

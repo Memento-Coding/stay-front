@@ -90,6 +90,12 @@ export interface AuthState {
   setSession: (usuario: Usuario | null, tokens: AuthTokens) => void;
   /** Actualiza solo el perfil del usuario (p.ej. tras editar datos). */
   setUsuario: (usuario: Usuario | null) => void;
+  /**
+   * Actualiza solo la foto de perfil del usuario en memoria (y persiste).
+   * `url` es la URL lista para pintar (firmada/directa) o null para quitarla.
+   * Al ser la única fuente del avatar, el cambio se refleja en toda la app.
+   */
+  setFotoPerfil: (url: string | null) => void;
   /** Cierra sesión y limpia los datos persistidos (retrocompatibilidad). */
   clearSession: () => void;
 }
@@ -143,6 +149,13 @@ export const useAuthStore = create<AuthState>()(
         set({
           userData: usuario,
           usuario,
+        }),
+
+      setFotoPerfil: (url) =>
+        set((state) => {
+          if (!state.usuario) return {};
+          const updated = { ...state.usuario, foto_perfil: url };
+          return { usuario: updated, userData: updated };
         }),
 
       clearSession: () =>

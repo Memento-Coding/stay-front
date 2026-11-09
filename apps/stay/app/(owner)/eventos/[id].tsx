@@ -2,15 +2,15 @@ import { useState } from 'react';
 import {
   View,
   ScrollView,
-  Image,
   Pressable,
   Modal,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, FotoFondo } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -26,11 +26,11 @@ import {
 import { useEvento, useDeleteEvento } from '@stay/api';
 import { toOwnerEvento } from '../../../hooks/owner/useMisEventosView';
 
-// El backend no expone imagen de evento; se usa una de apoyo para la cabecera.
-const EVENT_HERO = 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=800&q=80';
-
 export default function DetalleEvento() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
   const [showDelete, setShowDelete] = useState(false);
 
@@ -100,19 +100,16 @@ export default function DetalleEvento() {
       {header}
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[s.heroBanner, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-          <View style={{ gap: 4 }}>
-            <Text style={s.eyebrow}>Gestión de experiencias</Text>
-            <Text style={[s.displayTitle, { fontSize: 22 }]}>Detalles de la Celebración</Text>
-          </View>
-          <View style={s.metricIconBox}>
-            <PartyPopper size={20} color={c.secondary} />
+        <View style={s.detailHero}>
+          <FotoFondo uri={null} icono={PartyPopper} style={s.detailHeroImage} scrimVariant="full" />
+          <View style={{ padding: 16, gap: 6 }}>
+            <View style={s.badgeSuccess}>
+              <PartyPopper size={13} color={c.secondary} />
+              <Text style={s.badgeSuccessText}>EVENTO</Text>
+            </View>
+            <Text style={[s.displayTitle, { color: '#FFFFFF' }]} numberOfLines={2}>{e.nombre}</Text>
           </View>
         </View>
-
-        <Image source={{ uri: EVENT_HERO }} style={s.detailHero} />
-
-        <Text style={s.displayTitle}>{e.nombre}</Text>
 
         <View style={s.card}>
           <View style={s.metaRow}>
@@ -191,10 +188,10 @@ export default function DetalleEvento() {
               disabled={eliminar.isPending}
             >
               {eliminar.isPending ? (
-                <ActivityIndicator color="#7F1D1D" />
+                <ActivityIndicator color={c.modalDangerText} />
               ) : (
                 <>
-                  <Trash2 size={18} color="#7F1D1D" />
+                  <Trash2 size={18} color={c.modalDangerText} />
                   <Text style={s.modalDangerText}>Sí, Eliminar Evento</Text>
                 </>
               )}

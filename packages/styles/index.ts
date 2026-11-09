@@ -27,5 +27,12 @@ export * from './common';
 export * from './features';
 
 // ===== COLORS =====
-export { colors, ownerColors } from './colors';
+export {
+  colors,
+  ownerColors,
+  getPalette,
+  type Palette,
+  type AppColors,
+  type OwnerColors,
+} from './colors';
 

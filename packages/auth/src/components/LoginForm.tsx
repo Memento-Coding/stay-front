@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Text, Button, Input } from '@stay/ui';
 import { Mail, Lock } from 'lucide-react-native';
-import { textStyles, authStyles } from '@stay/styles';
+import { createTextStyles, createAuthStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
 
@@ -33,6 +34,9 @@ export function LoginForm({
   initialEmail,
   infoMessage,
 }: LoginFormProps) {
+  const textStyles = useThemedStyles(createTextStyles);
+  const authStyles = useThemedStyles(createAuthStyles);
+  const { palette } = useTheme();
   const [email, setEmail] = useState(initialEmail ?? '');
   const [password, setPassword] = useState('');
   const [touched, setTouched] = useState(false);
@@ -58,7 +62,7 @@ export function LoginForm({
           variant="body"
           style={[textStyles.title, { textAlign: 'center', marginTop: 41 }]}
         >
-          Por favor inicia sesión para continuar en nuestra aplicación
+          Tu próximo viaje empieza aquí
         </Text>
       </View>
 
@@ -66,7 +70,7 @@ export function LoginForm({
       {infoMessage ? (
         <Text
           variant="caption"
-          style={{ color: '#1CF8B2', textAlign: 'center' }}
+          style={{ color: palette.colors.primary, textAlign: 'center' }}
         >
           {infoMessage}
         </Text>
@@ -113,7 +117,10 @@ export function LoginForm({
 
       {/* Error de la API */}
       {errorMessage ? (
-        <Text variant="caption" style={{ color: '#ff5a5f', textAlign: 'center' }}>
+        <Text
+          variant="caption"
+          style={{ color: palette.colors.dangerAccent, textAlign: 'center' }}
+        >
           {errorMessage}
         </Text>
       ) : null}
@@ -134,7 +141,10 @@ export function LoginForm({
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
         <Text variant="body" style={textStyles.title}>
           ¿No tienes una cuenta?{' '}
-          <Text style={textStyles.base} onPress={onRegisterPress}>
+          <Text
+            style={[textStyles.base, { fontWeight: '700' }]}
+            onPress={onRegisterPress}
+          >
             Regístrate
           </Text>
         </Text>

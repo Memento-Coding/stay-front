@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 
-export const imageStyles = StyleSheet.create({
+export const createImageStyles = (p: Palette) =>
+  StyleSheet.create({
   // Imagen base para fondos
   base: {
     flex: 1,
@@ -13,6 +14,8 @@ export const imageStyles = StyleSheet.create({
   // Avatar circular
   avatar: {
     borderRadius: 25,
-    backgroundColor: colors.surfaceOpacity,
+    backgroundColor: p.colors.surfaceOpacity,
   },
 });
+
+export type ImageStyles = ReturnType<typeof createImageStyles>;

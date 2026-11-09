@@ -1,8 +1,9 @@
-import { View, ScrollView, Image, Pressable, ActivityIndicator, Alert } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, FotoFondo } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
@@ -10,9 +11,8 @@ import {
   CheckCircle2,
   Star,
   MapPin,
-  Users,
-  Waves,
-  Volume2,
+  Building2,
+  MessageSquareText,
   CalendarPlus,
   Pencil,
   Trash2,
@@ -24,6 +24,9 @@ import { reviews } from '../../../utils/owner/mockData';
 
 export default function DetallePropiedad() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
@@ -100,13 +103,13 @@ export default function DetallePropiedad() {
         {/* Hero. Los badges de verificación y el contador de fotos son
             decorativos: el backend solo guarda una `foto`. */}
         <View style={s.detailHero}>
-          <Image source={{ uri: p.imagen }} style={s.detailHeroImage} />
+          <FotoFondo uri={p.imagen} icono={Building2} style={s.detailHeroImage} scrimVariant="full" />
           <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <View style={s.badgeSuccess}>
               <CheckCircle2 size={14} color={c.secondary} />
               <Text style={s.badgeSuccessText}>Activa y Verificada</Text>
             </View>
-            <View style={[s.chip, { backgroundColor: 'rgba(2,15,59,0.7)' }]}>
+            <View style={[s.chip, { backgroundColor: c.tagBg }]}>
               <Camera size={13} color={c.onSurface} />
               <Text style={s.chipText}>1/1</Text>
             </View>
@@ -133,22 +136,22 @@ export default function DetallePropiedad() {
           <Text style={s.bodyText}>{p.descripcion}</Text>
         </View>
 
-        {/* Stats: decorativos, el backend no expone capacidad ni amenidades. */}
+        {/* Stats reales: calificación, reseñas y estado de verificación. */}
         <View style={s.statRow}>
           <View style={s.statCard}>
-            <Users size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Capacidad</Text>
-            <Text style={s.statCardValue}>120 pax</Text>
+            <Star size={18} color={c.secondary} />
+            <Text style={s.statCardValue}>{p.reviews > 0 ? p.rating.toFixed(1) : '—'}</Text>
+            <Text style={s.statCardLabel}>Calificación</Text>
           </View>
           <View style={s.statCard}>
-            <Waves size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Piscina</Text>
-            <Text style={s.statCardValue}>Climatizada</Text>
+            <MessageSquareText size={18} color={c.secondary} />
+            <Text style={s.statCardValue}>{p.reviews}</Text>
+            <Text style={s.statCardLabel}>Reseñas</Text>
           </View>
           <View style={s.statCard}>
-            <Volume2 size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Acústica</Text>
-            <Text style={s.statCardValue}>Pro Audio</Text>
+            <CheckCircle2 size={18} color={c.secondary} />
+            <Text style={s.statCardValue}>Activa</Text>
+            <Text style={s.statCardLabel}>Estado</Text>
           </View>
         </View>
 

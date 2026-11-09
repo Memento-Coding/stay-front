@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,11 +7,12 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para la pantalla de Planea tu Viaje (Trips)
  */
-export const tripsStyles = StyleSheet.create({
+export const createTripsStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Scroll content
@@ -38,14 +39,14 @@ export const tripsStyles = StyleSheet.create({
   headerTitle: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   headerAvatar: {
     width: 36,
     height: 36,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   // Sub-nav tabs
@@ -63,17 +64,17 @@ export const tripsStyles = StyleSheet.create({
 
   subNavTabActive: {
     borderBottomWidth: 2,
-    borderBottomColor: colors.primary,
+    borderBottomColor: p.colors.primary,
   },
 
   subNavTabText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   subNavTabTextActive: {
-    color: colors.primary,
+    color: p.colors.primary,
     fontWeight: typography.fontWeight.bold,
   },
 
@@ -86,7 +87,7 @@ export const tripsStyles = StyleSheet.create({
   sectionHeaderText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     letterSpacing: 1,
   },
 
@@ -104,10 +105,10 @@ export const tripsStyles = StyleSheet.create({
 
   tripCardContent: {
     padding: spacing.lg,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
     borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
     borderBottomLeftRadius: borderRadius.xl,
     borderBottomRightRadius: borderRadius.xl,
   },
@@ -115,7 +116,7 @@ export const tripsStyles = StyleSheet.create({
   tripCardTitle: {
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.sm,
   },
 
@@ -128,7 +129,7 @@ export const tripsStyles = StyleSheet.create({
 
   tripCardInfoText: {
     fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   // Footer row: avatares + botón
@@ -149,7 +150,7 @@ export const tripsStyles = StyleSheet.create({
     height: 28,
     borderRadius: borderRadius.full,
     borderWidth: 2,
-    borderColor: colors.background,
+    borderColor: p.colors.background,
     marginLeft: -8,
   },
 
@@ -162,13 +163,13 @@ export const tripsStyles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: p.colors.primary,
   },
 
   tripCardButtonText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.primary,
+    color: p.colors.primary,
   },
 
   // FAB button
@@ -179,3 +180,5 @@ export const tripsStyles = StyleSheet.create({
     right: spacing.xl,
   },
 });
+
+export type TripsStyles = ReturnType<typeof createTripsStyles>;
