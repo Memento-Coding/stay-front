@@ -1,0 +1,13 @@
+appId: com.memento.stay.preview
+name: U06 La sesión persiste al reabrir
+tags: [usuario, smoke]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- stopApp
+- launchApp   # sin clearState
+- extendedWaitUntil:
+    visible:
+      id: "tab-inicio"
+    timeout: 20000
+- assertNotVisible:
+    id: "login-email"

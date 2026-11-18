@@ -1,0 +1,16 @@
+# Sesión limpia + login con la cuenta de rol Propietario. Termina en Dashboard.
+appId: com.memento.stay.preview
+env:
+  OWNER_EMAIL: ${OWNER_EMAIL}
+  OWNER_PASSWORD: ${OWNER_PASSWORD}
+---
+- runFlow: iniciar_limpio.yaml
+- runFlow:
+    file: login.yaml
+    env:
+      EMAIL: ${OWNER_EMAIL}
+      PASSWORD: ${OWNER_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: "tab-dashboard"
+    timeout: 30000

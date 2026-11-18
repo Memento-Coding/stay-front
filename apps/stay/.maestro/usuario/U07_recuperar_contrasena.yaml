@@ -1,0 +1,18 @@
+appId: com.memento.stay.preview
+name: U07 Recuperar contraseña (solicitud del código)
+tags: [usuario, regresion]
+env:
+  USER_EMAIL: ${USER_EMAIL}
+---
+- runFlow: ../subflows/iniciar_limpio.yaml
+- tapOn: "¿Olvidaste tu contraseña?"
+- assertVisible: "CORREO ELECTRÓNICO"
+- tapOn: "ejemplo@correo.com"
+- inputText: ${USER_EMAIL}
+- hideKeyboard
+- tapOn: "Enviar código"
+- extendedWaitUntil:
+    visible: "Verifica tu correo"
+    timeout: 15000
+# El código llega por correo: el resto del flujo (verify-code → reset-password)
+# queda manual hasta tener un buzón de pruebas con API.

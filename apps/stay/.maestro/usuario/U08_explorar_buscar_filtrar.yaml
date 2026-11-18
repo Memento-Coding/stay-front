@@ -1,0 +1,32 @@
+appId: com.memento.stay.preview
+name: U08 Explorar, buscar y filtrar
+tags: [usuario, regresion]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-explorar"
+- extendedWaitUntil:
+    visible: "Busca por nombre, dirección o descripción"
+    timeout: 20000
+# Sin resultados → quitar filtros
+- tapOn: "Busca por nombre, dirección o descripción"
+- inputText: "zzqxw sin coincidencias"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Sin resultados"
+    timeout: 10000
+- tapOn: "Quitar filtros"
+# Búsqueda con resultados (sin tildes, como lo escribiría el usuario)
+- tapOn: "Buscar lugares o eventos"
+- eraseText
+- inputText: "tulua"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "[0-9]+ resultados?"
+    timeout: 10000
+# Filtros por tipo
+- tapOn: "Lugares"
+- assertVisible: "([0-9]+ resultados?|Sin resultados)"
+- tapOn: "Eventos"
+- assertVisible: "([0-9]+ resultados?|Sin resultados)"
+- tapOn: "Borrar búsqueda"

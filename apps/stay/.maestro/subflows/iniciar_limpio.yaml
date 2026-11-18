@@ -1,0 +1,20 @@
+# Abre la app sin sesión ni onboarding visto y deja la pantalla en el login.
+appId: com.memento.stay.preview
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      location: allow
+      notifications: deny
+- extendedWaitUntil:
+    visible: "(Explora el.*|Inicia sesión ahora)"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Explora el.*"
+    file: saltar_onboarding.yaml
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000

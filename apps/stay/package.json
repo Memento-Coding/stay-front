@@ -10,7 +10,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint .",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "e2e": "maestro test .maestro --include-tags smoke",
+    "e2e:regresion": "maestro test .maestro --include-tags regresion",
+    "e2e:browserstack": "./scripts/e2e-browserstack.sh"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "0.4.1",

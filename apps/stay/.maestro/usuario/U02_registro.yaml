@@ -1,0 +1,9 @@
+appId: com.memento.stay.preview
+name: U02 Registro con correo
+tags: [usuario, regresion, crea-datos]
+---
+- runFlow: ../subflows/registrar_cuenta.yaml
+# Vuelve al login con el correo prellenado.
+- assertVisible:
+    id: "login-email"
+- assertVisible: ${output.correo}

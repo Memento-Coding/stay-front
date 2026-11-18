@@ -1,0 +1,19 @@
+appId: com.memento.stay.preview
+name: P09 Reseñas del propietario
+tags: [propietario, regresion]
+---
+- runFlow: ../subflows/login_propietario.yaml
+- tapOn:
+    id: "tab-resenas"
+- extendedWaitUntil:
+    visible: "Búsqueda General"
+    timeout: 20000
+- tapOn: "Buscar propiedad o evento..."
+- inputText: "a"
+- hideKeyboard
+- assertVisible: "Propiedades encontradas"
+- assertVisible: "Eventos asociados"
+- tapOn: "Mis Calificaciones"
+- scrollUntilVisible:
+    element: "Reseñas recibidas"
+    direction: DOWN

@@ -1,0 +1,26 @@
+appId: com.memento.stay.preview
+name: U13b Editar preferencias desde el perfil
+tags: [usuario, bug-conocido, crea-datos]
+# BUG: /preferencias redirige al home si el usuario ya tiene preferencias, así que
+# "Editar preferencias" nunca muestra el editor. Pasar a "regresion" cuando se corrija.
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- assertVisible: "Perfil de usuario"
+- tapOn: "Editar preferencias"
+- extendedWaitUntil:
+    visible: "¿Qué te gusta?"
+    timeout: 15000
+# Alterna una categoría y vuelve a dejarla como estaba para no ensuciar la cuenta.
+- tapOn:
+    id: "pref-.*"
+    index: 0
+- tapOn:
+    id: "pref-.*"
+    index: 0
+- tapOn: "Empezar a viajar con Stay"
+- extendedWaitUntil:
+    visible:
+      id: "tab-inicio"
+    timeout: 15000

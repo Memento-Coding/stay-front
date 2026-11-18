@@ -262,6 +262,7 @@ export default function PreferenciasScreen() {
             return (
               <Pressable
                 key={slug}
+                testID={`pref-${slug}`}
                 onPress={() => toggle(slug)}
                 disabled={disabled}
                 style={[

@@ -1,0 +1,130 @@
+appId: com.memento.stay.preview
+name: P04-P08 Ciclo completo de propiedad y evento
+tags: [propietario, regresion, crea-datos]
+---
+- runScript: ../scripts/datos_unicos.js
+- runFlow: ../subflows/login_propietario.yaml
+
+# ---------- P04: crear propiedad (con validación) ----------
+- tapOn:
+    id: "tab-propiedades"
+- extendedWaitUntil:
+    visible: "Mis Propiedades"
+    timeout: 20000
+- tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Nueva Propiedad"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Crear Propiedad"
+    direction: DOWN
+- tapOn: "Crear Propiedad"
+- assertVisible: "El nombre es obligatorio."
+- assertVisible: "La dirección es obligatoria."
+- scrollUntilVisible:
+    element: "Ej. Hotel Vista Verde"
+    direction: UP
+- tapOn: "Ej. Hotel Vista Verde"
+- inputText: ${output.propiedad}
+- tapOn: "Ej. CL 25 26 40, TULUA"
+- inputText: "CL 25 26 40, TULUA"
+- tapOn: "Cuéntale a los viajeros qué hace especial a tu propiedad."
+- inputText: "Propiedad creada por la suite E2E."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Crear Propiedad"
+    direction: DOWN
+- tapOn: "Crear Propiedad"
+- extendedWaitUntil:
+    visible: "Detalle Propiedad"
+    timeout: 20000
+- assertVisible: ${output.propiedad}
+
+# ---------- P05: editar propiedad ----------
+- tapOn: "Editar"
+- extendedWaitUntil:
+    visible: "Editar Propiedad"
+    timeout: 15000
+- tapOn: "Descripción, opcional.*"
+- eraseText: 200
+- inputText: "Descripcion editada por la suite E2E."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Guardar cambios"
+    direction: DOWN
+- tapOn: "Guardar cambios"
+- extendedWaitUntil:
+    visible: "Detalle Propiedad"
+    timeout: 20000
+
+# ---------- P06: crear evento en la propiedad ----------
+- scrollUntilVisible:
+    element: "+ Crear Evento aquí"
+    direction: DOWN
+- tapOn: "+ Crear Evento aquí"
+- extendedWaitUntil:
+    visible: "Nuevo Evento"
+    timeout: 15000
+- tapOn: "Ej. Festival Gastronómico"
+- inputText: ${output.evento}
+- hideKeyboard
+- runFlow:
+    file: ../subflows/aceptar_selector.yaml
+    env: { CAMPO: "Fecha de inicio.*" }
+- runFlow:
+    file: ../subflows/aceptar_selector.yaml
+    env: { CAMPO: "Hora de inicio.*" }
+- scrollUntilVisible:
+    element: "Fecha de finalización.*"
+    direction: DOWN
+- runFlow:
+    file: ../subflows/aceptar_selector.yaml
+    env: { CAMPO: "Fecha de finalización.*" }
+- runFlow:
+    file: ../subflows/aceptar_selector.yaml
+    env: { CAMPO: "Hora de finalización.*" }
+# La sede llega preasociada desde el detalle de la propiedad.
+- assertVisible: "Quitar ${output.propiedad}"
+- scrollUntilVisible:
+    element: "Crear Evento"
+    direction: DOWN
+- tapOn: "Crear Evento"
+- extendedWaitUntil:
+    visible: "Detalle Evento"
+    timeout: 20000
+- assertVisible: ${output.evento}
+
+# ---------- P07: eliminar evento con confirmación ----------
+- scrollUntilVisible:
+    element: "Eliminar"
+    direction: DOWN
+- tapOn: "Eliminar"
+- assertVisible: "¿Eliminar este evento?"
+- tapOn: "Cancelar / Volver"
+- assertNotVisible: "¿Eliminar este evento?"
+- tapOn: "Eliminar"
+- tapOn: "Sí, Eliminar Evento"
+# Tras borrar, la app vuelve al detalle de la propiedad.
+- extendedWaitUntil:
+    visible: "Detalle Propiedad"
+    timeout: 15000
+- assertNotVisible: ${output.evento}
+
+# ---------- P08: eliminar propiedad con confirmación ----------
+- scrollUntilVisible:
+    element: "Eliminar"
+    direction: DOWN
+- tapOn: "Eliminar"
+- assertVisible: "Eliminar propiedad"
+- tapOn:
+    text: "(Eliminar|ELIMINAR)"
+    below: "Eliminar propiedad"
+- extendedWaitUntil:
+    notVisible: "Detalle Propiedad"
+    timeout: 15000
+- tapOn:
+    id: "tab-propiedades"
+- tapOn: "Buscar por nombre, dirección o NIT..."
+- inputText: ${output.propiedad}
+- hideKeyboard
+- assertVisible: "Sin resultados"

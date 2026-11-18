@@ -1,0 +1,33 @@
+appId: com.memento.stay.preview
+name: P10 Perfil del propietario y cerrar sesión
+tags: [propietario, smoke]
+---
+- runFlow: ../subflows/login_propietario.yaml
+- tapOn:
+    id: "tab-perfil"
+- assertVisible: "Resumen del negocio"
+- scrollUntilVisible:
+    element: "Mis propiedades"
+    direction: DOWN
+- tapOn: "Mis propiedades"
+- assertVisible: "Mis Propiedades"
+- tapOn:
+    id: "tab-perfil"
+- scrollUntilVisible:
+    element: "Mis eventos"
+    direction: DOWN
+- tapOn: "Mis eventos"
+- assertVisible: "Mis Eventos"
+- tapOn:
+    id: "tab-perfil"
+- scrollUntilVisible:
+    element: "Cerrar sesión"
+    direction: DOWN
+- tapOn: "Cerrar sesión"
+- tapOn:
+    text: "Cerrar sesión"
+    below: ".*cerrar tu sesión como propietario.*"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000

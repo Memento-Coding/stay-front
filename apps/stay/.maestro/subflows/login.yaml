@@ -1,0 +1,12 @@
+# Parámetros: EMAIL, PASSWORD. Debe empezar en la pantalla de login.
+appId: com.memento.stay.preview
+---
+- tapOn:
+    id: "login-email"
+- eraseText
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Iniciar sesión"

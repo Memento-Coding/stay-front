@@ -1,0 +1,14 @@
+appId: com.memento.stay.preview
+name: U10 Detalle de evento
+tags: [usuario, regresion]
+env:
+  EVENT_ID: ${EVENT_ID}
+---
+- runFlow: ../subflows/login_usuario.yaml
+- openLink: stay://evento/${EVENT_ID}
+- extendedWaitUntil:
+    visible: "EVENTO"
+    timeout: 20000
+- assertVisible: "Fecha"
+- assertVisible: "Horario"
+- tapOn: "Volver"

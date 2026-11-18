@@ -1,0 +1,16 @@
+appId: com.memento.stay.preview
+name: P03 Login de propietario y dashboard
+tags: [propietario, smoke]
+---
+- runFlow: ../subflows/login_propietario.yaml
+- extendedWaitUntil:
+    visible: "PANEL DE CONTROL"
+    timeout: 20000
+- assertVisible:
+    id: "tab-propiedades"
+- assertVisible:
+    id: "tab-eventos"
+- assertVisible:
+    id: "tab-resenas"
+- assertVisible:
+    id: "tab-perfil"

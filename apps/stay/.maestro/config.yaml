@@ -1,0 +1,8 @@
+# Configuración del workspace de Maestro para Stay.
+# Local:        maestro test .maestro --include-tags smoke
+# BrowserStack: ./scripts/e2e-browserstack.sh (ver README.md)
+flows:
+  - usuario/*
+  - propietario/*
+executionOrder:
+  continueOnFailure: true
