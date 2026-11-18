@@ -10,6 +10,7 @@ tags: [usuario, regresion, crea-datos]
 - inputText: ${output.contrasena}
 - hideKeyboard
 - tapOn: "Iniciar sesión"
+- runFlow: ../subflows/descartar_guardar_contrasena.yaml
 - extendedWaitUntil:
     visible: "¿Cómo quieres usar Stay?"
     timeout: 30000

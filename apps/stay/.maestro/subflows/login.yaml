@@ -10,3 +10,4 @@ appId: com.memento.stay.preview
 - inputText: ${PASSWORD}
 - hideKeyboard
 - tapOn: "Iniciar sesión"
+- runFlow: descartar_guardar_contrasena.yaml

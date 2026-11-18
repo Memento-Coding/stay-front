@@ -1,0 +1,15 @@
+# iOS ofrece guardar la contraseña en el llavero después de un login o registro,
+# y su diálogo tapa la pantalla. En Android no aparece.
+appId: com.memento.stay.preview
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "(Ahora no|Not Now)"
+          timeout: 6000
+          optional: true
+      - tapOn:
+          text: "(Ahora no|Not Now)"
+          optional: true

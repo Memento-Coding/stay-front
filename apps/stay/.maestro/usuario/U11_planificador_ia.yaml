@@ -18,7 +18,8 @@ tags: [usuario, regresion, lento]
     timeout: 20000   # espera a resolver la ubicación
 - tapOn: "(Generar itinerario|Generar otro itinerario)"
 - extendedWaitUntil:
-    visible: "Ver lugar"
+    # En iOS cada parada se lee completa ("Parada 1, 9:00: ...") y "Ver lugar" no aparece aparte.
+    visible: "(Ver lugar|Parada \\d+, .*)"
     timeout: 120000  # Bedrock puede tardar
 # Las paradas se revelan una a una; el botón aparece al terminar (fase "listo").
 - extendedWaitUntil:
@@ -30,6 +31,7 @@ tags: [usuario, regresion, lento]
 - extendedWaitUntil:
     visible: "TU ÚLTIMO PLAN"
     timeout: 10000
-- assertVisible: "paradas"
-- assertVisible: "km a pie"
+# En iOS la tarjeta del plan se lee como un solo texto ("TULUA, 10, paradas, ...").
+- assertVisible: ".*paradas.*"
+- assertVisible: ".*km a pie.*"
 - assertVisible: "GENERAR OTRO PLAN"

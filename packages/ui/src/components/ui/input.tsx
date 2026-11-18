@@ -142,7 +142,10 @@ export const Input: ForwardRefExoticComponent<
     const renderInputContent = () => (
       <View style={containerStyle}>
         {/* Input Container */}
+        {/* accessible={false}: en iOS un Pressable accesible agrupa a sus hijos y
+            oculta el TextInput (y su testID) a VoiceOver y a las pruebas E2E. */}
         <Pressable
+          accessible={false}
           style={[getVariantStyle(), disabled && { opacity: 0.6 }]}
           onPress={() => {
             if (!disabled && ref && 'current' in ref && ref.current) {
@@ -452,6 +455,7 @@ export const GroupedInputItem: ForwardRefExoticComponent<
 
     const renderItemContent = () => (
       <Pressable
+        accessible={false}
         onPress={() => ref && 'current' in ref && ref.current?.focus()}
         disabled={disabled}
         style={{ opacity: disabled ? 0.6 : 1 }}

@@ -5,7 +5,10 @@ env:
   PLACE_ID: ${PLACE_ID}
 ---
 - runFlow: ../subflows/login_usuario.yaml
-- openLink: stay://place/${PLACE_ID}
+- runFlow:
+    file: ../subflows/abrir_enlace.yaml
+    env:
+      URL: "stay://place/${PLACE_ID}"
 - extendedWaitUntil:
     visible: "ALOJAMIENTO"
     timeout: 20000
@@ -14,8 +17,10 @@ env:
     element: "(Deja tu reseña|Edita tu reseña)"
     direction: DOWN
 - tapOn: "5 estrellas, Excelente"
-- assertVisible: "Excelente"
-- tapOn: "Cuéntale a otros viajeros tu experiencia (opcional)"
+# En iOS el texto "Excelente" solo existe como etiqueta de la estrella.
+- assertVisible: "(Excelente|5 estrellas, Excelente)"
+# En iOS el campo se lee junto con su etiqueta y contador.
+- tapOn: ".*Cuéntale a otros viajeros tu experiencia.*"
 - eraseText
 - inputText: "Prueba E2E automatizada"
 - hideKeyboard

@@ -246,7 +246,10 @@ function RoleCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      // Sin etiqueta, VoiceOver solo anuncia "radio button" para ambas tarjetas.
+      accessibilityLabel={titulo}
+      accessibilityHint={descripcion}
+      accessibilityState={{ checked: selected }}
       style={[s.roleCard, selected && s.roleCardSelected]}
     >
       <View style={s.roleCardTop}>

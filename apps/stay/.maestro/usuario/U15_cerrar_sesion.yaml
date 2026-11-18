@@ -5,14 +5,15 @@ tags: [usuario, smoke]
 - runFlow: ../subflows/login_usuario.yaml
 - tapOn:
     id: "tab-perfil"
+# En iOS el botón se anuncia solo como "Cerrar sesión" (sin el subtítulo).
 - scrollUntilVisible:
-    element: "Desconectar esta cuenta"
+    element: "(Desconectar esta cuenta|Cerrar sesión)"
     direction: DOWN
-- tapOn: "Desconectar esta cuenta"
-# Alerta nativa de confirmación
-- tapOn:
-    text: "Cerrar sesión"
-    below: ".*seguro de que deseas cerrar sesión.*"
+- tapOn: "(Desconectar esta cuenta|Cerrar sesión)"
+- runFlow:
+    file: ../subflows/confirmar_cerrar_sesion.yaml
+    env:
+      MENSAJE: ".*seguro de que deseas cerrar sesión.*"
 - extendedWaitUntil:
     visible:
       id: "login-email"

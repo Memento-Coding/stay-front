@@ -28,7 +28,9 @@ tags: [propietario, regresion, crea-datos]
 - inputText: ${output.propiedad}
 - tapOn: "Ej. CL 25 26 40, TULUA"
 - inputText: "CL 25 26 40, TULUA"
-- tapOn: "Cuéntale a los viajeros qué hace especial a tu propiedad."
+# En iOS el teclado tapa el campo y este se lee con su etiqueta y contador.
+- hideKeyboard
+- tapOn: ".*Cuéntale a los viajeros qué hace especial a tu propiedad.*"
 - inputText: "Propiedad creada por la suite E2E."
 - hideKeyboard
 - scrollUntilVisible:
@@ -116,9 +118,23 @@ tags: [propietario, regresion, crea-datos]
     direction: DOWN
 - tapOn: "Eliminar"
 - assertVisible: "Eliminar propiedad"
-- tapOn:
-    text: "(Eliminar|ELIMINAR)"
-    below: "Eliminar propiedad"
+# En iOS el botón "Eliminar" de la página queda detrás de la alerta y también está
+# debajo de su título: el de la alerta es el único que además está encima de "Editar".
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Eliminar"
+          below: "Eliminar propiedad"
+          above: "Editar"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "(Eliminar|ELIMINAR)"
+          below: "Eliminar propiedad"
 - extendedWaitUntil:
     notVisible: "Detalle Propiedad"
     timeout: 15000
