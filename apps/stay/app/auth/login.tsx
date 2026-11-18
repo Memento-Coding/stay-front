@@ -26,8 +26,10 @@ export default function LoginScreen() {
   const router = useRouter();
   const authStyles = useThemedStyles(createAuthStyles);
   // Params al venir desde el registro: muestra aviso y prellena el correo.
-  const { registrado, correo } = useLocalSearchParams<{
+  // También al volver de recuperar la contraseña.
+  const { registrado, recuperado, correo } = useLocalSearchParams<{
     registrado?: string;
+    recuperado?: string;
     correo?: string;
   }>();
   const loginMutation = useLoginMutation();
@@ -85,7 +87,9 @@ export default function LoginScreen() {
                 infoMessage={
                   registrado === '1'
                     ? 'Cuenta creada con éxito. Inicia sesión para continuar.'
-                    : undefined
+                    : recuperado === '1'
+                      ? 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.'
+                      : undefined
                 }
                 onRegisterPress={() => router.push('/auth/register')}
                 onForgotPasswordPress={() => router.push('/auth/forgot-password')}

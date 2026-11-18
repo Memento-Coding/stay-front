@@ -14,5 +14,6 @@ env:
 - extendedWaitUntil:
     visible: "Verifica tu correo"
     timeout: 15000
+# La pantalla solo avanza si Cognito aceptó la solicitud.
 # El código llega por correo: el resto del flujo (verify-code → reset-password)
 # queda manual hasta tener un buzón de pruebas con API.

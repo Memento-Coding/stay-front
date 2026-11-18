@@ -3,8 +3,9 @@ import { Text, Button, AuthInput } from '@stay/ui';
 import { createAuthStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { confirmarNuevaContrasena, PasswordResetError } from '@stay/auth';
 import { ChevronLeft } from 'lucide-react-native';
 import PasswordStrengthMeter from '../../components/auth/PasswordStrengthMeter';
 
@@ -14,6 +15,33 @@ export default function ResetPasswordScreen() {
   const { palette } = useTheme();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const { correo, codigo } = useLocalSearchParams<{ correo?: string; codigo?: string }>();
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const noCoinciden = confirmPassword.length > 0 && password !== confirmPassword;
+
+  const handleActualizar = async () => {
+    if (!password || password !== confirmPassword || guardando) return;
+    if (!correo || !codigo) {
+      setError('Falta el código de verificación. Vuelve a solicitarlo.');
+      return;
+    }
+    setError(null);
+    setGuardando(true);
+    try {
+      await confirmarNuevaContrasena(correo, codigo, password);
+      router.replace({ pathname: '/auth/login', params: { recuperado: '1', correo } } as never);
+    } catch (err) {
+      setError(
+        err instanceof PasswordResetError
+          ? err.message
+          : 'No pudimos actualizar la contraseña. Inténtalo de nuevo.',
+      );
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   return (
     <SafeAreaView style={authStyles.scrollContainer}>
@@ -60,13 +88,20 @@ export default function ResetPasswordScreen() {
         {/* Update Button */}
         <View style={authStyles.buttonContainer}>
           <Button
-            onPress={() => router.push('/auth/login')}
+            onPress={handleActualizar}
             variant="success"
+            loading={guardando}
             disabled={!password || password !== confirmPassword}
           >
             Actualizar contraseña
           </Button>
         </View>
+
+        {noCoinciden || error ? (
+          <Text style={{ color: palette.colors.dangerAccent, textAlign: 'center', marginTop: 12 }}>
+            {error ?? 'Las contraseñas no coinciden.'}
+          </Text>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
