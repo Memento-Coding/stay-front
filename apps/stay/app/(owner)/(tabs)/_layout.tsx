@@ -35,6 +35,7 @@ export default function OwnerTabsLayout() {
         name="dashboard"
         options={{
           title: 'Dashboard',
+          tabBarButtonTestID: 'tab-dashboard',
           tabBarIcon: ({ color, size }) => <LayoutDashboard size={size} color={color} />,
         }}
       />
@@ -42,6 +43,7 @@ export default function OwnerTabsLayout() {
         name="propiedades"
         options={{
           title: 'Propiedades',
+          tabBarButtonTestID: 'tab-propiedades',
           tabBarIcon: ({ color, size }) => <Building2 size={size} color={color} />,
         }}
       />
@@ -49,6 +51,7 @@ export default function OwnerTabsLayout() {
         name="eventos"
         options={{
           title: 'Eventos',
+          tabBarButtonTestID: 'tab-eventos',
           tabBarIcon: ({ color, size }) => <CalendarDays size={size} color={color} />,
         }}
       />
@@ -56,6 +59,7 @@ export default function OwnerTabsLayout() {
         name="resenas"
         options={{
           title: 'Reseñas',
+          tabBarButtonTestID: 'tab-resenas',
           tabBarIcon: ({ color, size }) => <Star size={size} color={color} />,
         }}
       />
@@ -63,6 +67,7 @@ export default function OwnerTabsLayout() {
         name="perfil"
         options={{
           title: 'Perfil',
+          tabBarButtonTestID: 'tab-perfil',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />

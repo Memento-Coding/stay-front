@@ -74,6 +74,7 @@ export function RegisterForm({
         <Input
           label="Nombre"
           placeholder="Leonardo Smith"
+          testID="registro-nombre"
           icon={User}
           value={nombre}
           onChangeText={setNombre}
@@ -84,6 +85,7 @@ export function RegisterForm({
         <Input
           label="Email"
           placeholder="ejemplo@gmail.com"
+          testID="registro-email"
           icon={Mail}
           keyboardType="email-address"
           autoCapitalize="none"
@@ -97,6 +99,7 @@ export function RegisterForm({
         <Input
           label="Password"
           placeholder="********"
+          testID="registro-password"
           icon={Lock}
           secureTextEntry
           value={password}

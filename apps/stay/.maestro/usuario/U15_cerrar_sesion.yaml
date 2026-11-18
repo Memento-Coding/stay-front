@@ -1,0 +1,19 @@
+appId: com.memento.stay.preview
+name: U15 Cerrar sesión
+tags: [usuario, smoke]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- scrollUntilVisible:
+    element: "Desconectar esta cuenta"
+    direction: DOWN
+- tapOn: "Desconectar esta cuenta"
+# Alerta nativa de confirmación
+- tapOn:
+    text: "Cerrar sesión"
+    below: ".*seguro de que deseas cerrar sesión.*"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000

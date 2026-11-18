@@ -1,0 +1,28 @@
+appId: com.memento.stay.preview
+name: U09 Detalle de lugar y reseña
+tags: [usuario, regresion, crea-datos]
+env:
+  PLACE_ID: ${PLACE_ID}
+---
+- runFlow: ../subflows/login_usuario.yaml
+- openLink: stay://place/${PLACE_ID}
+- extendedWaitUntil:
+    visible: "ALOJAMIENTO"
+    timeout: 20000
+- tapOn: "Ir a las opiniones"
+- scrollUntilVisible:
+    element: "(Deja tu reseña|Edita tu reseña)"
+    direction: DOWN
+- tapOn: "5 estrellas, Excelente"
+- assertVisible: "Excelente"
+- tapOn: "Cuéntale a otros viajeros tu experiencia (opcional)"
+- eraseText
+- inputText: "Prueba E2E automatizada"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "(Publicar reseña|Guardar cambios)"
+    direction: DOWN
+- tapOn: "(Publicar reseña|Guardar cambios)"
+- extendedWaitUntil:
+    visible: "Reseña (publicada|actualizada).*"
+    timeout: 15000

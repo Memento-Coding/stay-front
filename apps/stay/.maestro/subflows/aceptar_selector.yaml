@@ -1,0 +1,15 @@
+# Parámetro: CAMPO (regex del accessibilityLabel, p. ej. "Fecha de inicio.*").
+appId: com.memento.stay.preview
+---
+- tapOn:
+    text: ${CAMPO}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Listo"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "(OK|Aceptar|ACEPTAR)"

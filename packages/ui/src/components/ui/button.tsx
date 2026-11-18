@@ -337,6 +337,9 @@ export const Button: ForwardRefExoticComponent<
         onPressOut={handlePressOut}
         disabled={disabled || loading}
         style={getPressableStyle()}
+        accessibilityRole="button"
+        accessibilityLabel={typeof children === 'string' ? children : undefined}
+        accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
         {...props}
       >
         <Animated.View style={[animatedStyle, buttonStyle, styleWithoutFlex]}>
@@ -374,6 +377,9 @@ export const Button: ForwardRefExoticComponent<
         onPress={handleTouchablePress}
         disabled={disabled || loading}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={typeof children === 'string' ? children : undefined}
+        accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
         {...props}
       >
         {loading ? (

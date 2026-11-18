@@ -1,0 +1,22 @@
+# Crea una cuenta nueva con correo aleatorio y deja el login prellenado.
+# Expone output.correo y output.contrasena para los flujos que lo llaman.
+appId: com.memento.stay.preview
+---
+- runScript: ../scripts/datos_unicos.js
+- runFlow: iniciar_limpio.yaml
+# El enlace se expone como elemento propio con la etiqueta "Regístrate".
+- tapOn: "Regístrate"
+- tapOn:
+    id: "registro-nombre"
+- inputText: "E2E ${output.sufijo}"
+- tapOn:
+    id: "registro-email"
+- inputText: ${output.correo}
+- tapOn:
+    id: "registro-password"
+- inputText: ${output.contrasena}
+- hideKeyboard
+- tapOn: "Registrarse"
+- extendedWaitUntil:
+    visible: "Cuenta creada con éxito.*"
+    timeout: 20000

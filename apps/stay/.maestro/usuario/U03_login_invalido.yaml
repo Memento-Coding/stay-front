@@ -1,0 +1,16 @@
+appId: com.memento.stay.preview
+name: U03 Login con credenciales inválidas
+tags: [usuario, smoke]
+---
+- runFlow: ../subflows/iniciar_limpio.yaml
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      EMAIL: "no.existe.e2e@stay.test"
+      PASSWORD: "ClaveIncorrecta123!"
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible:
+    id: "login-email"
+- assertNotVisible:
+    id: "tab-inicio"

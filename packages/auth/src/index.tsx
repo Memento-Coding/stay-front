@@ -29,6 +29,11 @@ export type {
 } from './api';
 export { loginWithGoogle, GoogleAuthError, decodeJwtPayload } from './google';
 export {
+  solicitarCodigoRecuperacion,
+  confirmarNuevaContrasena,
+  PasswordResetError,
+} from './password';
+export {
   useLoginMutation,
   useRegisterMutation,
   useGoogleLoginMutation,

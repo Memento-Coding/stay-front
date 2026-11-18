@@ -29,6 +29,7 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: 'Inicio',
+          tabBarButtonTestID: 'tab-inicio',
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
@@ -36,6 +37,7 @@ export default function TabsLayout() {
         name="explore"
         options={{
           title: 'Explorar',
+          tabBarButtonTestID: 'tab-explorar',
           tabBarIcon: ({ color, size }) => <Compass size={size} color={color} />,
         }}
       />
@@ -43,6 +45,7 @@ export default function TabsLayout() {
         name="trips"
         options={{
           title: 'Planea tu viaje',
+          tabBarButtonTestID: 'tab-viajes',
           tabBarIcon: ({ color, size }) => <Luggage size={size} color={color} />,
         }}
       />
@@ -50,6 +53,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Perfil',
+          tabBarButtonTestID: 'tab-perfil',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />

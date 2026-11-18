@@ -1,0 +1,34 @@
+appId: com.memento.stay.preview
+name: U04 Usuario nuevo elige rol y preferencias
+tags: [usuario, regresion, crea-datos]
+---
+- runFlow: ../subflows/registrar_cuenta.yaml
+# El login llega con el correo prellenado: solo se escribe la contraseña.
+- assertVisible: ${output.correo}
+- tapOn:
+    id: "login-password"
+- inputText: ${output.contrasena}
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+- extendedWaitUntil:
+    visible: "¿Cómo quieres usar Stay?"
+    timeout: 30000
+- tapOn: "Soy usuario"
+- tapOn: "Continuar"
+- extendedWaitUntil:
+    visible: "¿Qué te gusta?"
+    timeout: 20000
+- assertVisible: "Paso 2 de 2 · Personalización"
+- tapOn:
+    id: "pref-.*"
+    index: 0
+- tapOn:
+    id: "pref-.*"
+    index: 1
+- tapOn: "Empezar a viajar con Stay"
+- extendedWaitUntil:
+    visible:
+      id: "tab-inicio"
+    timeout: 20000
+- assertVisible:
+    id: "tab-explorar"

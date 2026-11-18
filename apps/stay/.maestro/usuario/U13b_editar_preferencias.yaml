@@ -1,0 +1,27 @@
+appId: com.memento.stay.preview
+name: U13b Editar preferencias desde el perfil
+tags: [usuario, regresion, crea-datos]
+# Regresión del bug en que /preferencias redirigía al home si el usuario ya tenía
+# preferencias. Ahora el perfil abre /preferencias?modo=editar.
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- assertVisible: "Perfil de usuario"
+- tapOn: "Editar preferencias"
+- extendedWaitUntil:
+    visible: "Edita tus intereses"
+    timeout: 15000
+# Las guardadas vienen precargadas: el contador no arranca en 0.
+- assertNotVisible: "0 de 10"
+# Alterna una categoría y la deja como estaba para no ensuciar la cuenta.
+- tapOn:
+    id: "pref-.*"
+    index: 0
+- tapOn:
+    id: "pref-.*"
+    index: 0
+- tapOn: "Guardar cambios"
+- extendedWaitUntil:
+    visible: "Perfil de usuario"
+    timeout: 15000

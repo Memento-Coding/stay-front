@@ -1,0 +1,13 @@
+appId: com.memento.stay.preview
+name: U05 Login de usuario existente
+tags: [usuario, smoke]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- assertVisible:
+    id: "tab-inicio"
+- assertVisible:
+    id: "tab-explorar"
+- assertVisible:
+    id: "tab-viajes"
+- assertVisible:
+    id: "tab-perfil"

@@ -1,0 +1,36 @@
+appId: com.memento.stay.preview
+name: U01 Onboarding inicial
+tags: [usuario, smoke]
+# Nota: los botones del onboarding no están en el árbol de accesibilidad
+# (PagerView), así que se tocan por posición.
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Explora el.*"
+    timeout: 20000
+- tapOn:
+    point: "50%,91%"
+- extendedWaitUntil:
+    visible: "Visita.*"
+    timeout: 5000
+- tapOn:
+    point: "50%,91%"
+- extendedWaitUntil:
+    visible: "Planifica.*"
+    timeout: 5000
+- tapOn:
+    point: "50%,91%"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000
+# Al reabrir ya no se muestra el onboarding.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
+- assertNotVisible: "Explora el.*"

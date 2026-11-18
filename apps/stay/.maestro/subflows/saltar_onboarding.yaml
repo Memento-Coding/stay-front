@@ -1,0 +1,15 @@
+# El botón del onboarding vive dentro de PagerView, que en Android no lo expone
+# al árbol de accesibilidad (Maestro no lo "ve"). Se toca por posición: el botón
+# está anclado al fondo de la pantalla.
+appId: com.memento.stay.preview
+---
+- repeat:
+    while:
+      notVisible:
+        id: "login-email"
+    times: 5
+    commands:
+      - tapOn:
+          point: "50%,91%"
+      - waitForAnimationToEnd:
+          timeout: 2000

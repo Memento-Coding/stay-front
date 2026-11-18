@@ -81,6 +81,7 @@ export function LoginForm({
         <Input
           label="Email"
           placeholder="juan@example.com"
+          testID="login-email"
           icon={Mail}
           keyboardType="email-address"
           autoCapitalize="none"
@@ -93,6 +94,7 @@ export function LoginForm({
         <Input
           label="Password"
           placeholder="********"
+          testID="login-password"
           icon={Lock}
           secureTextEntry
           value={password}
