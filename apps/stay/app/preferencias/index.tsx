@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
 import { createPreferencesStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
@@ -45,16 +45,24 @@ export default function PreferenciasScreen() {
 
   const goHome = () => router.replace(homeRouteForUser(usuario) as never);
 
+  // Desde el perfil se abre con ?modo=editar: la pantalla deja de ser un paso
+  // del onboarding y sirve para cambiar las preferencias ya guardadas.
+  const { modo } = useLocalSearchParams<{ modo?: string }>();
+  const editando = modo === 'editar';
+  const salir = () => (editando && router.canGoBack() ? router.back() : goHome());
+
   // --- Verificación de preferencias existentes (gating) ---
   const prefsQuery = usePreferencias(userId);
+  const yaTienePreferencias = prefsQuery.isSuccess && prefsQuery.data.length > 0;
 
-  // Si el backend confirma que YA tiene preferencias, saltar la pantalla.
+  // En el onboarding, si el backend confirma que YA tiene preferencias, se
+  // salta la pantalla. En modo edición no: es justo lo que se quiere cambiar.
   useEffect(() => {
-    if (prefsQuery.isSuccess && prefsQuery.data.length > 0) {
+    if (!editando && yaTienePreferencias) {
       goHome();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefsQuery.isSuccess, prefsQuery.data]);
+  }, [editando, yaTienePreferencias]);
 
   // --- Catálogo de categorías ---
   const categoriasQuery = useCategorias();
@@ -70,9 +78,38 @@ export default function PreferenciasScreen() {
   }, [categoriasQuery.data]);
 
   const [windowOffset, setWindowOffset] = useState(0);
-  const visibles = useMemo(() => sampleWindow(pool, windowOffset), [pool, windowOffset]);
-
   const [seleccion, setSeleccion] = useState<string[]>([]);
+  // Slugs guardados al abrir en modo edición (no cambian al tocar chips, para
+  // que la lista no salte mientras se elige).
+  const [guardadasSlugs, setGuardadasSlugs] = useState<string[]>([]);
+
+  // En modo edición, precarga la selección guardada. El backend devuelve
+  // nombres canónicos (o slugs), así que se resuelven a slug con el catálogo.
+  const precargada = useRef(false);
+  useEffect(() => {
+    if (!editando || precargada.current || !prefsQuery.data || !categoriasQuery.data) return;
+    precargada.current = true;
+    const guardadas = new Set(prefsQuery.data.map((p) => p.toLowerCase()));
+    const slugs = categoriasQuery.data
+      .filter(
+        (cat) =>
+          guardadas.has(cat.slug.toLowerCase()) ||
+          guardadas.has((cat.categoria ?? '').toLowerCase()),
+      )
+      .map((cat) => cat.slug)
+      .slice(0, MAX_PREFERENCIAS);
+    setGuardadasSlugs(slugs);
+    setSeleccion(slugs);
+  }, [editando, prefsQuery.data, categoriasQuery.data]);
+
+  // En modo edición las ya guardadas van primero, aunque no caigan en la
+  // ventana de muestra; si no, no se podrían desmarcar.
+  const visibles = useMemo(() => {
+    const ventana = sampleWindow(pool, windowOffset);
+    if (guardadasSlugs.length === 0) return ventana;
+    const fijas = pool.filter((cat) => guardadasSlugs.includes(cat.slug));
+    return [...fijas, ...ventana.filter((cat) => !guardadasSlugs.includes(cat.slug))];
+  }, [pool, windowOffset, guardadasSlugs]);
   const [query, setQuery] = useState('');
 
   const saveMutation = useSavePreferencias(userId);
@@ -93,7 +130,7 @@ export default function PreferenciasScreen() {
 
   const handleGuardar = () => {
     if (seleccion.length === 0) return;
-    saveMutation.mutate(seleccion, { onSuccess: goHome });
+    saveMutation.mutate(seleccion, { onSuccess: salir });
   };
 
   // Filtro por texto:
@@ -113,7 +150,7 @@ export default function PreferenciasScreen() {
   // ----------------------------------------------------------------
   // Estado 1: verificando preferencias (evita flash de la pantalla).
   // ----------------------------------------------------------------
-  if (prefsQuery.isLoading || (prefsQuery.isSuccess && prefsQuery.data.length > 0)) {
+  if (prefsQuery.isLoading || (!editando && yaTienePreferencias)) {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
@@ -185,7 +222,9 @@ export default function PreferenciasScreen() {
               <ArrowLeft size={22} color={c.onSurface} />
             </Pressable>
             <Text style={s.brand}>Stay</Text>
-            <Text style={s.brandMuted}>· Configuración inicial</Text>
+            <Text style={s.brandMuted}>
+              {editando ? '· Mis intereses' : '· Configuración inicial'}
+            </Text>
           </View>
           <View style={s.avatar}>
             <User size={18} color={c.onPrimary} />
@@ -193,6 +232,8 @@ export default function PreferenciasScreen() {
         </View>
 
         {/* Progreso de pasos (paso 2 de 2 del onboarding de usuario) */}
+        {editando ? null : (
+        <>
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
@@ -204,9 +245,11 @@ export default function PreferenciasScreen() {
           <View style={[s.segment, s.segmentActive]} />
           <View style={[s.segment, s.segmentCurrent]} />
         </View>
+        </>
+        )}
 
         {/* Título */}
-        <Text style={s.title}>¿Qué te gusta?</Text>
+        <Text style={s.title}>{editando ? 'Edita tus intereses' : '¿Qué te gusta?'}</Text>
         <Text style={s.subtitle}>
           Selecciona tus preferencias para descubrir alojamientos que se adapten a ti
         </Text>
@@ -320,7 +363,9 @@ export default function PreferenciasScreen() {
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <>
-              <Text style={s.primaryButtonText}>Empezar a viajar con Stay</Text>
+              <Text style={s.primaryButtonText}>
+                {editando ? 'Guardar cambios' : 'Empezar a viajar con Stay'}
+              </Text>
               <ArrowRight size={18} color={c.onPrimary} />
             </>
           )}

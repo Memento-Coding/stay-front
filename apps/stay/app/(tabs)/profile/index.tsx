@@ -112,7 +112,7 @@ export default function ProfileScreen() {
           <Text style={styles.sectionTitle}>Mis intereses</Text>
           <Pressable
             style={styles.linkRow}
-            onPress={() => router.push('/preferencias' as never)}
+            onPress={() => router.push({ pathname: '/preferencias', params: { modo: 'editar' } } as never)}
           >
             <Text style={styles.link}>Editar preferencias</Text>
             <ChevronRight size={16} color={c.primary} />
