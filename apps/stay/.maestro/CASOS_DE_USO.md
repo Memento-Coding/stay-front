@@ -112,7 +112,7 @@ login.
 
 | ID | Caso de uso | Pre | Auto | Tags |
 |---|---|---|---|---|
-| P01 | Registro de propietario: tipo **Propietario** → verificación → "Completar más tarde" → Dashboard | Cuenta nueva (U02) | ✅ | regresion, crea-datos |
+| P01 | Registro de propietario: ayuda de tipos de cuenta → tipo **Propietario** → verificación (sin documentos pide subirlos) → "Completar más tarde" → Dashboard | Cuenta nueva (U02) | ✅ | regresion, crea-datos |
 | P02 | Subir NIT y cédula en la verificación | Cuenta nueva | ⛔ selector de archivos nativo | — |
 | P03 | Login de propietario → Dashboard con métricas | `OWNER_*` | ✅ | smoke |
 | P04 | Crear una propiedad con validación de campos obligatorios | `OWNER_*` | ✅ | regresion, crea-datos |

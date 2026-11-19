@@ -14,6 +14,12 @@ tags: [propietario, regresion, crea-datos]
 - extendedWaitUntil:
     visible: "¿Cómo quieres usar Stay?"
     timeout: 30000
+# El enlace de ayuda explica los tipos de cuenta (antes no hacía nada).
+- tapOn: "¿Tienes dudas sobre los tipos de cuenta?"
+- extendedWaitUntil:
+    visible: "Tipos de cuenta"
+    timeout: 5000
+- tapOn: "(?i)entendido"
 - tapOn: "Soy propietario"
 - tapOn: "Continuar"
 - extendedWaitUntil:
@@ -21,6 +27,8 @@ tags: [propietario, regresion, crea-datos]
     timeout: 15000
 - assertVisible: "Paso 2 de 2 · Verificación"
 # P02 (subir NIT/C.C.) usa el selector de archivos nativo: queda manual.
+# Sin documentos, el botón principal pide subirlos.
+- assertVisible: "Sube el NIT y la cédula para finalizar, o complétalo más tarde."
 - scrollUntilVisible:
     element: "Completar más tarde"
     direction: DOWN
