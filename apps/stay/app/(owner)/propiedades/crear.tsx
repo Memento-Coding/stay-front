@@ -19,7 +19,6 @@ import type { Propiedad, UpdatePropiedadRequest } from '@stay/api';
 import { useAuthStore } from '@stay/store';
 import {
   ArrowLeft,
-  User,
   Building2,
   Receipt,
   MapPin,
@@ -28,6 +27,7 @@ import {
 } from 'lucide-react-native';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
 import { GaleriaImagenes } from '../../../components/owner/GaleriaImagenes';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 import { anunciarErrores, decorativo, etiquetaCampo } from '../../../utils/owner/a11y';
 
 const MAX_DESCRIPCION = 800;
@@ -170,9 +170,6 @@ export default function FormularioPropiedad() {
         <Text style={[s.headerTitle, { fontSize: 18 }]} accessibilityRole="header">
           {editando ? 'Editar Propiedad' : 'Nueva Propiedad'}
         </Text>
-      </View>
-      <View style={s.avatar} {...decorativo}>
-        <User size={20} color={c.onPrimary} />
       </View>
     </View>
   );
@@ -378,6 +375,11 @@ export default function FormularioPropiedad() {
           </Text>
         </Pressable>
       </View>
+
+      <CargandoOverlay
+        visible={mutacion.isPending}
+        mensaje={editando ? 'Guardando los cambios…' : 'Creando la propiedad…'}
+      />
     </SafeAreaView>
   );
 }

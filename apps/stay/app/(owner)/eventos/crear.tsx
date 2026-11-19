@@ -19,7 +19,6 @@ import { useEvento, useUpdateEvento } from '@stay/api';
 import type { UpdateEventoRequest } from '@stay/api';
 import {
   ArrowLeft,
-  User,
   PartyPopper,
   Building2,
   Check,
@@ -39,6 +38,7 @@ import type { EventoFormValues } from '../../../hooks/owner/useEventoForm';
 import { normalizarNombre } from '../../../hooks/usePropiedadesView';
 import { GaleriaImagenes } from '../../../components/owner/GaleriaImagenes';
 import { CampoFechaHora } from '../../../components/owner/CampoFechaHora';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 import { anunciarErrores, decorativo, etiquetaCampo } from '../../../utils/owner/a11y';
 
 // El propietario semilla tiene miles de propiedades: solo se pintan unas pocas
@@ -205,9 +205,6 @@ export default function FormularioEvento() {
         <Text style={[s.headerTitle, { fontSize: 18 }]} accessibilityRole="header">
           {editando ? 'Editar Evento' : 'Nuevo Evento'}
         </Text>
-      </View>
-      <View style={s.avatar} {...decorativo}>
-        <User size={20} color={c.onPrimary} />
       </View>
     </View>
   );
@@ -478,6 +475,11 @@ export default function FormularioEvento() {
           <Text style={s.primaryButtonText}>{editando ? 'Guardar cambios' : 'Crear Evento'}</Text>
         </Pressable>
       </View>
+
+      <CargandoOverlay
+        visible={mutacion.isPending}
+        mensaje={editando ? 'Guardando los cambios…' : 'Creando el evento…'}
+      />
     </SafeAreaView>
   );
 }

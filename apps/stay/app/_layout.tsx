@@ -104,6 +104,7 @@ export default function RootLayout() {
           <Stack.Screen name="agente/index" options={{ title: 'Planificador IA' }} />
           <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />
           <Stack.Screen name="core/index" options={{ title: 'Home' }} />
+          <Stack.Screen name="redirect" options={{ title: 'Stay', animation: 'none' }} />
           </Stack>
         </ThemeProvider>
       </QueryProvider>

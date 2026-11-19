@@ -13,8 +13,9 @@ import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
-  User,
   PartyPopper,
+  Building2,
+  ChevronRight,
   Calendar,
   Clock,
   Star,
@@ -24,7 +25,7 @@ import {
   RotateCcw,
 } from 'lucide-react-native';
 import { useEvento, useDeleteEvento } from '@stay/api';
-import { toOwnerEvento } from '../../../hooks/owner/useMisEventosView';
+import { toOwnerEvento, useMisEventosView } from '../../../hooks/owner/useMisEventosView';
 
 export default function DetalleEvento() {
   const router = useRouter();
@@ -36,6 +37,10 @@ export default function DetalleEvento() {
 
   const query = useEvento(id);
   const eliminar = useDeleteEvento();
+  // GET /evento/{id} no trae la relación con propiedades; la lista del
+  // propietario sí (ver stay-serverless-app, get-eventos-by-propietario-id).
+  const misEventos = useMisEventosView();
+  const vinculadas = misEventos.items.find((ev) => ev.id === id)?.propiedades ?? null;
 
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
@@ -44,9 +49,6 @@ export default function DetalleEvento() {
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Evento</Text>
-      </View>
-      <View style={s.avatar}>
-        <User size={20} color={c.onPrimary} />
       </View>
     </View>
   );
@@ -132,11 +134,33 @@ export default function DetalleEvento() {
           </View>
         </View>
 
-        {/*
-          Se quitó "Propiedades vinculadas": solo existe POST
-          /propiedad-evento, sin GET, así que no hay forma de consultar a qué
-          propiedades está asociado un evento.
-        */}
+        {/* Propiedad donde se realiza. Se oculta si el backend aún no informa la relación. */}
+        {vinculadas ? (
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>
+              {vinculadas.length > 1 ? 'Propiedades' : 'Propiedad'}
+            </Text>
+            {vinculadas.length === 0 ? (
+              <Text style={s.stateText}>Este evento no está vinculado a ninguna propiedad.</Text>
+            ) : (
+              vinculadas.map((prop) => (
+                <Pressable
+                  key={prop.id}
+                  style={[s.metaRow, { paddingVertical: 6 }]}
+                  onPress={() => router.push(`/(owner)/propiedades/${prop.id}` as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ver la propiedad ${prop.nombre}`}
+                >
+                  <Building2 size={16} color={c.secondary} />
+                  <Text style={{ color: c.onSurface, fontWeight: '600', flex: 1 }} numberOfLines={1}>
+                    {prop.nombre}
+                  </Text>
+                  <ChevronRight size={18} color={c.onSurfaceVariant} />
+                </Pressable>
+              ))
+            )}
+          </View>
+        ) : null}
 
         {/* Calificación */}
         <View style={[s.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>

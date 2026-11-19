@@ -100,7 +100,7 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
               accessibilityRole="button"
               accessibilityLabel={`Quitar imagen ${i + 1}`}
             >
-              <X size={14} color={c.onSurface} />
+              <X size={16} color="#FFFFFF" strokeWidth={2.5} />
             </Pressable>
           </View>
         ))}

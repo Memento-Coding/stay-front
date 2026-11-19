@@ -6,8 +6,9 @@ import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
-  User,
   Star,
+  Calendar,
+  ChevronRight,
   MapPin,
   Building2,
   MessageSquareText,
@@ -18,6 +19,8 @@ import {
 } from 'lucide-react-native';
 import { useDeletePropiedad } from '@stay/api';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
+import { useMisEventosView } from '../../../hooks/owner/useMisEventosView';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 
 export default function DetallePropiedad() {
   const router = useRouter();
@@ -28,6 +31,12 @@ export default function DetallePropiedad() {
 
   const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
   const eliminar = useDeletePropiedad();
+  const misEventos = useMisEventosView();
+  // `null` si el backend aún no informa la relación propiedad-evento.
+  const informaRelacion = misEventos.items.some((ev) => ev.propiedades !== null);
+  const eventosAqui = misEventos.items.filter((ev) =>
+    ev.propiedades?.some((prop) => prop.id === id),
+  );
 
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
@@ -41,9 +50,6 @@ export default function DetallePropiedad() {
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
-      </View>
-      <View style={s.avatar}>
-        <User size={20} color={c.onPrimary} />
       </View>
     </View>
   );
@@ -174,11 +180,43 @@ export default function DetallePropiedad() {
           </Pressable>
         </View>
 
-        {/*
-          Se quitó "Eventos Asociados": solo existe POST /propiedad-evento,
-          sin GET, así que no se puede consultar qué eventos tiene una
-          propiedad.
-        */}
+        {/* Eventos de esta propiedad (vía GET /eventos/propietario/{id}). */}
+        {informaRelacion ? (
+          <View style={{ gap: 10 }}>
+            <View style={s.sectionHeaderRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Calendar size={18} color={c.secondary} />
+                <Text style={s.sectionTitle}>Eventos en esta propiedad</Text>
+              </View>
+              <Text style={[s.metaText, s.sectionHeaderCount]}>{eventosAqui.length}</Text>
+            </View>
+            {eventosAqui.length === 0 ? (
+              <View style={s.reviewCard}>
+                <Text style={s.reviewMeta}>Todavía no hay eventos en esta propiedad.</Text>
+              </View>
+            ) : (
+              eventosAqui.map((ev) => (
+                <Pressable
+                  key={ev.id}
+                  style={[s.card, s.eventRow]}
+                  onPress={() => router.push(`/(owner)/eventos/${ev.id}` as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ev.nombre}, ${ev.fecha}`}
+                >
+                  <View style={s.dateBox}>
+                    <Text style={s.dateMonth}>{ev.mes}</Text>
+                    <Text style={s.dateDay}>{ev.dia}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.propertyTitle} numberOfLines={2}>{ev.nombre}</Text>
+                    <Text style={s.metaText}>{ev.horario}</Text>
+                  </View>
+                  <ChevronRight size={18} color={c.onSurfaceVariant} />
+                </Pressable>
+              ))
+            )}
+          </View>
+        ) : null}
 
         {/* Reseñas */}
         <View style={s.sectionHeaderRow}>
@@ -205,6 +243,8 @@ export default function DetallePropiedad() {
           </Text>
         </View>
       </ScrollView>
+
+      <CargandoOverlay visible={eliminar.isPending} mensaje="Eliminando la propiedad…" />
     </SafeAreaView>
   );
 }

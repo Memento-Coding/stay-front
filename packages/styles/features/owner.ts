@@ -490,14 +490,18 @@ export const createOwnerStyles = (p: Palette) =>
     fontSize: 12,
     fontWeight: '600',
   },
+  // Fondo oscuro fijo + borde blanco: se distingue sobre fotos claras y
+  // oscuras por igual (antes usaba tagBg y se perdía en fotos oscuras).
   galleryRemove: {
     position: 'absolute',
     top: 6,
     right: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: p.ownerColors.tagBg,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

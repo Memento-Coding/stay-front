@@ -7,6 +7,12 @@ import type {
   ConCalificacionAgregada,
 } from '../common.types';
 
+/** Propiedad a la que está vinculado un evento (tabla propiedad_evento). */
+export interface PropiedadVinculada {
+  id_propiedad: UUID;
+  nombre: string;
+}
+
 /** Entidad Evento tal como la devuelve el backend. */
 export interface Evento extends SoftDeletable, ConCalificacionAgregada {
   id_evento: UUID;
@@ -14,6 +20,12 @@ export interface Evento extends SoftDeletable, ConCalificacionAgregada {
   fecha_hora_inicio: ISODateString;
   /** Debe ser posterior a `fecha_hora_inicio`. */
   fecha_hora_fin: ISODateString;
+  /**
+   * Solo en GET /eventos/propietario/{id}, y solo cuando el backend ya
+   * incluye la relación. Si no viene, la app no sabe a qué propiedad
+   * pertenece el evento y oculta esa sección.
+   */
+  propiedades?: PropiedadVinculada[] | null;
 }
 
 /**
