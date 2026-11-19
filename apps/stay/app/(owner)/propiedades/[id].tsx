@@ -6,10 +6,9 @@ import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
-  User,
-  Camera,
-  CheckCircle2,
   Star,
+  Calendar,
+  ChevronRight,
   MapPin,
   Building2,
   MessageSquareText,
@@ -20,7 +19,8 @@ import {
 } from 'lucide-react-native';
 import { useDeletePropiedad } from '@stay/api';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
-import { reviews } from '../../../utils/owner/mockData';
+import { useMisEventosView } from '../../../hooks/owner/useMisEventosView';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 
 export default function DetallePropiedad() {
   const router = useRouter();
@@ -31,17 +31,25 @@ export default function DetallePropiedad() {
 
   const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
   const eliminar = useDeletePropiedad();
+  const misEventos = useMisEventosView();
+  // `null` si el backend aún no informa la relación propiedad-evento.
+  const informaRelacion = misEventos.items.some((ev) => ev.propiedades !== null);
+  const eventosAqui = misEventos.items.filter((ev) =>
+    ev.propiedades?.some((prop) => prop.id === id),
+  );
 
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
       <View style={s.headerLeft}>
-        <Pressable onPress={() => router.back()}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+        >
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
-      </View>
-      <View style={s.avatar}>
-        <User size={20} color={c.onPrimary} />
       </View>
     </View>
   );
@@ -100,20 +108,11 @@ export default function DetallePropiedad() {
       {header}
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Hero. Los badges de verificación y el contador de fotos son
-            decorativos: el backend solo guarda una `foto`. */}
+        {/* Hero. Antes llevaba los badges "Activa y Verificada" y "1/1" fotos,
+            pero eran decorativos: el backend no guarda estado de verificación
+            y solo admite una `foto`. Se quitaron para no mostrar datos falsos. */}
         <View style={s.detailHero}>
           <FotoFondo uri={p.imagen} icono={Building2} style={s.detailHeroImage} scrimVariant="full" />
-          <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <View style={s.badgeSuccess}>
-              <CheckCircle2 size={14} color={c.secondary} />
-              <Text style={s.badgeSuccessText}>Activa y Verificada</Text>
-            </View>
-            <View style={[s.chip, { backgroundColor: c.tagBg }]}>
-              <Camera size={13} color={c.onSurface} />
-              <Text style={s.chipText}>1/1</Text>
-            </View>
-          </View>
         </View>
 
         {/* Info */}
@@ -136,7 +135,7 @@ export default function DetallePropiedad() {
           <Text style={s.bodyText}>{p.descripcion}</Text>
         </View>
 
-        {/* Stats reales: calificación, reseñas y estado de verificación. */}
+        {/* Stats reales: calificación y número de reseñas. */}
         <View style={s.statRow}>
           <View style={s.statCard}>
             <Star size={18} color={c.secondary} />
@@ -147,11 +146,6 @@ export default function DetallePropiedad() {
             <MessageSquareText size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{p.reviews}</Text>
             <Text style={s.statCardLabel}>Reseñas</Text>
-          </View>
-          <View style={s.statCard}>
-            <CheckCircle2 size={18} color={c.secondary} />
-            <Text style={s.statCardValue}>Activa</Text>
-            <Text style={s.statCardLabel}>Estado</Text>
           </View>
         </View>
 
@@ -186,11 +180,43 @@ export default function DetallePropiedad() {
           </Pressable>
         </View>
 
-        {/*
-          Se quitó "Eventos Asociados": solo existe POST /propiedad-evento,
-          sin GET, así que no se puede consultar qué eventos tiene una
-          propiedad.
-        */}
+        {/* Eventos de esta propiedad (vía GET /eventos/propietario/{id}). */}
+        {informaRelacion ? (
+          <View style={{ gap: 10 }}>
+            <View style={s.sectionHeaderRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Calendar size={18} color={c.secondary} />
+                <Text style={s.sectionTitle}>Eventos en esta propiedad</Text>
+              </View>
+              <Text style={[s.metaText, s.sectionHeaderCount]}>{eventosAqui.length}</Text>
+            </View>
+            {eventosAqui.length === 0 ? (
+              <View style={s.reviewCard}>
+                <Text style={s.reviewMeta}>Todavía no hay eventos en esta propiedad.</Text>
+              </View>
+            ) : (
+              eventosAqui.map((ev) => (
+                <Pressable
+                  key={ev.id}
+                  style={[s.card, s.eventRow]}
+                  onPress={() => router.push(`/(owner)/eventos/${ev.id}` as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ev.nombre}, ${ev.fecha}`}
+                >
+                  <View style={s.dateBox}>
+                    <Text style={s.dateMonth}>{ev.mes}</Text>
+                    <Text style={s.dateDay}>{ev.dia}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.propertyTitle} numberOfLines={2}>{ev.nombre}</Text>
+                    <Text style={s.metaText}>{ev.horario}</Text>
+                  </View>
+                  <ChevronRight size={18} color={c.onSurfaceVariant} />
+                </Pressable>
+              ))
+            )}
+          </View>
+        ) : null}
 
         {/* Reseñas */}
         <View style={s.sectionHeaderRow}>
@@ -204,33 +230,21 @@ export default function DetallePropiedad() {
         </View>
 
         {/*
-          El promedio y el total de arriba sí son reales (vienen embebidos en
-          la propiedad), pero las reseñas individuales son datos de ejemplo:
-          el backend no tiene endpoint para listar las calificaciones de una
-          propiedad (`GET /calificacion` responde 400 y no existe
-          `GET /propiedad-calificacion/{id}`).
+          El promedio y el total de arriba son reales (vienen embebidos en la
+          propiedad). El backend aún no tiene endpoint para listar las
+          calificaciones de una propiedad, así que no se inventan reseñas:
+          antes aquí salían datos de ejemplo incluso con 0 reseñas.
         */}
-        {reviews.map((r) => (
-          <View key={r.id} style={s.reviewCard}>
-            <View style={s.reviewHeader}>
-              <View style={s.reviewUser}>
-                <View style={s.reviewAvatar}>
-                  <Text style={s.reviewAvatarText}>{r.iniciales}</Text>
-                </View>
-                <View>
-                  <Text style={s.reviewName}>{r.nombre}</Text>
-                  <Text style={s.reviewMeta}>{r.hace}</Text>
-                </View>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: c.secondary, fontSize: 15, fontWeight: '700' }}>{r.rating.toFixed(1)}</Text>
-                <Star size={15} color={c.secondary} />
-              </View>
-            </View>
-            <Text style={s.reviewQuote}>&ldquo;{r.comentario}&rdquo;</Text>
-          </View>
-        ))}
+        <View style={s.reviewCard}>
+          <Text style={s.reviewMeta}>
+            {p.reviews > 0
+              ? 'Pronto podrás leer aquí el detalle de cada reseña.'
+              : 'Esta propiedad todavía no tiene reseñas.'}
+          </Text>
+        </View>
       </ScrollView>
+
+      <CargandoOverlay visible={eliminar.isPending} mensaje="Eliminando la propiedad…" />
     </SafeAreaView>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
@@ -209,13 +209,31 @@ export default function SeleccionCuentaScreen() {
             </>
           )}
         </Pressable>
-        <Pressable style={s.tertiaryAction} accessibilityRole="button">
+        <Pressable
+          style={s.tertiaryAction}
+          onPress={explicarTiposDeCuenta}
+          accessibilityRole="button"
+          accessibilityHint="Explica la diferencia entre cuenta de usuario y de propietario."
+        >
           <Text style={s.tertiaryActionText}>
             ¿Tienes dudas sobre los tipos de cuenta?
           </Text>
         </Pressable>
       </View>
     </SafeAreaView>
+  );
+}
+
+/** Antes el enlace no hacía nada al tocarlo. */
+function explicarTiposDeCuenta() {
+  Alert.alert(
+    'Tipos de cuenta',
+    'Usuario: para viajar. Explora lugares y eventos, deja reseñas y arma ' +
+      'itinerarios con IA.\n\n' +
+      'Propietario: para negocios. Registra tus propiedades, crea eventos y ' +
+      'revisa las reseñas que reciben. Te pediremos el NIT y la cédula para ' +
+      'verificar el negocio; puedes subirlos más tarde.',
+    [{ text: 'Entendido' }],
   );
 }
 
@@ -246,7 +264,10 @@ function RoleCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      // Sin etiqueta, VoiceOver solo anuncia "radio button" para ambas tarjetas.
+      accessibilityLabel={titulo}
+      accessibilityHint={descripcion}
+      accessibilityState={{ checked: selected }}
       style={[s.roleCard, selected && s.roleCardSelected]}
     >
       <View style={s.roleCardTop}>

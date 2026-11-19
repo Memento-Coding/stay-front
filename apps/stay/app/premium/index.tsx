@@ -28,7 +28,7 @@ export default function PremiumScreen() {
       >
         {/* Header */}
         <View style={premiumStyles.header}>
-          <Pressable style={premiumStyles.headerButton} onPress={() => router.back()}>
+          <Pressable style={premiumStyles.headerButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Cerrar">
             <X size={22} color={palette.colors.text.primary} />
           </Pressable>
           <Pressable>

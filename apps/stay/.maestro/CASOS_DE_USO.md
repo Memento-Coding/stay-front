@@ -41,12 +41,12 @@ intervención, o el dominio de prueba debe tener la autoconfirmación habilitada
 | U09 | Ver el detalle de un lugar y publicar o editar una reseña | `USER_*`, `PLACE_ID` | ✅ | regresion, crea-datos |
 | U10 | Ver el detalle de un evento | `USER_*`, `EVENT_ID` | ✅ | regresion |
 | U11 | Generar un itinerario con IA (ubicación simulada en Tuluá) | `USER_*` | ✅ (lento, ~60 s) | regresion |
-| U12 | "Planea tu viaje" muestra el último plan (se valida dentro de U11: el plan vive solo en memoria) | U11 en la misma sesión | ✅ | regresion |
+| U12 | "Planea tu viaje" muestra el último plan, también tras cerrar y reabrir la app (se valida dentro de U11) | U11 | ✅ | regresion |
 | U13 | Perfil: cambiar el tema | `USER_*` | ✅ | regresion |
 | U13b | Perfil: editar preferencias (precarga las guardadas y vuelve al perfil) | `USER_*` | ✅ | regresion, crea-datos |
 | U14 | Abrir Ayuda y soporte desde el perfil | `USER_*` | ✅ | regresion |
 | U15 | Cerrar sesión | `USER_*` | ✅ | smoke |
-| U16 | Cambiar la foto de perfil | `USER_*` | ⛔ cámara y galería nativas | — |
+| U16 | Cambiar la foto de perfil desde la galería y eliminarla (la cámara sigue siendo manual) | `USER_*` y una foto en la galería | ✅ | regresion, crea-datos |
 | U17 | Login con Google | — | ⛔ OAuth en navegador externo | — |
 
 ### Detalle
@@ -112,7 +112,7 @@ login.
 
 | ID | Caso de uso | Pre | Auto | Tags |
 |---|---|---|---|---|
-| P01 | Registro de propietario: tipo **Propietario** → verificación → "Completar más tarde" → Dashboard | Cuenta nueva (U02) | ✅ | regresion, crea-datos |
+| P01 | Registro de propietario: ayuda de tipos de cuenta → tipo **Propietario** → verificación (sin documentos pide subirlos) → "Completar más tarde" → Dashboard | Cuenta nueva (U02) | ✅ | regresion, crea-datos |
 | P02 | Subir NIT y cédula en la verificación | Cuenta nueva | ⛔ selector de archivos nativo | — |
 | P03 | Login de propietario → Dashboard con métricas | `OWNER_*` | ✅ | smoke |
 | P04 | Crear una propiedad con validación de campos obligatorios | `OWNER_*` | ✅ | regresion, crea-datos |
@@ -123,6 +123,7 @@ login.
 | P09 | Reseñas: buscar entre propiedades y eventos y ver "Mis Calificaciones" | `OWNER_*` | ✅ | regresion |
 | P10 | Perfil del propietario: accesos de "Mi negocio" y cerrar sesión | `OWNER_*` | ✅ | smoke |
 | P11 | Crear evento sin propiedades → pide crear una propiedad primero | Propietario sin propiedades (P01) | ✅ | regresion, crea-datos |
+| P12 | Cambiar la foto de perfil del propietario desde la galería y eliminarla | `OWNER_*` y una foto en la galería | ✅ | regresion, crea-datos |
 
 > P04 → P05 → P06 → P07 → P08 forman **un solo flujo encadenado**
 > (`propietario/P04-P08_ciclo_propiedad_evento.yaml`). Así cada corrida crea sus

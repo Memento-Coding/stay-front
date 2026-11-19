@@ -14,6 +14,15 @@ import type {
 const BASE = '/evento';
 
 /**
+ * El backend hace borrado lógico, pero GET /evento todavía devuelve eventos
+ * con `eliminado: true` (visto en producción con la suite E2E). Se filtran
+ * aquí para que ninguna pantalla los muestre.
+ */
+function sinEliminados(eventos: Evento[]): Evento[] {
+  return eventos.filter((e) => e.eliminado !== true);
+}
+
+/**
  * GET /evento — Lista todos los eventos.
  * Tolera tanto un array directo como una respuesta envuelta
  * (`{ total, eventos }`), y siempre devuelve `Evento[]`.
@@ -23,8 +32,7 @@ export async function getEventos(signal?: AbortSignal): Promise<Evento[]> {
     method: 'GET',
     signal,
   });
-  if (Array.isArray(res)) return res;
-  return res?.eventos ?? [];
+  return sinEliminados(Array.isArray(res) ? res : res?.eventos ?? []);
 }
 
 /**
@@ -44,8 +52,7 @@ export async function getEventosPorPropietario(
     `/eventos/propietario/${idPropietario}`,
     { method: 'GET', signal },
   );
-  if (Array.isArray(res)) return res;
-  return res?.eventos ?? [];
+  return sinEliminados(Array.isArray(res) ? res : res?.eventos ?? []);
 }
 
 /** GET /evento/{id} — Evento por ID. */

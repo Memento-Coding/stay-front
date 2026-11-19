@@ -17,6 +17,7 @@ appId: com.memento.stay.preview
 - inputText: ${output.contrasena}
 - hideKeyboard
 - tapOn: "Registrarse"
+- runFlow: descartar_guardar_contrasena.yaml
 - extendedWaitUntil:
     visible: "Cuenta creada con éxito.*"
     timeout: 20000

@@ -6,8 +6,12 @@ appId: com.memento.stay.preview
 - runFlow:
     when:
       platform: iOS
+    # En iOS abrir el selector ya aplica la sugerencia, y el botón "Listo" queda
+    # debajo del calendario en línea (fuera de pantalla). Tocar el campo otra vez
+    # lo cierra.
     commands:
-      - tapOn: "Listo"
+      - tapOn:
+          text: ${CAMPO}
 - runFlow:
     when:
       platform: Android

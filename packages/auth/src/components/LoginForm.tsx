@@ -43,7 +43,6 @@ export function LoginForm({
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordValid = password.length >= 6;
-  const canSubmit = emailValid && passwordValid && !loading;
 
   const handleSubmit = () => {
     setTouched(true);
@@ -79,8 +78,8 @@ export function LoginForm({
       {/* Formulario */}
       <View style={{ gap: 16 }}>
         <Input
-          label="Email"
-          placeholder="juan@example.com"
+          label="Correo"
+          placeholder="tu@correo.com"
           testID="login-email"
           icon={Mail}
           keyboardType="email-address"
@@ -92,7 +91,7 @@ export function LoginForm({
           error={touched && !emailValid ? 'Ingresa un correo válido' : undefined}
         />
         <Input
-          label="Password"
+          label="Contraseña"
           placeholder="********"
           testID="login-password"
           icon={Lock}
@@ -133,7 +132,6 @@ export function LoginForm({
           onPress={handleSubmit}
           style={authStyles.btnLogin}
           loading={loading}
-          disabled={!canSubmit}
         >
           Iniciar sesión
         </Button>

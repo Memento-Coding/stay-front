@@ -29,6 +29,23 @@ maestro test .maestro/usuario/U11_planificador_ia.yaml   # un solo flujo
 
 Maestro toma las variables del entorno; también se pueden pasar con `-e CLAVE=valor`.
 
+**Antes de correr la regresión:**
+
+- **Foto de prueba (U16, P12):** los flujos de foto de perfil eligen la primera imagen de la galería, así que el dispositivo necesita al menos una:
+
+  ```bash
+  # iOS (simulador)
+  xcrun simctl addmedia booted foto.jpg
+  # Android (emulador)
+  adb push foto.jpg /sdcard/Pictures/ && \
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/foto.jpg
+  ```
+
+- **Una plataforma a la vez:** no corras Android e iOS en paralelo con las mismas cuentas; los flujos del propietario crean y borran datos y se pisan entre sí.
+
+- **Emulador Android:** desactiva el popup "Try out your stylus" de Gboard, que tapa la pantalla al enfocar un campo:
+  `adb shell settings put secure stylus_handwriting_enabled 0`
+
 ## 2. Correr en BrowserStack
 
 ```bash

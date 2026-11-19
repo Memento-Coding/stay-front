@@ -1,12 +1,28 @@
 # Abre la app sin sesión ni onboarding visto y deja la pantalla en el login.
 appId: com.memento.stay.preview
 ---
-- launchApp:
-    clearState: true
-    clearKeychain: true
-    permissions:
-      location: allow
-      notifications: deny
+# iOS no acepta "allow" para la ubicación: usa "inuse".
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - launchApp:
+          clearState: true
+          clearKeychain: true
+          permissions:
+            location: allow
+            notifications: deny
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          clearState: true
+          clearKeychain: true
+          permissions:
+            location: inuse
+            notifications: deny
+            photos: allow
 - extendedWaitUntil:
     visible: "(Explora el.*|Inicia sesión ahora)"
     timeout: 20000

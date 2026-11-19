@@ -5,10 +5,14 @@ env:
   EVENT_ID: ${EVENT_ID}
 ---
 - runFlow: ../subflows/login_usuario.yaml
-- openLink: stay://evento/${EVENT_ID}
+- runFlow:
+    file: ../subflows/abrir_enlace.yaml
+    env:
+      URL: "stay://evento/${EVENT_ID}"
 - extendedWaitUntil:
     visible: "EVENTO"
     timeout: 20000
-- assertVisible: "Fecha"
-- assertVisible: "Horario"
+# En iOS la etiqueta y el valor se leen juntos ("Fecha: jueves, 17 de...").
+- assertVisible: "Fecha.*"
+- assertVisible: "Horario.*"
 - tapOn: "Volver"

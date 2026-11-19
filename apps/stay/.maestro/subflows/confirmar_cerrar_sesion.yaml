@@ -1,0 +1,22 @@
+# Confirma la alerta nativa de "Cerrar sesión". Parámetro MENSAJE: regex del texto
+# de la alerta.
+# En iOS el título de la alerta y la fila del perfil que queda detrás también dicen
+# "Cerrar sesión": el botón es el único que está debajo del mensaje y encima de
+# "Términos y privacidad".
+appId: com.memento.stay.preview
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Cerrar sesión"
+          below: ${MENSAJE}
+          above: "Términos y privacidad.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Cerrar sesión"
+          below: ${MENSAJE}

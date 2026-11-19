@@ -7,19 +7,22 @@ export const ONBOARDING_SLIDES = [
     id: 1,
     image: image1,
     title: 'Explora el\nmundo',
+    body: 'Lugares, eventos y planes cerca de ti, en un solo lugar.',
     buttonText: 'Siguiente',
   },
   {
     id: 2,
     image: image2,
-    title: 'Visita\nnuevos\nlugares',
+    title: 'Visita\nnuevos lugares',
+    body: 'Alojamientos y eventos con reseñas reales de otros viajeros.',
     buttonText: 'Siguiente',
   },
   {
     id: 3,
     image: image3,
     title: 'Planifica\ntu viaje',
-    buttonText: 'Explorar',
+    body: 'El planificador con IA arma tu itinerario en segundos.',
+    buttonText: 'Comenzar',
   },
 ];
 

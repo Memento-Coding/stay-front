@@ -108,6 +108,10 @@ export default function VerificacionPropietarioScreen() {
 
   const subiendo = uploadNit.isPending || uploadCedula.isPending;
   const finalizando = asignarRol.isPending;
+  // "Finalizar y continuar" exige los dos documentos; sin ellos solo se puede
+  // avanzar con "Completar más tarde" (antes ambos botones hacían lo mismo).
+  const documentosCompletos = nitKey != null && cedulaKey != null;
+  const puedeFinalizar = documentosCompletos && !subiendo && !finalizando;
 
   const finalizar = () => {
     if (subiendo || finalizando) return;
@@ -232,13 +236,14 @@ export default function VerificacionPropietarioScreen() {
       {/* Footer sticky */}
       <View style={s.footer}>
         <Pressable
-          style={[
-            s.primaryButton,
-            (subiendo || finalizando) && s.primaryButtonDisabled,
-          ]}
+          style={[s.primaryButton, !puedeFinalizar && s.primaryButtonDisabled]}
           onPress={finalizar}
-          disabled={subiendo || finalizando}
+          disabled={!puedeFinalizar}
           accessibilityRole="button"
+          accessibilityState={{ disabled: !puedeFinalizar, busy: finalizando }}
+          accessibilityHint={
+            documentosCompletos ? undefined : 'Sube el NIT y la cédula para continuar.'
+          }
         >
           {finalizando ? (
             <ActivityIndicator color={c.onPrimary} />
@@ -249,6 +254,11 @@ export default function VerificacionPropietarioScreen() {
             </>
           )}
         </Pressable>
+        {!documentosCompletos ? (
+          <Text style={[s.tertiaryActionText, { textAlign: 'center' }]}>
+            Sube el NIT y la cédula para finalizar, o complétalo más tarde.
+          </Text>
+        ) : null}
         <Pressable
           style={s.tertiaryAction}
           onPress={finalizar}

@@ -46,7 +46,6 @@ export function RegisterForm({
     /[A-Z]/.test(password) &&
     /[a-z]/.test(password) &&
     /[0-9]/.test(password);
-  const canSubmit = nombreValid && emailValid && passwordValid && !loading;
 
   const handleSubmit = () => {
     setTouched(true);
@@ -83,8 +82,8 @@ export function RegisterForm({
         />
 
         <Input
-          label="Email"
-          placeholder="ejemplo@gmail.com"
+          label="Correo"
+          placeholder="tu@correo.com"
           testID="registro-email"
           icon={Mail}
           keyboardType="email-address"
@@ -97,7 +96,7 @@ export function RegisterForm({
         />
 
         <Input
-          label="Password"
+          label="Contraseña"
           placeholder="********"
           testID="registro-password"
           icon={Lock}
@@ -136,7 +135,6 @@ export function RegisterForm({
           onPress={handleSubmit}
           style={authStyles.btnLogin}
           loading={loading}
-          disabled={!canSubmit}
         >
           Registrarse
         </Button>
