@@ -40,7 +40,7 @@ export default function DetalleEvento() {
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
       <View style={s.headerLeft}>
-        <Pressable onPress={() => router.back()}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Evento</Text>

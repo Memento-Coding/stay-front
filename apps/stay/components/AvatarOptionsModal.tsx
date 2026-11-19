@@ -1,7 +1,8 @@
-import { Modal, View, Pressable, ActivityIndicator } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, View, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { Text } from '@stay/ui';
 import { Camera, Images, Trash2, X } from 'lucide-react-native';
-import { useAvatarUpload } from '../hooks/useAvatarUpload';
+import { useAvatarUpload, type Origen } from '../hooks/useAvatarUpload';
 
 type ModalColors = {
   /** Fondo de la hoja del modal. */
@@ -31,12 +32,39 @@ type Props = {
  * recibe los colores por props, así sirve a usuario y propietario.
  */
 export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
-  const { busy, tieneFoto, tomarFoto, elegirDeGaleria, eliminarFoto } =
-    useAvatarUpload();
+  const { busy, tieneFoto, elegir, subir, eliminarFoto } = useAvatarUpload();
 
-  // Ejecuta la acción y cierra la hoja al terminar.
-  const run = async (fn: () => Promise<void> | void) => {
-    await fn();
+  // Origen pendiente de abrir. Mientras hay uno, la hoja se oculta: en iOS el
+  // picker no se presenta si el Modal sigue visible (antes "Tomar foto" y
+  // "Elegir de la galería" no hacían nada en iPhone).
+  const [pendiente, setPendiente] = useState<Origen | null>(null);
+  const abriendo = useRef(false);
+
+  const abrirPicker = async (origen: Origen) => {
+    if (abriendo.current) return;
+    abriendo.current = true;
+    const asset = await elegir(origen);
+    if (!asset) {
+      onClose();
+      setPendiente(null);
+      abriendo.current = false;
+      return;
+    }
+    // La hoja vuelve a mostrarse con "Procesando tu foto…" durante la subida.
+    setPendiente(null);
+    await subir(asset);
+    abriendo.current = false;
+    onClose();
+  };
+
+  // En Android no hay onDismiss: se abre el picker en cuanto la hoja se oculta.
+  useEffect(() => {
+    if (pendiente && Platform.OS !== 'ios') void abrirPicker(pendiente);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendiente]);
+
+  const eliminar = async () => {
+    await eliminarFoto();
     onClose();
   };
 
@@ -61,17 +89,23 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
 
   return (
     <Modal
-      visible={visible}
+      visible={visible && !pendiente}
       transparent
       animationType="slide"
       onRequestClose={onClose}
+      onDismiss={() => {
+        if (pendiente) void abrirPicker(pendiente);
+      }}
     >
       <Pressable
         style={{ flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }}
         onPress={busy ? undefined : onClose}
+        // Sin esto iOS agrupa toda la hoja en un solo elemento accesible y
+        // VoiceOver no puede elegir cada opción por separado.
+        accessible={false}
       >
         {/* Evita que el toque dentro de la hoja cierre el modal. */}
-        <Pressable style={sheet} onPress={() => {}}>
+        <Pressable style={sheet} onPress={() => {}} accessible={false}>
           <View
             style={{
               flexDirection: 'row',
@@ -83,7 +117,7 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
             <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
               Foto de perfil
             </Text>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar">
+            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar">
               <X size={22} color={colors.textMuted} />
             </Pressable>
           </View>
@@ -97,18 +131,33 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
             </View>
           ) : (
             <>
-              <Pressable style={row} onPress={() => run(tomarFoto)}>
+              <Pressable
+                style={row}
+                onPress={() => setPendiente('camara')}
+                accessibilityRole="button"
+                accessibilityLabel="Tomar foto"
+              >
                 <Camera size={22} color={colors.textMuted} />
                 <Text style={rowText}>Tomar foto</Text>
               </Pressable>
 
-              <Pressable style={row} onPress={() => run(elegirDeGaleria)}>
+              <Pressable
+                style={row}
+                onPress={() => setPendiente('galeria')}
+                accessibilityRole="button"
+                accessibilityLabel="Elegir de la galería"
+              >
                 <Images size={22} color={colors.textMuted} />
                 <Text style={rowText}>Elegir de la galería</Text>
               </Pressable>
 
               {tieneFoto && (
-                <Pressable style={row} onPress={() => run(eliminarFoto)}>
+                <Pressable
+                  style={row}
+                  onPress={eliminar}
+                  accessibilityRole="button"
+                  accessibilityLabel="Eliminar foto"
+                >
                   <Trash2 size={22} color={colors.danger} />
                   <Text style={[rowText, { color: colors.danger }]}>
                     Eliminar foto

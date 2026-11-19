@@ -12,7 +12,7 @@ import { useAuthStore } from '@stay/store';
 /** Tamaño máximo del avatar (5 MB), validado en cliente antes de subir. */
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
-type Origen = 'camara' | 'galeria';
+export type Origen = 'camara' | 'galeria';
 
 /** Deriva el Content-Type de la imagen elegida (jpeg/png). */
 function resolverContentType(
@@ -80,13 +80,19 @@ export function useAvatarUpload() {
     return false;
   }, []);
 
-  /** Lanza el picker y persiste la foto elegida. */
-  const seleccionar = useCallback(
-    async (origen: Origen) => {
-      if (!usuario?.id_usuario || busy) return;
+  /**
+   * Abre la cámara o la galería y valida la imagen. Devuelve el asset listo
+   * para subir, o null si se canceló o no pasó la validación (ya avisada).
+   * Está separado de `subir` para que la hoja de opciones pueda cerrarse
+   * antes de abrir el picker: en iOS no se puede presentar el picker encima
+   * de un Modal de React Native que sigue visible.
+   */
+  const elegir = useCallback(
+    async (origen: Origen): Promise<ImagePicker.ImagePickerAsset | null> => {
+      if (!usuario?.id_usuario || busy) return null;
       try {
         const ok = await asegurarPermiso(origen);
-        if (!ok) return;
+        if (!ok) return null;
 
         const opciones: ImagePicker.ImagePickerOptions = {
           mediaTypes: ['images'],
@@ -99,19 +105,32 @@ export function useAvatarUpload() {
             ? await ImagePicker.launchCameraAsync(opciones)
             : await ImagePicker.launchImageLibraryAsync(opciones);
 
-        if (res.canceled || !res.assets?.[0]) return;
+        if (res.canceled || !res.assets?.[0]) return null;
         const asset = res.assets[0];
 
         if (asset.fileSize != null && asset.fileSize > MAX_AVATAR_BYTES) {
           Alert.alert('Imagen muy grande', 'La foto no puede superar los 5 MB.');
-          return;
+          return null;
         }
-        const contentType = resolverContentType(asset.mimeType, asset.uri);
-        if (!contentType) {
+        if (!resolverContentType(asset.mimeType, asset.uri)) {
           Alert.alert('Formato no permitido', 'Usa una imagen JPG o PNG.');
-          return;
+          return null;
         }
+        return asset;
+      } catch {
+        Alert.alert('Error', 'No se pudo abrir la cámara o la galería.');
+        return null;
+      }
+    },
+    [usuario?.id_usuario, busy, asegurarPermiso],
+  );
 
+  /** Sube la imagen elegida y la guarda como foto de perfil. */
+  const subir = useCallback(
+    async (asset: ImagePicker.ImagePickerAsset) => {
+      if (!usuario?.id_usuario) return;
+      const contentType = resolverContentType(asset.mimeType, asset.uri) ?? 'image/jpeg';
+      try {
         setBusy(true);
         const webFile =
           Platform.OS === 'web' ? await resolverWebFile(asset.uri) : undefined;
@@ -134,7 +153,7 @@ export function useAvatarUpload() {
         setBusy(false);
       }
     },
-    [usuario?.id_usuario, busy, asegurarPermiso, cognitoSub, setFotoPerfil],
+    [usuario?.id_usuario, cognitoSub, setFotoPerfil],
   );
 
   /** Elimina la foto personalizada; el avatar vuelve a las iniciales. */
@@ -159,8 +178,8 @@ export function useAvatarUpload() {
     busy,
     /** true si el usuario tiene una foto actualmente. */
     tieneFoto: Boolean(usuario?.foto_perfil),
-    tomarFoto: () => seleccionar('camara'),
-    elegirDeGaleria: () => seleccionar('galeria'),
+    elegir,
+    subir,
     eliminarFoto: eliminar,
   };
 }

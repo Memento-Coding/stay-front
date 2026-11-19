@@ -7,8 +7,6 @@ import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   User,
-  Camera,
-  CheckCircle2,
   Star,
   MapPin,
   Building2,
@@ -34,7 +32,12 @@ export default function DetallePropiedad() {
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
       <View style={s.headerLeft}>
-        <Pressable onPress={() => router.back()}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+        >
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
@@ -99,20 +102,11 @@ export default function DetallePropiedad() {
       {header}
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Hero. Los badges de verificación y el contador de fotos son
-            decorativos: el backend solo guarda una `foto`. */}
+        {/* Hero. Antes llevaba los badges "Activa y Verificada" y "1/1" fotos,
+            pero eran decorativos: el backend no guarda estado de verificación
+            y solo admite una `foto`. Se quitaron para no mostrar datos falsos. */}
         <View style={s.detailHero}>
           <FotoFondo uri={p.imagen} icono={Building2} style={s.detailHeroImage} scrimVariant="full" />
-          <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <View style={s.badgeSuccess}>
-              <CheckCircle2 size={14} color={c.secondary} />
-              <Text style={s.badgeSuccessText}>Activa y Verificada</Text>
-            </View>
-            <View style={[s.chip, { backgroundColor: c.tagBg }]}>
-              <Camera size={13} color={c.onSurface} />
-              <Text style={s.chipText}>1/1</Text>
-            </View>
-          </View>
         </View>
 
         {/* Info */}
@@ -135,7 +129,7 @@ export default function DetallePropiedad() {
           <Text style={s.bodyText}>{p.descripcion}</Text>
         </View>
 
-        {/* Stats reales: calificación, reseñas y estado de verificación. */}
+        {/* Stats reales: calificación y número de reseñas. */}
         <View style={s.statRow}>
           <View style={s.statCard}>
             <Star size={18} color={c.secondary} />
@@ -146,11 +140,6 @@ export default function DetallePropiedad() {
             <MessageSquareText size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{p.reviews}</Text>
             <Text style={s.statCardLabel}>Reseñas</Text>
-          </View>
-          <View style={s.statCard}>
-            <CheckCircle2 size={18} color={c.secondary} />
-            <Text style={s.statCardValue}>Activa</Text>
-            <Text style={s.statCardLabel}>Estado</Text>
           </View>
         </View>
 

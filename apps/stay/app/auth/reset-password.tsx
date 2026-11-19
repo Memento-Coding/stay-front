@@ -52,7 +52,7 @@ export default function ResetPasswordScreen() {
       >
         {/* Header */}
         <View style={authStyles.header}>
-          <Pressable style={authStyles.backButton} onPress={() => router.back()}>
+          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
             <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
           <Text style={authStyles.headerTitle}>Nueva contraseña</Text>

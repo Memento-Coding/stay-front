@@ -459,8 +459,7 @@ export default function FormularioEvento() {
         <Pressable
           style={[s.ghostButton, { flex: 1 }]}
           onPress={() => router.back()}
-          accessibilityRole="button"
-        >
+          accessibilityRole="button">
           <Text style={s.ghostButtonText}>Cancelar</Text>
         </Pressable>
         <Pressable

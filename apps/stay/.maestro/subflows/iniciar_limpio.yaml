@@ -22,6 +22,7 @@ appId: com.memento.stay.preview
           permissions:
             location: inuse
             notifications: deny
+            photos: allow
 - extendedWaitUntil:
     visible: "(Explora el.*|Inicia sesión ahora)"
     timeout: 20000

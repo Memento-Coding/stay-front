@@ -143,7 +143,7 @@ export default function OwnerResenas() {
                   placeholderTextColor={c.onSurfaceVariant}
                 />
                 {query ? (
-                  <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                  <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
                     <X size={18} color={c.onSurfaceVariant} />
                   </Pressable>
                 ) : null}

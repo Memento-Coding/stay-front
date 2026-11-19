@@ -1,75 +1,208 @@
-import { View, Image, StyleSheet } from 'react-native';
-import { useOnboardingStyles, Button, Text } from '@stay/ui';
+import { View, Image, Pressable, StyleSheet, Platform } from 'react-native';
+import { Text } from '@stay/ui';
 import PagerView from 'react-native-pager-view';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowRight } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import PaginationDots from '../../components/PaginationDots';
-import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constants'
 import { router } from 'expo-router';
 import { useOnboardingStore } from '@stay/store';
+import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constants';
+
+/**
+ * Onboarding "inmersivo": foto a sangre por slide, degradado oscuro abajo
+ * para que el texto blanco se lea sobre cualquier foto, barras de progreso
+ * arriba y "Saltar".
+ *
+ * Las fotos van dentro de PagerView (se deslizan); los controles van fuera,
+ * fijos sobre el carrusel: dentro de PagerView, Android no los expone en el
+ * árbol de accesibilidad (TalkBack y las pruebas E2E no los encontraban).
+ *
+ * Colores fijos (no del tema): la pantalla siempre va sobre foto oscura.
+ */
+const BLANCO = '#FFFFFF';
+const CORAL = '#F47B62';
+const SOBRE_CORAL = '#06140F';
+const FONDO = '#06140F';
+const SERIF = Platform.select({ ios: 'Georgia', default: 'serif' });
 
 export default function OnboardingScreen() {
-  const styles = useOnboardingStyles();
+  const insets = useSafeAreaInsets();
   const pagerRef = useRef<PagerView>(null);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [pagina, setPagina] = useState(0);
   const setHasSeenOnboarding = useOnboardingStore((s) => s.setHasSeenOnboarding);
-  const { position, left, bottom, width, height, ...estiloBoton } = StyleSheet.flatten(styles.button);
-  const posicionBoton = { position, left, bottom, width, height };
 
-  const goToNextPage = (currentPage: number) => {
-    if (currentPage < TOTAL_SLIDES - 1) {
-      pagerRef.current?.setPage(currentPage + 1);
-    } else {
-      setHasSeenOnboarding(true);
-      router.replace('/auth/login');
-    }
+  const slide = ONBOARDING_SLIDES[pagina] ?? ONBOARDING_SLIDES[0]!;
+  const esUltima = pagina >= TOTAL_SLIDES - 1;
+
+  const terminar = () => {
+    setHasSeenOnboarding(true);
+    router.replace('/auth/login');
+  };
+
+  const siguiente = () => {
+    if (esUltima) terminar();
+    else pagerRef.current?.setPage(pagina + 1);
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={[]}>
+    <View style={styles.container}>
       <PagerView
         ref={pagerRef}
-        style={styles.pagerView}
+        style={StyleSheet.absoluteFill}
         initialPage={0}
-        onPageSelected={(e) => setCurrentPage(e.nativeEvent.position)}
+        onPageSelected={(e) => setPagina(e.nativeEvent.position)}
       >
-        {ONBOARDING_SLIDES.map((slide) => (
-          <View key={slide.id} style={{ flex: 1 }}>
-            <Image
-              source={slide.image}
-              style={styles.image}
-              resizeMode="cover"
-            />
-            <Text style={styles.title}>
-              {slide.title}
-            </Text>
+        {ONBOARDING_SLIDES.map((s) => (
+          <View key={s.id} style={styles.slide}>
+            <Image source={s.image} style={styles.foto} resizeMode="cover" />
           </View>
         ))}
       </PagerView>
 
-      {/*
-        Los puntos y el botón van fuera de PagerView: dentro de sus páginas,
-        Android no los expone en el árbol de accesibilidad (TalkBack y las
-        pruebas E2E no encontraban el botón). Al ser absolutos respecto a la
-        pantalla, quedan en el mismo sitio que antes.
-      */}
-      <View style={styles.pagination}>
-        <PaginationDots count={TOTAL_SLIDES} activeIndex={currentPage} />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(6,20,15,0.55)', 'rgba(6,20,15,0)', 'rgba(6,20,15,0)', 'rgba(6,20,15,0.92)', FONDO]}
+        locations={[0, 0.22, 0.42, 0.78, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {/* Arriba: progreso, marca y "Saltar". */}
+      <View style={[styles.arriba, { top: insets.top + 12 }]} pointerEvents="box-none">
+        <View style={styles.barras} accessibilityLabel={`Paso ${pagina + 1} de ${TOTAL_SLIDES}`}>
+          {ONBOARDING_SLIDES.map((s, i) => (
+            <View
+              key={s.id}
+              style={[styles.barra, { backgroundColor: i <= pagina ? BLANCO : 'rgba(255,255,255,0.3)' }]}
+            />
+          ))}
+        </View>
+        <View style={styles.filaMarca}>
+          <Text style={styles.marca}>STAY</Text>
+          {!esUltima ? (
+            <Pressable
+              onPress={terminar}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Saltar"
+              testID="onboarding-saltar"
+            >
+              <Text style={styles.saltar}>Saltar</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
-      {/* El Button aplica `style` a su vista interna, no al área táctil: la
-          posición va en un contenedor para que el botón (y su testID) tenga
-          el tamaño real en el árbol de accesibilidad. */}
-      <View style={posicionBoton}>
-        <Button
-          testID="onboarding-siguiente"
-          style={[estiloBoton, { height }]}
-          textStyle={styles.textButton}
-          onPress={() => goToNextPage(currentPage)}
-        >
-          {ONBOARDING_SLIDES[currentPage]?.buttonText ?? 'Siguiente'}
-        </Button>
+      {/* Abajo: título, descripción, contador y botón. */}
+      <View style={[styles.abajo, { bottom: insets.bottom + 32 }]} pointerEvents="box-none">
+        <Text style={styles.titulo} accessibilityRole="header">
+          {slide.title}
+        </Text>
+        <Text style={styles.cuerpo}>{slide.body}</Text>
+        <View style={styles.filaBoton}>
+          <Text style={styles.contador}>
+            {pagina + 1} de {TOTAL_SLIDES}
+          </Text>
+          <Pressable
+            onPress={siguiente}
+            accessibilityRole="button"
+            accessibilityLabel={slide.buttonText}
+            testID="onboarding-siguiente"
+            style={({ pressed }) => [styles.boton, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.botonTexto}>{slide.buttonText}</Text>
+            <ArrowRight size={18} color={SOBRE_CORAL} strokeWidth={2.4} />
+          </Pressable>
+        </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: FONDO,
+  },
+  slide: {
+    flex: 1,
+  },
+  foto: {
+    width: '100%',
+    height: '100%',
+  },
+  arriba: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    gap: 14,
+  },
+  barras: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  barra: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+  },
+  filaMarca: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 44,
+  },
+  marca: {
+    color: BLANCO,
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 2,
+  },
+  saltar: {
+    color: BLANCO,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  abajo: {
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    gap: 14,
+  },
+  titulo: {
+    color: BLANCO,
+    fontFamily: SERIF,
+    fontSize: 44,
+    lineHeight: 48,
+    fontWeight: '700',
+  },
+  cuerpo: {
+    color: 'rgba(255,255,255,0.86)',
+    fontSize: 17,
+    lineHeight: 25,
+  },
+  filaBoton: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  contador: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 14,
+  },
+  boton: {
+    height: 56,
+    paddingHorizontal: 26,
+    borderRadius: 28,
+    backgroundColor: CORAL,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  botonTexto: {
+    color: SOBRE_CORAL,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});

@@ -1,13 +1,9 @@
-# Pasa los slides del onboarding con su botón hasta llegar al login.
+# Salta el onboarding con "Saltar" hasta llegar al login.
 appId: com.memento.stay.preview
 ---
-- repeat:
-    while:
-      notVisible:
-        id: "login-email"
-    times: 5
-    commands:
-      - tapOn:
-          id: "onboarding-siguiente"
-      - waitForAnimationToEnd:
-          timeout: 2000
+- tapOn:
+    id: "onboarding-saltar"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000

@@ -114,11 +114,19 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.9)',
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.medium,
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   titular: {
     color: '#FFFFFF',
     fontSize: typography.fontSize.xxl,
     fontWeight: typography.fontWeight.bold,
+    // La foto del hero viene de los alojamientos y puede tener texto o
+    // zonas claras propias: la sombra mantiene el texto legible sobre cualquiera.
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   search: {
     flexDirection: 'row',

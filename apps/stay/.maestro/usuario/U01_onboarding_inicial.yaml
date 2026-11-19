@@ -19,7 +19,7 @@ tags: [usuario, smoke]
 - extendedWaitUntil:
     visible: "Planifica.*"
     timeout: 5000
-- assertVisible: "Explorar"
+- assertVisible: "Comenzar"
 - tapOn:
     id: "onboarding-siguiente"
 - extendedWaitUntil:
