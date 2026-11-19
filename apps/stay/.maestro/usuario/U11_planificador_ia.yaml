@@ -35,3 +35,16 @@ tags: [usuario, regresion, lento]
 - assertVisible: ".*paradas.*"
 - assertVisible: ".*km a pie.*"
 - assertVisible: "GENERAR OTRO PLAN"
+# El último plan se guarda en el dispositivo: sigue ahí al cerrar y reabrir la app.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tab-viajes"
+    timeout: 20000
+- tapOn:
+    id: "tab-viajes"
+- extendedWaitUntil:
+    visible: "TU ÚLTIMO PLAN"
+    timeout: 10000
+- assertVisible: ".*paradas.*"

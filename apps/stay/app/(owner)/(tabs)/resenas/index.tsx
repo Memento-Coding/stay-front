@@ -26,7 +26,6 @@ import {
 } from 'lucide-react-native';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
-import { reviews } from '../../../../utils/owner/mockData';
 
 export default function OwnerResenas() {
   const router = useRouter();
@@ -299,32 +298,19 @@ export default function OwnerResenas() {
             </Text>
 
             {/*
-              Las reseñas individuales son datos de ejemplo. El backend no
-              expone ningún listado de calificaciones: `GET /calificacion`
-              responde 400 y no existe `GET /propiedad-calificacion/{id}`.
-              Cuando el backend lo exponga, sustituir este bloque por la
-              consulta real.
+              El backend aún no expone el listado de calificaciones
+              (`GET /calificacion` responde 400 y no existe
+              `GET /propiedad-calificacion/{id}`). Antes se mostraban reseñas
+              de ejemplo con nombres inventados; ahora solo se informa el
+              estado real. Cuando exista el endpoint, listar aquí las reseñas.
             */}
-            {reviews.map((r) => (
-              <View key={r.id} style={s.reviewCard}>
-                <View style={s.reviewHeader}>
-                  <View style={s.reviewUser}>
-                    <View style={s.reviewAvatar}>
-                      <Text style={s.reviewAvatarText}>{r.iniciales}</Text>
-                    </View>
-                    <View>
-                      <Text style={s.reviewName}>{r.nombre}</Text>
-                      <Text style={s.reviewMeta}>{r.hace}</Text>
-                    </View>
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Text style={{ color: c.secondary, fontSize: 15, fontWeight: '700' }}>{r.rating.toFixed(1)}</Text>
-                    <Star size={15} color={c.secondary} />
-                  </View>
-                </View>
-                <Text style={s.reviewQuote}>&ldquo;{r.comentario}&rdquo;</Text>
-              </View>
-            ))}
+            <View style={s.reviewCard}>
+              <Text style={s.reviewMeta}>
+                {totalResenas > 0
+                  ? 'Pronto podrás leer aquí el detalle de cada reseña.'
+                  : 'Aún no tienes reseñas. Cuando los viajeros califiquen tus propiedades, aparecerán aquí.'}
+              </Text>
+            </View>
           </>
         )}
       </ScrollView>

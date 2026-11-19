@@ -20,7 +20,6 @@ import {
 } from 'lucide-react-native';
 import { useDeletePropiedad } from '@stay/api';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
-import { reviews } from '../../../utils/owner/mockData';
 
 export default function DetallePropiedad() {
   const router = useRouter();
@@ -204,32 +203,18 @@ export default function DetallePropiedad() {
         </View>
 
         {/*
-          El promedio y el total de arriba sí son reales (vienen embebidos en
-          la propiedad), pero las reseñas individuales son datos de ejemplo:
-          el backend no tiene endpoint para listar las calificaciones de una
-          propiedad (`GET /calificacion` responde 400 y no existe
-          `GET /propiedad-calificacion/{id}`).
+          El promedio y el total de arriba son reales (vienen embebidos en la
+          propiedad). El backend aún no tiene endpoint para listar las
+          calificaciones de una propiedad, así que no se inventan reseñas:
+          antes aquí salían datos de ejemplo incluso con 0 reseñas.
         */}
-        {reviews.map((r) => (
-          <View key={r.id} style={s.reviewCard}>
-            <View style={s.reviewHeader}>
-              <View style={s.reviewUser}>
-                <View style={s.reviewAvatar}>
-                  <Text style={s.reviewAvatarText}>{r.iniciales}</Text>
-                </View>
-                <View>
-                  <Text style={s.reviewName}>{r.nombre}</Text>
-                  <Text style={s.reviewMeta}>{r.hace}</Text>
-                </View>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: c.secondary, fontSize: 15, fontWeight: '700' }}>{r.rating.toFixed(1)}</Text>
-                <Star size={15} color={c.secondary} />
-              </View>
-            </View>
-            <Text style={s.reviewQuote}>&ldquo;{r.comentario}&rdquo;</Text>
-          </View>
-        ))}
+        <View style={s.reviewCard}>
+          <Text style={s.reviewMeta}>
+            {p.reviews > 0
+              ? 'Pronto podrás leer aquí el detalle de cada reseña.'
+              : 'Esta propiedad todavía no tiene reseñas.'}
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

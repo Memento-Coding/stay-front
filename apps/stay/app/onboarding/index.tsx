@@ -1,4 +1,4 @@
-import { View, Image } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
 import { useOnboardingStyles, Button, Text } from '@stay/ui';
 import PagerView from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +13,8 @@ export default function OnboardingScreen() {
   const pagerRef = useRef<PagerView>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const setHasSeenOnboarding = useOnboardingStore((s) => s.setHasSeenOnboarding);
+  const { position, left, bottom, width, height, ...estiloBoton } = StyleSheet.flatten(styles.button);
+  const posicionBoton = { position, left, bottom, width, height };
 
   const goToNextPage = (currentPage: number) => {
     if (currentPage < TOTAL_SLIDES - 1) {
@@ -41,21 +43,33 @@ export default function OnboardingScreen() {
             <Text style={styles.title}>
               {slide.title}
             </Text>
-
-            <View style={styles.pagination}>
-              <PaginationDots count={TOTAL_SLIDES} activeIndex={currentPage} />
-            </View>
-
-            <Button 
-              style={styles.button} 
-              textStyle={styles.textButton}
-              onPress={() => goToNextPage(currentPage)}
-            >
-              {slide.buttonText}
-            </Button>
           </View>
         ))}
       </PagerView>
+
+      {/*
+        Los puntos y el botón van fuera de PagerView: dentro de sus páginas,
+        Android no los expone en el árbol de accesibilidad (TalkBack y las
+        pruebas E2E no encontraban el botón). Al ser absolutos respecto a la
+        pantalla, quedan en el mismo sitio que antes.
+      */}
+      <View style={styles.pagination}>
+        <PaginationDots count={TOTAL_SLIDES} activeIndex={currentPage} />
+      </View>
+
+      {/* El Button aplica `style` a su vista interna, no al área táctil: la
+          posición va en un contenedor para que el botón (y su testID) tenga
+          el tamaño real en el árbol de accesibilidad. */}
+      <View style={posicionBoton}>
+        <Button
+          testID="onboarding-siguiente"
+          style={[estiloBoton, { height }]}
+          textStyle={styles.textButton}
+          onPress={() => goToNextPage(currentPage)}
+        >
+          {ONBOARDING_SLIDES[currentPage]?.buttonText ?? 'Siguiente'}
+        </Button>
+      </View>
     </SafeAreaView>
   );
 }

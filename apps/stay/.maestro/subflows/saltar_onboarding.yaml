@@ -1,6 +1,4 @@
-# El botón del onboarding vive dentro de PagerView, que en Android no lo expone
-# al árbol de accesibilidad (Maestro no lo "ve"). Se toca por posición: el botón
-# está anclado al fondo de la pantalla.
+# Pasa los slides del onboarding con su botón hasta llegar al login.
 appId: com.memento.stay.preview
 ---
 - repeat:
@@ -10,6 +8,6 @@ appId: com.memento.stay.preview
     times: 5
     commands:
       - tapOn:
-          point: "50%,91%"
+          id: "onboarding-siguiente"
       - waitForAnimationToEnd:
           timeout: 2000

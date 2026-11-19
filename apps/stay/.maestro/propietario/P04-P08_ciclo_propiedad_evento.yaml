@@ -41,6 +41,14 @@ tags: [propietario, regresion, crea-datos]
     visible: "Detalle Propiedad"
     timeout: 20000
 - assertVisible: ${output.propiedad}
+# Una propiedad nueva no muestra reseñas inventadas.
+- scrollUntilVisible:
+    element: "Esta propiedad todavía no tiene reseñas."
+    direction: DOWN
+- assertNotVisible: "Camila R."
+- scrollUntilVisible:
+    element: "Editar"
+    direction: UP
 
 # ---------- P05: editar propiedad ----------
 - tapOn: "Editar"

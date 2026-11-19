@@ -41,7 +41,7 @@ intervención, o el dominio de prueba debe tener la autoconfirmación habilitada
 | U09 | Ver el detalle de un lugar y publicar o editar una reseña | `USER_*`, `PLACE_ID` | ✅ | regresion, crea-datos |
 | U10 | Ver el detalle de un evento | `USER_*`, `EVENT_ID` | ✅ | regresion |
 | U11 | Generar un itinerario con IA (ubicación simulada en Tuluá) | `USER_*` | ✅ (lento, ~60 s) | regresion |
-| U12 | "Planea tu viaje" muestra el último plan (se valida dentro de U11: el plan vive solo en memoria) | U11 en la misma sesión | ✅ | regresion |
+| U12 | "Planea tu viaje" muestra el último plan, también tras cerrar y reabrir la app (se valida dentro de U11) | U11 | ✅ | regresion |
 | U13 | Perfil: cambiar el tema | `USER_*` | ✅ | regresion |
 | U13b | Perfil: editar preferencias (precarga las guardadas y vuelve al perfil) | `USER_*` | ✅ | regresion, crea-datos |
 | U14 | Abrir Ayuda y soporte desde el perfil | `USER_*` | ✅ | regresion |
