@@ -14,7 +14,9 @@ import { postAuthRoute } from '../utils/auth/redirectByRole';
 
 export default function RootLayout() {
   const router = useRouter();
-  const segments = useSegments();
+  // string[]: sin los tipos generados por expo-router (.expo/types, p. ej. en CI)
+  // useSegments() se tipa como una tupla de un elemento.
+  const segments: string[] = useSegments();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authHydrated = useAuthStore((s) => s.hydrated);
   const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
@@ -43,7 +45,7 @@ export default function RootLayout() {
       inOnboarding &&
       (segments[1] === 'seleccion-cuenta' ||
         segments[1] === 'verificacion-propietario');
-    const isSplash = !segments[0] || segments[0] === ('index' as string);
+    const isSplash = !segments[0] || segments[0] === 'index';
 
     // No interferir con la transición inicial del splash screen (index.tsx)
     if (isSplash) return;
