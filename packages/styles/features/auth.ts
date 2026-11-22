@@ -125,7 +125,7 @@ export const createAuthStyles = (p: Palette) =>
   forgotLinkText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: p.colors.tertiary,
+    color: p.colors.primary,
   },
 
   // Primary button container
@@ -151,7 +151,7 @@ export const createAuthStyles = (p: Palette) =>
   bottomLinkAction: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
-    color: p.colors.tertiary,
+    color: p.colors.primary,
   },
 
   // Or connect divider
@@ -292,7 +292,7 @@ export const createAuthStyles = (p: Palette) =>
   },
 
   strengthBarStrong: {
-    backgroundColor: p.colors.tertiary,
+    backgroundColor: p.colors.primary,
   },
 
   // Validation checks
@@ -309,7 +309,7 @@ export const createAuthStyles = (p: Palette) =>
   },
 
   validationTextValid: {
-    color: p.colors.tertiary,
+    color: p.colors.primary,
   },
 
   // Botón de login específico
