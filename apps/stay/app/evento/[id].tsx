@@ -1,4 +1,4 @@
-import { View, ScrollView, Pressable, ActivityIndicator, Share, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text, Button, Skeleton } from '@stay/ui';
 import { createPlaceDetailStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
@@ -11,6 +11,7 @@ import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
 import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { useResenasEvento } from '../../hooks/useCalificar';
 import { formatFechaLarga, formatHorario } from '../../hooks/useEventosView';
+import { compartirEnStay } from '../../utils/compartir';
 
 export default function EventoDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,6 +22,8 @@ export default function EventoDetailScreen() {
   const colors = palette.colors;
 
   const evento = useEvento(id);
+  // Abierto desde un enlace compartido no hay pantalla previa: volver al home.
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home' as never));
   const resenas = useResenasEvento(id);
 
   if (evento.isLoading) {
@@ -53,7 +56,7 @@ export default function EventoDetailScreen() {
           {evento.isError ? 'No pudimos cargar este evento.' : 'No encontramos el evento solicitado.'}
         </Text>
         {evento.isError ? <Button onPress={() => evento.refetch()}>REINTENTAR</Button> : null}
-        <Button onPress={() => router.back()}>VOLVER</Button>
+        <Button onPress={volver}>VOLVER</Button>
       </SafeAreaView>
     );
   }
@@ -66,7 +69,7 @@ export default function EventoDetailScreen() {
   const valoracion = total > 0 ? `${promedio.toFixed(1)} de 5, ${total} reseñas` : 'Sin reseñas todavía';
 
   const compartir = () => {
-    Share.share({ message: `${e.nombre} — ${fecha}, ${horario}. Descúbrelo en Stay.` }).catch(() => undefined);
+    compartirEnStay({ tipo: 'evento', id: e.id_evento, nombre: e.nombre, detalle: `${fecha} · ${horario}` });
   };
 
   return (
@@ -81,7 +84,7 @@ export default function EventoDetailScreen() {
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
               style={placeDetailStyles.heroButton}
-              onPress={() => router.back()}
+              onPress={volver}
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel="Volver"

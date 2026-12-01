@@ -1,7 +1,7 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { createHomeStyles } from '@stay/styles';
 import { useThemedStyles } from '@stay/theme';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '@stay/store';
 import { HeroPortada } from './components/HeroPortada';
@@ -11,6 +11,7 @@ import { PlacesSection } from './components/PlacesSection';
 import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
 import { useEventosView } from '../../../hooks/useEventosView';
 import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
+import { tomarRutaPendiente } from '../../../utils/compartir';
 
 /**
  * Pantalla principal (Home) — lenguaje "Editorial Inmersivo".
@@ -23,6 +24,13 @@ import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
  */
 export default function HomeScreen() {
   const router = useRouter();
+
+  // Si la persona llegó por un enlace compartido sin sesión, al terminar el
+  // login/registro la llevamos al lugar o evento que le compartieron.
+  useEffect(() => {
+    const ruta = tomarRutaPendiente();
+    if (ruta) router.push(ruta as never);
+  }, [router]);
   const usuario = useAuthStore((s) => s.usuario);
   const propiedades = usePropiedadesView();
   const eventos = useEventosView();
