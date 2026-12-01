@@ -16,7 +16,7 @@ import { resumirItinerario } from '../../../utils/agente/api';
 import { useUltimoItinerario } from '../../../utils/agente/hooks';
 
 /**
- * «Planea un viaje» es la puerta de entrada al planificador IA.
+ * «Planea tu viaje» es la puerta de entrada al planificador.
  *
  * No hay entidad de viajes en el backend ni endpoint donde guardarlos, así
  * que esta pantalla no lista viajes: muestra el último itinerario generado
@@ -40,22 +40,23 @@ export default function TripsScreen() {
       {/* Header */}
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
-          <Text style={tripsStyles.headerTitle}>Planea un viaje</Text>
+          <Text style={tripsStyles.headerTitle}>Planea tu viaje</Text>
         </View>
       </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={tripsStyles.scrollContent}
       >
-        {/* Banner: Planificador con IA */}
+        {/* Banner: entrada al planificador */}
         <Pressable onPress={() => router.push('/agente')} style={styles.banner}>
           <View style={styles.bannerIcon}>
             <Sparkles size={22} color={c.primary} />
           </View>
           <View style={styles.bannerBody}>
-            <Text style={styles.bannerTitle}>Planifica con IA</Text>
+            <Text style={styles.bannerTitle}>Descubre tu destino con Stay</Text>
             <Text style={styles.bannerSubtitle}>
-              Deja que el agente arme tu itinerario ideal
+              Deja que Stay te ayude a descubrir lo mejor de tu destino y a crear
+              experiencias increíbles.
             </Text>
           </View>
         </Pressable>
@@ -112,16 +113,16 @@ export default function TripsScreen() {
             </View>
             <Text style={styles.emptyTitle}>Aún no tienes un plan</Text>
             <Text style={styles.emptyText}>
-              Cuéntale al agente qué te gusta y te armará un itinerario con
+              Cuéntanos qué te gusta y te armamos un recorrido con los mejores
               lugares cerca de ti.
             </Text>
           </View>
         )}
       </ScrollView>
-      {/* FAB - Planificar con IA */}
+      {/* FAB - Crear un plan */}
       <View style={tripsStyles.fabContainer}>
         <Button onPress={() => router.push('/agente')} icon={Sparkles} variant="success">
-          {ultimo ? 'GENERAR OTRO PLAN' : 'PLANIFICAR CON IA'}
+          {ultimo ? 'CREAR UN NUEVO PLAN' : 'CREAR MI PLAN'}
         </Button>
       </View>
     </SafeAreaView>

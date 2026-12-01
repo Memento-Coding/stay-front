@@ -147,7 +147,7 @@ function ProgresoAgente({ styles, colors }: { styles: AgenteStyles; colors: Pale
     <View
       style={styles.progreso}
       accessibilityRole="progressbar"
-      accessibilityLabel={`${PASOS_CARGA[paso]}. Generando tu itinerario.`}
+      accessibilityLabel={`${PASOS_CARGA[paso]}. Armando tu plan.`}
       accessibilityLiveRegion="polite"
     >
       {PASOS_CARGA.map((texto, i) => {
@@ -476,7 +476,7 @@ export default function AgenteScreen() {
   const mensajeError = generar.isError
     ? generar.error instanceof AgentError
       ? generar.error.message
-      : 'No se pudo generar el itinerario. Inténtalo de nuevo.'
+      : 'No pudimos armar tu plan. Inténtalo de nuevo.'
     : undefined;
 
   const resumen = resultado ? resumirItinerario(resultado) : null;
@@ -494,12 +494,12 @@ export default function AgenteScreen() {
   // ------------------------------------------------------------------
   const contenidoInicio = (
     <>
-      <Text style={styles.eyebrow}>PLANIFICADOR IA</Text>
+      <Text style={styles.eyebrow}>TU PLAN CON STAY</Text>
       <Text style={styles.titulo} accessibilityRole="header">
         Tu plan en Tuluá, hecho a tu medida
       </Text>
       <Text style={styles.subtitulo}>
-        Nuestro agente elige lugares cerca de ti según tus gustos y traza la ruta en el mapa.
+        Te recomendamos lugares cerca de ti según lo que te gusta y te trazamos la ruta en el mapa.
       </Text>
 
       {/* Gustos guardados (solo lectura: se eligieron antes) */}
@@ -648,7 +648,7 @@ export default function AgenteScreen() {
               >
                 <View style={styles.cardHeader}>
                   <Sparkles size={16} color={colors.primary} />
-                  <Text style={styles.cardTitle}>Nota del agente</Text>
+                  <Text style={styles.cardTitle}>Un consejo de Stay</Text>
                 </View>
                 <Text style={styles.notaTexto} numberOfLines={notaAbierta ? undefined : 4}>
                   {nota}
@@ -745,9 +745,9 @@ export default function AgenteScreen() {
         >
           {fase === 'buscando' ? (
             <>
-              <Text style={styles.eyebrow}>PLANIFICADOR IA</Text>
+              <Text style={styles.eyebrow}>TU PLAN CON STAY</Text>
               <Text style={styles.titulo} accessibilityRole="header">
-                Armando tu itinerario…
+                Armando tu plan…
               </Text>
               <ProgresoAgente styles={styles} colors={colors} />
             </>
@@ -779,10 +779,10 @@ export default function AgenteScreen() {
               )}
               <Text style={fase === 'listo' ? styles.ctaSecundarioText : styles.ctaText}>
                 {fase === 'listo'
-                  ? 'Generar otro itinerario'
+                  ? 'Ver otro plan'
                   : !coords
                     ? 'Esperando tu ubicación…'
-                    : 'Generar itinerario'}
+                    : 'Crear mi plan'}
               </Text>
             </Pressable>
           </View>
