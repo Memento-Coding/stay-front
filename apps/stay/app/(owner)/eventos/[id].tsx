@@ -26,6 +26,7 @@ import {
 } from 'lucide-react-native';
 import { useEvento, useDeleteEvento } from '@stay/api';
 import { toOwnerEvento, useMisEventosView } from '../../../hooks/owner/useMisEventosView';
+import { t } from '@stay/i18n';
 
 export default function DetalleEvento() {
   const router = useRouter();
@@ -45,10 +46,10 @@ export default function DetalleEvento() {
   const header = (
     <View style={[s.header, { paddingHorizontal: 20 }]}>
       <View style={s.headerLeft}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')}>
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
-        <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Evento</Text>
+        <Text style={[s.headerTitle, { fontSize: 18 }]}>{t('oed.titulo')}</Text>
       </View>
     </View>
   );
@@ -59,7 +60,7 @@ export default function DetalleEvento() {
         {header}
         <View style={s.centerBox}>
           <ActivityIndicator color={c.secondary} />
-          <Text style={s.stateText}>Cargando el evento...</Text>
+          <Text style={s.stateText}>{t('oed.cargando')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -71,15 +72,15 @@ export default function DetalleEvento() {
       <SafeAreaView style={s.screen} edges={['top']}>
         {header}
         <View style={s.centerBox}>
-          <Text style={s.stateTitle}>Evento no disponible</Text>
+          <Text style={s.stateTitle}>{t('evento.noDisponible')}</Text>
           <Text style={s.stateText}>
             {query.isError
-              ? 'No pudimos cargar este evento.'
-              : 'No encontramos el evento solicitado.'}
+              ? t('evento.errCargar')
+              : t('evento.noEncontrado')}
           </Text>
           <Pressable style={s.retryButton} onPress={() => query.refetch()}>
             <RotateCcw size={16} color={c.secondary} />
-            <Text style={s.retryText}>Reintentar</Text>
+            <Text style={s.retryText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -107,7 +108,7 @@ export default function DetalleEvento() {
           <View style={{ padding: 16, gap: 6 }}>
             <View style={s.badgeSuccess}>
               <PartyPopper size={13} color={c.secondary} />
-              <Text style={s.badgeSuccessText}>EVENTO</Text>
+              <Text style={s.badgeSuccessText}>{t('evento.etiqueta')}</Text>
             </View>
             <Text style={[s.displayTitle, { color: '#FFFFFF' }]} numberOfLines={2}>{e.nombre}</Text>
           </View>
@@ -127,10 +128,10 @@ export default function DetalleEvento() {
 
         {/* Estado: decorativo, el backend no expone aprobación ni aforo. */}
         <View style={s.sectionHeaderRow}>
-          <Text style={s.sectionTitle}>Estado</Text>
+          <Text style={s.sectionTitle}>{t('oed.estado')}</Text>
           <View style={s.badgeSuccess}>
             <CheckCircle2 size={13} color={c.secondary} />
-            <Text style={s.badgeSuccessText}>Programado</Text>
+            <Text style={s.badgeSuccessText}>{t('dash.programado')}</Text>
           </View>
         </View>
 
@@ -138,10 +139,10 @@ export default function DetalleEvento() {
         {vinculadas ? (
           <View style={s.card}>
             <Text style={s.sectionTitle}>
-              {vinculadas.length > 1 ? 'Propiedades' : 'Propiedad'}
+              {vinculadas.length > 1 ? t('oed.propiedades') : t('oed.propiedad')}
             </Text>
             {vinculadas.length === 0 ? (
-              <Text style={s.stateText}>Este evento no está vinculado a ninguna propiedad.</Text>
+              <Text style={s.stateText}>{t('oed.sinVinculo')}</Text>
             ) : (
               vinculadas.map((prop) => (
                 <Pressable
@@ -149,7 +150,7 @@ export default function DetalleEvento() {
                   style={[s.metaRow, { paddingVertical: 6 }]}
                   onPress={() => router.push(`/(owner)/propiedades/${prop.id}` as never)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Ver la propiedad ${prop.nombre}`}
+                  accessibilityLabel={t('oed.verPropiedad', { nombre: prop.nombre })}
                 >
                   <Building2 size={16} color={c.secondary} />
                   <Text style={{ color: c.onSurface, fontWeight: '600', flex: 1 }} numberOfLines={1}>
@@ -164,11 +165,11 @@ export default function DetalleEvento() {
 
         {/* Calificación */}
         <View style={[s.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-          <Text style={{ color: c.onSurface, fontWeight: '600' }}>Calificación del evento</Text>
+          <Text style={{ color: c.onSurface, fontWeight: '600' }}>{t('oed.calificacion')}</Text>
           <View style={s.ratingPill}>
             <Star size={14} color={c.secondary} />
             <Text style={s.ratingText}>
-              {e.reviews > 0 ? `${e.rating.toFixed(1)} (${e.reviews})` : 'Sin reseñas'}
+              {e.reviews > 0 ? `${e.rating.toFixed(1)} (${e.reviews})` : t('owner.sinResenas')}
             </Text>
           </View>
         </View>
@@ -176,7 +177,7 @@ export default function DetalleEvento() {
         {eliminar.isError ? (
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
-              {eliminar.error?.message ?? 'No se pudo eliminar el evento.'}
+              {eliminar.error?.message ?? t('oevt.errEliminar')}
             </Text>
           </View>
         ) : null}
@@ -185,11 +186,11 @@ export default function DetalleEvento() {
         <View style={s.ctaRow}>
           <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push({ pathname: '/(owner)/eventos/crear', params: { id } })}>
             <Pencil size={16} color={c.onSurface} />
-            <Text style={s.ghostButtonText}>Editar</Text>
+            <Text style={s.ghostButtonText}>{t('comun.editar')}</Text>
           </Pressable>
           <Pressable style={[s.dangerButton, { flex: 1 }]} onPress={() => setShowDelete(true)}>
             <Trash2 size={16} color={c.onSurface} />
-            <Text style={s.dangerButtonText}>Eliminar</Text>
+            <Text style={s.dangerButtonText}>{t('comun.eliminar')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -201,10 +202,9 @@ export default function DetalleEvento() {
             <View style={s.modalIconBox}>
               <Trash2 size={28} color={c.onSurface} />
             </View>
-            <Text style={s.modalTitle}>¿Eliminar este evento?</Text>
+            <Text style={s.modalTitle}>{t('oed.eliminarPregunta')}</Text>
             <Text style={s.modalText}>
-              Estás a punto de eliminar el evento &ldquo;{e.nombre}&rdquo;. Dejará de
-              aparecer en la app y en tu agenda.
+              {t('oed.eliminarTexto', { nombre: e.nombre })}
             </Text>
             <Pressable
               style={s.modalDangerButton}
@@ -216,12 +216,12 @@ export default function DetalleEvento() {
               ) : (
                 <>
                   <Trash2 size={18} color={c.modalDangerText} />
-                  <Text style={s.modalDangerText}>Sí, Eliminar Evento</Text>
+                  <Text style={s.modalDangerText}>{t('oed.siEliminar')}</Text>
                 </>
               )}
             </Pressable>
             <Pressable style={s.modalCancel} onPress={() => setShowDelete(false)}>
-              <Text style={s.modalCancelText}>Cancelar / Volver</Text>
+              <Text style={s.modalCancelText}>{t('oed.cancelarVolver')}</Text>
             </Pressable>
           </View>
         </View>

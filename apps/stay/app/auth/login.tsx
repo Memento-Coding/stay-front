@@ -19,6 +19,7 @@ import { createAuthStyles } from '@stay/styles';
 import { useThemedStyles } from '@stay/theme';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
+import { t } from '@stay/i18n';
 
 const googleIcon = require('../../assets/images/google.png');
 
@@ -54,7 +55,7 @@ export default function LoginScreen() {
   const errorMessage = activeError
     ? activeError instanceof ApiError || activeError instanceof GoogleAuthError
       ? activeError.message
-      : 'No se pudo iniciar sesión. Inténtalo de nuevo.'
+      : t('auth.errLogin')
     : undefined;
 
   return (
@@ -86,9 +87,9 @@ export default function LoginScreen() {
                 initialEmail={typeof correo === 'string' ? correo : undefined}
                 infoMessage={
                   registrado === '1'
-                    ? 'Cuenta creada con éxito. Inicia sesión para continuar.'
+                    ? t('auth.cuentaCreada')
                     : recuperado === '1'
-                      ? 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.'
+                      ? t('auth.contrasenaActualizada')
                       : undefined
                 }
                 onRegisterPress={() => router.push('/auth/register')}

@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { Text } from '@stay/ui';
 import { createHomeStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
+import { t } from '@stay/i18n';
 
 type CategoryChipProps = {
   label: string;
@@ -22,7 +23,7 @@ function CategoryChip({ label, isActive = false, onPress, hint }: CategoryChipPr
       hitSlop={{ top: 6, bottom: 6 }}
       accessibilityRole="button"
       accessibilityState={{ selected: isActive }}
-      accessibilityLabel={`Categoría ${label}`}
+      accessibilityLabel={t('comun.categoria', { nombre: label })}
       accessibilityHint={hint}
     >
       <Text

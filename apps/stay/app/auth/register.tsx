@@ -19,6 +19,7 @@ import { createAuthStyles } from '@stay/styles';
 import { useThemedStyles } from '@stay/theme';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
+import { t } from '@stay/i18n';
 
 const googleIcon = require('../../assets/images/google.png');
 
@@ -57,7 +58,7 @@ export default function RegisterScreen() {
   const errorMessage = activeError
     ? activeError instanceof ApiError || activeError instanceof GoogleAuthError
       ? activeError.message
-      : 'No se pudo completar el registro. Inténtalo de nuevo.'
+      : t('auth.errRegistro')
     : undefined;
 
   return (

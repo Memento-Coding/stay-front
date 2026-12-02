@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { apiFetch, ApiError } from '@stay/query';
 import { decodeJwtPayload } from './google';
+import { t } from '@stay/i18n';
 
 // Re-exportamos ApiError para que los consumidores de @stay/auth
 // puedan seguir importándolo desde aquí.
@@ -223,8 +224,8 @@ export async function subirArchivoS3(
     if (!res.ok) {
       throw new ApiError(
         res.status === 403
-          ? 'La subida fue rechazada (Content-Type no coincide). Intenta de nuevo.'
-          : `No se pudo subir el documento (HTTP ${res.status}).`,
+          ? t('docs.rechazada')
+          : t('docs.errSubir', { status: res.status }),
         res.status,
       );
     }
@@ -242,8 +243,8 @@ export async function subirArchivoS3(
   if (res.status < 200 || res.status >= 300) {
     throw new ApiError(
       res.status === 403
-        ? 'La subida fue rechazada (Content-Type no coincide). Intenta de nuevo.'
-        : `No se pudo subir el documento (HTTP ${res.status}).`,
+        ? t('docs.rechazada')
+        : t('docs.errSubir', { status: res.status }),
       res.status,
     );
   }

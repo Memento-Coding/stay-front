@@ -5,6 +5,7 @@ import { Text } from './text';
 import { Skeleton } from './skeleton';
 import { useTheme } from '@stay/theme';
 import { spacing, typography, borderRadius } from '@stay/styles';
+import { t } from '@stay/i18n';
 
 export interface SectionStateProps {
   /** Si true, muestra el estado de carga (skeletons). */
@@ -55,10 +56,10 @@ export function SectionState({
   isEmpty = false,
   children,
   loadingSkeleton,
-  errorMessage = 'No pudimos cargar esta sección.',
+  errorMessage = t('ui.errSeccion'),
   onRetry,
   retryIcon: RetryIcon,
-  emptyMessage = 'No hay contenido por ahora.',
+  emptyMessage = t('ui.sinContenido'),
   emptyActionLabel,
   onEmptyAction,
   style,
@@ -90,12 +91,12 @@ export function SectionState({
             onPress={onRetry}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Reintentar"
+            accessibilityLabel={t('comun.reintentar')}
             style={[styles.action, { borderColor: palette.colors.primary }]}
           >
             {RetryIcon ? <RetryIcon size={14} color={palette.colors.primary} /> : null}
             <Text style={[styles.actionText, { color: palette.colors.primary }]}>
-              Reintentar
+              {t('comun.reintentar')}
             </Text>
           </Pressable>
         ) : null}

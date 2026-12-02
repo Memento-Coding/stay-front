@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { LayoutDashboard, Building2, CalendarDays, Star, User } from 'lucide-react-native';
 import { useTheme } from '@stay/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { t } from '@stay/i18n';
 
 export default function OwnerTabsLayout() {
   const { palette } = useTheme();
@@ -34,7 +35,7 @@ export default function OwnerTabsLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Dashboard',
+          title: t('owner.tabDashboard'),
           tabBarButtonTestID: 'tab-dashboard',
           tabBarIcon: ({ color, size }) => <LayoutDashboard size={size} color={color} />,
         }}
@@ -42,7 +43,7 @@ export default function OwnerTabsLayout() {
       <Tabs.Screen
         name="propiedades"
         options={{
-          title: 'Propiedades',
+          title: t('owner.tabPropiedades'),
           tabBarButtonTestID: 'tab-propiedades',
           tabBarIcon: ({ color, size }) => <Building2 size={size} color={color} />,
         }}
@@ -50,7 +51,7 @@ export default function OwnerTabsLayout() {
       <Tabs.Screen
         name="eventos"
         options={{
-          title: 'Eventos',
+          title: t('owner.tabEventos'),
           tabBarButtonTestID: 'tab-eventos',
           tabBarIcon: ({ color, size }) => <CalendarDays size={size} color={color} />,
         }}
@@ -58,7 +59,7 @@ export default function OwnerTabsLayout() {
       <Tabs.Screen
         name="resenas"
         options={{
-          title: 'Reseñas',
+          title: t('owner.tabResenas'),
           tabBarButtonTestID: 'tab-resenas',
           tabBarIcon: ({ color, size }) => <Star size={size} color={color} />,
         }}
@@ -66,7 +67,7 @@ export default function OwnerTabsLayout() {
       <Tabs.Screen
         name="perfil"
         options={{
-          title: 'Perfil',
+          title: t('tabs.perfil'),
           tabBarButtonTestID: 'tab-perfil',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}

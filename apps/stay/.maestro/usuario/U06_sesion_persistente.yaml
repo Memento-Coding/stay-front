@@ -4,7 +4,10 @@ tags: [usuario, smoke]
 ---
 - runFlow: ../subflows/login_usuario.yaml
 - stopApp
-- launchApp   # sin clearState
+- launchApp:   # sin clearState
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
 - extendedWaitUntil:
     visible:
       id: "tab-inicio"

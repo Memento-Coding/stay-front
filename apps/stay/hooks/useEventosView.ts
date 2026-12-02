@@ -1,19 +1,15 @@
 import { useMemo } from 'react';
 import { useEventos, parsePromedio } from '@stay/api';
 import type { Evento } from '@stay/api';
+import { formatoFecha } from '@stay/i18n';
 
 // El backend guarda la hora local pero la devuelve con sufijo `Z`: se formatea
 // en UTC para mostrar la hora tal cual se guardó. En la zona del dispositivo
 // saldría desplazada 5 h (ver useMisEventosView.ts).
-const DIA = new Intl.DateTimeFormat('es-CO', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-const HORA = new Intl.DateTimeFormat('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
-const FECHA_LARGA = new Intl.DateTimeFormat('es-CO', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const DIA = () => formatoFecha({ day: '2-digit', month: 'short', timeZone: 'UTC' });
+const HORA = () => formatoFecha({ hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+const FECHA_LARGA = () =>
+  formatoFecha({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function fecha(iso: string): Date | null {
   const d = new Date(iso);
@@ -24,13 +20,13 @@ function fecha(iso: string): Date | null {
 export function formatBadge(iso: string): string {
   const d = fecha(iso);
   if (!d) return '';
-  return `${DIA.format(d).replace('.', '').toUpperCase()} • ${HORA.format(d)}`;
+  return `${DIA().format(d).replace('.', '').toUpperCase()} • ${HORA().format(d)}`;
 }
 
 /** "miércoles, 1 de octubre de 2026" */
 export function formatFechaLarga(iso: string): string {
   const d = fecha(iso);
-  return d ? FECHA_LARGA.format(d) : '';
+  return d ? FECHA_LARGA().format(d) : '';
 }
 
 /** "18:00 – 23:00" */
@@ -38,7 +34,7 @@ export function formatHorario(inicio: string, fin: string): string {
   const a = fecha(inicio);
   const b = fecha(fin);
   if (!a || !b) return '';
-  return `${HORA.format(a)} – ${HORA.format(b)}`;
+  return `${HORA().format(a)} – ${HORA().format(b)}`;
 }
 
 /** View-model para EventCard. */

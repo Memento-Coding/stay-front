@@ -3,6 +3,7 @@ import { Modal, View, Pressable, ActivityIndicator, Platform } from 'react-nativ
 import { Text } from '@stay/ui';
 import { Camera, Images, Trash2, X } from 'lucide-react-native';
 import { useAvatarUpload, type Origen } from '../hooks/useAvatarUpload';
+import { t } from '@stay/i18n';
 
 type ModalColors = {
   /** Fondo de la hoja del modal. */
@@ -115,7 +116,7 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
             }}
           >
             <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text }}>
-              Foto de perfil
+              {t('comun.fotoPerfil')}
             </Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar">
               <X size={22} color={colors.textMuted} />
@@ -126,7 +127,7 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
             <View style={{ paddingVertical: 28, alignItems: 'center', gap: 10 }}>
               <ActivityIndicator color={colors.text} />
               <Text style={{ color: colors.textMuted, fontSize: 14 }}>
-                Procesando tu foto…
+                {t('avatar.procesando')}
               </Text>
             </View>
           ) : (
@@ -135,20 +136,20 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
                 style={row}
                 onPress={() => setPendiente('camara')}
                 accessibilityRole="button"
-                accessibilityLabel="Tomar foto"
+                accessibilityLabel={t('avatar.tomar')}
               >
                 <Camera size={22} color={colors.textMuted} />
-                <Text style={rowText}>Tomar foto</Text>
+                <Text style={rowText}>{t('avatar.tomar')}</Text>
               </Pressable>
 
               <Pressable
                 style={row}
                 onPress={() => setPendiente('galeria')}
                 accessibilityRole="button"
-                accessibilityLabel="Elegir de la galería"
+                accessibilityLabel={t('avatar.galeria')}
               >
                 <Images size={22} color={colors.textMuted} />
-                <Text style={rowText}>Elegir de la galería</Text>
+                <Text style={rowText}>{t('avatar.galeria')}</Text>
               </Pressable>
 
               {tieneFoto && (
@@ -156,11 +157,11 @@ export function AvatarOptionsModal({ visible, onClose, colors }: Props) {
                   style={row}
                   onPress={eliminar}
                   accessibilityRole="button"
-                  accessibilityLabel="Eliminar foto"
+                  accessibilityLabel={t('avatar.eliminar')}
                 >
                   <Trash2 size={22} color={colors.danger} />
                   <Text style={[rowText, { color: colors.danger }]}>
-                    Eliminar foto
+                    {t('avatar.eliminar')}
                   </Text>
                 </Pressable>
               )}

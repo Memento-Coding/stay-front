@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as Location from 'expo-location';
+import { t } from '@stay/i18n';
 
 export interface Coords {
   lat: number;
@@ -37,7 +38,7 @@ export function useCurrentLocation(auto = true): UseCurrentLocationResult {
       const { status: perm } = await Location.requestForegroundPermissionsAsync();
       if (perm !== 'granted') {
         setStatus('denied');
-        setError('Necesitamos tu ubicación para generar itinerarios cercanos.');
+        setError(t('ubicacion.necesitamos'));
         return;
       }
 
@@ -48,7 +49,7 @@ export function useCurrentLocation(auto = true): UseCurrentLocationResult {
       setStatus('granted');
     } catch {
       setStatus('error');
-      setError('No se pudo obtener tu ubicación. Inténtalo de nuevo.');
+      setError(t('ubicacion.error'));
     }
   }, []);
 

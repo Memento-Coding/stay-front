@@ -1,3 +1,4 @@
+import { t } from '@stay/i18n';
 // Recuperación de contraseña contra Cognito.
 //
 // El backend de Stay no expone endpoints para esto, pero el app client de
@@ -30,19 +31,19 @@ export class PasswordResetError extends Error {
 function mensajeDeError(code: string | undefined): string {
   switch (code) {
     case 'CodeMismatchException':
-      return 'El código no es válido. Revísalo e inténtalo de nuevo.';
+      return t('auth.codigoInvalido');
     case 'ExpiredCodeException':
-      return 'El código expiró. Solicita uno nuevo.';
+      return t('auth.codigoExpirado');
     case 'InvalidPasswordException':
-      return 'La contraseña no cumple los requisitos de seguridad.';
+      return t('auth.contrasenaDebil');
     case 'LimitExceededException':
     case 'TooManyRequestsException':
     case 'TooManyFailedAttemptsException':
-      return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
+      return t('auth.demasiados');
     case 'InvalidParameterException':
-      return 'Esta cuenta no puede recuperar la contraseña. Si entraste con Google, inicia sesión con Google.';
+      return t('auth.cuentaGoogle');
     default:
-      return 'No pudimos completar la solicitud. Inténtalo de nuevo.';
+      return t('auth.errSolicitud');
   }
 }
 
@@ -61,7 +62,7 @@ async function cognito<T>(accion: string, body: Record<string, unknown>): Promis
       body: JSON.stringify({ ClientId: COGNITO_CLIENT_ID, ...body }),
     });
   } catch {
-    throw new PasswordResetError('Revisa tu conexión e inténtalo de nuevo.');
+    throw new PasswordResetError(t('comun.revisaConexion'));
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {

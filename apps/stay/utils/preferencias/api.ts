@@ -3,6 +3,7 @@
 // no en la API principal, por eso se usan URLs absolutas con apiFetch.
 
 import { apiFetch } from '@stay/query';
+import { t } from '@stay/i18n';
 
 const AGENT_URL =
   process.env.EXPO_PUBLIC_AGENT_URL ??
@@ -74,7 +75,7 @@ export function savePreferencias(
 ): Promise<string[]> {
   if (categorias.length > MAX_PREFERENCIAS) {
     return Promise.reject(
-      new Error(`Solo puedes seleccionar hasta ${MAX_PREFERENCIAS} categorías.`),
+      new Error(t('prefs.maxError', { max: MAX_PREFERENCIAS })),
     );
   }
   return apiFetch<PreferenciasRawResponse>(

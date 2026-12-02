@@ -6,6 +6,7 @@ import { spacing, borderRadius, typography } from '@stay/styles';
 import { Search, MapPin } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UserAvatar } from '../../../../components/UserAvatar';
+import { t } from '@stay/i18n';
 
 type HeroPortadaProps = {
   nombre?: string;
@@ -28,9 +29,9 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
 
   const saludo = (() => {
     const h = new Date().getHours();
-    if (h < 12) return 'Buenos días';
-    if (h < 19) return 'Buenas tardes';
-    return 'Buenas noches';
+    if (h < 12) return t('home.buenosDias');
+    if (h < 19) return t('home.buenasTardes');
+    return t('home.buenasNoches');
   })();
 
   const buscar = () => {
@@ -48,7 +49,7 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
             onPress={onAvatarPress}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Mi perfil"
+            accessibilityLabel={t('comun.miPerfil')}
           >
             <UserAvatar size={40} backgroundColor="rgba(255,255,255,0.22)" foregroundColor="#FFFFFF" />
           </Pressable>
@@ -60,7 +61,7 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
             {saludo}{nombre ? `, ${nombre}` : ''}
           </Text>
           <Text style={styles.titular} accessibilityRole="header">
-            Descubre Tuluá
+            {t('home.descubre')}
           </Text>
         </View>
 
@@ -72,12 +73,12 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
             value={consulta}
             onChangeText={setConsulta}
             onSubmitEditing={buscar}
-            placeholder="¿A dónde quieres ir?"
+            placeholder={t('home.buscarPlaceholder')}
             placeholderTextColor={c.text.tertiary}
             returnKeyType="search"
             autoCorrect={false}
-            accessibilityLabel="Buscar lugares o eventos"
-            accessibilityHint="Escribe y pulsa buscar para ver los resultados en Explorar."
+            accessibilityLabel={t('comun.buscarLugaresEventos')}
+            accessibilityHint={t('home.buscarHint')}
           />
         </View>
       </SafeAreaView>

@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { useOnboardingStore } from '@stay/store';
 import { ONBOARDING_SLIDES, TOTAL_SLIDES } from '../../utils/onBoarding/constants';
+import { t } from '@stay/i18n';
 
 /**
  * Onboarding "inmersivo": foto a sangre por slide, degradado oscuro abajo
@@ -69,7 +70,7 @@ export default function OnboardingScreen() {
 
       {/* Arriba: progreso, marca y "Saltar". */}
       <View style={[styles.arriba, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <View style={styles.barras} accessibilityLabel={`Paso ${pagina + 1} de ${TOTAL_SLIDES}`}>
+        <View style={styles.barras} accessibilityLabel={t('onboarding.paso', { n: pagina + 1, total: TOTAL_SLIDES })}>
           {ONBOARDING_SLIDES.map((s, i) => (
             <View
               key={s.id}
@@ -84,10 +85,10 @@ export default function OnboardingScreen() {
               onPress={terminar}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Saltar"
+              accessibilityLabel={t('onboarding.saltar')}
               testID="onboarding-saltar"
             >
-              <Text style={styles.saltar}>Saltar</Text>
+              <Text style={styles.saltar}>{t('onboarding.saltar')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -96,9 +97,9 @@ export default function OnboardingScreen() {
       {/* Abajo: título, descripción, contador y botón. */}
       <View style={[styles.abajo, { bottom: insets.bottom + 32 }]} pointerEvents="box-none">
         <Text style={styles.titulo} accessibilityRole="header">
-          {slide.title}
+          {t(slide.title)}
         </Text>
-        <Text style={styles.cuerpo}>{slide.body}</Text>
+        <Text style={styles.cuerpo}>{t(slide.body)}</Text>
         <View style={styles.filaBoton}>
           <Text style={styles.contador}>
             {pagina + 1} de {TOTAL_SLIDES}
@@ -106,11 +107,11 @@ export default function OnboardingScreen() {
           <Pressable
             onPress={siguiente}
             accessibilityRole="button"
-            accessibilityLabel={slide.buttonText}
+            accessibilityLabel={t(slide.buttonText)}
             testID="onboarding-siguiente"
             style={({ pressed }) => [styles.boton, pressed && { opacity: 0.85 }]}
           >
-            <Text style={styles.botonTexto}>{slide.buttonText}</Text>
+            <Text style={styles.botonTexto}>{t(slide.buttonText)}</Text>
             <ArrowRight size={18} color={SOBRE_CORAL} strokeWidth={2.4} />
           </Pressable>
         </View>

@@ -1,4 +1,5 @@
 import { Share } from 'react-native';
+import { getIdioma, t } from '@stay/i18n';
 
 /**
  * Compartir lugares y eventos como invitación a Stay.
@@ -32,22 +33,24 @@ export function enlaceInvitacion({ tipo, id, nombre, detalle }: Compartible): st
     `n=${encodeURIComponent(nombre.slice(0, 120))}`,
     detalle ? `d=${encodeURIComponent(detalle.slice(0, 160))}` : '',
   ].filter(Boolean);
-  return `${SHARE_BASE_URL}/compartir?${params.join('&')}`;
+  // La página de invitación tiene versión en inglés en /en/share.
+  const ruta = getIdioma() === 'en' ? '/en/share' : '/compartir';
+  return `${SHARE_BASE_URL}${ruta}?${params.join('&')}`;
 }
 
 /** Texto del mensaje: qué se comparte, por qué abrirlo y el enlace. */
 export function mensajeInvitacion(item: Compartible): string {
   const intro =
     item.tipo === 'evento'
-      ? '¡Mira este evento que encontré en Stay! 🎉'
-      : '¡Mira este lugar que encontré en Stay! 📍';
+      ? t('compartir.introEvento')
+      : t('compartir.introLugar');
   return [
     intro,
     '',
     item.nombre,
     ...(item.detalle ? [item.detalle] : []),
     '',
-    'Ábrelo en Stay o descarga la app para descubrir lo mejor de Tuluá:',
+    t('compartir.cierre'),
     enlaceInvitacion(item),
   ].join('\n');
 }

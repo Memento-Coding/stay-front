@@ -29,6 +29,7 @@ import {
 import { useDeleteEvento } from '@stay/api';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { useMisEventosView } from '../../../../hooks/owner/useMisEventosView';
+import { t } from '@stay/i18n';
 
 export default function OwnerEventos() {
   const router = useRouter();
@@ -51,13 +52,13 @@ export default function OwnerEventos() {
   }, [items, query]);
 
   // Contadores derivados de los datos reales; antes estaban quemados.
-  const FILTERS = [`Todos (${items.length})`, 'Próximos', 'Pasados'];
+  const FILTERS = [t('oevt.todos', { n: items.length }), t('oevt.proximos'), t('oevt.pasados')];
 
   const confirmarBorrado = (id: string, nombre: string) => {
-    Alert.alert('Eliminar evento', `¿Seguro que quieres eliminar «${nombre}»?`, [
-      { text: 'Cancelar', style: 'cancel' },
+    Alert.alert(t('oevt.eliminarTitulo'), t('comun.seguroEliminar', { nombre }), [
+      { text: t('comun.cancelar'), style: 'cancel' },
       {
-        text: 'Eliminar',
+        text: t('comun.eliminar'),
         style: 'destructive',
         onPress: () => eliminar.mutate(id),
       },
@@ -71,21 +72,21 @@ export default function OwnerEventos() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <OwnerHeader title="Eventos" />
+        <OwnerHeader title={t('owner.tabEventos')} />
 
         <View style={{ gap: 6 }}>
           <View style={s.badgeSuccess}>
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-            <Text style={s.badgeSuccessText}>AGENDA ACTIVA</Text>
+            <Text style={s.badgeSuccessText}>{t('oevt.agenda')}</Text>
           </View>
           <View style={s.sectionHeaderRow}>
-            <Text style={s.displayTitle}>Mis Eventos</Text>
+            <Text style={s.displayTitle}>{t('oevt.mis')}</Text>
             <View style={s.chip}>
               <Ticket size={16} color={c.secondary} />
-              <Text style={s.chipText}>{items.length} TOTALES</Text>
+              <Text style={s.chipText}>{t('comun.totales', { n: items.length })}</Text>
             </View>
           </View>
-          <Text style={s.subtitle}>Gestiona activaciones y experiencias en tus propiedades</Text>
+          <Text style={s.subtitle}>{t('oevt.subtitulo')}</Text>
         </View>
 
         {/* Banner crear */}
@@ -95,13 +96,13 @@ export default function OwnerEventos() {
               <PartyPopper size={20} color={c.secondary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={s.promoBannerTitle}>¿Nueva experiencia?</Text>
-              <Text style={s.metaText}>Monetiza tus espacios con activaciones</Text>
+              <Text style={s.promoBannerTitle}>{t('oevt.nuevaExp')}</Text>
+              <Text style={s.metaText}>{t('oevt.monetiza')}</Text>
             </View>
           </View>
           <Pressable style={s.primaryButton} onPress={() => router.push('/(owner)/eventos/crear')}>
             <Plus size={16} color={c.onPrimary} />
-            <Text style={s.primaryButtonText}>Crear Evento</Text>
+            <Text style={s.primaryButtonText}>{t('oevt.crear')}</Text>
           </Pressable>
         </View>
 
@@ -110,7 +111,7 @@ export default function OwnerEventos() {
           <Search size={18} color={c.onSurfaceVariant} />
           <TextInput
             style={s.searchInput}
-            placeholder="Buscar por nombre o fecha..."
+            placeholder={t('oevt.buscar')}
             placeholderTextColor={c.onSurfaceVariant}
             value={query}
             onChangeText={setQuery}
@@ -134,7 +135,7 @@ export default function OwnerEventos() {
         {eliminar.isError ? (
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
-              {eliminar.error?.message ?? 'No se pudo eliminar el evento.'}
+              {eliminar.error?.message ?? t('oevt.errEliminar')}
             </Text>
           </View>
         ) : null}
@@ -143,27 +144,27 @@ export default function OwnerEventos() {
         {isLoading ? (
           <View style={s.centerBox}>
             <ActivityIndicator color={c.secondary} />
-            <Text style={s.stateText}>Cargando tus eventos...</Text>
+            <Text style={s.stateText}>{t('oevt.cargando')}</Text>
           </View>
         ) : isError ? (
           <View style={s.centerBox}>
-            <Text style={s.stateTitle}>No pudimos cargar tus eventos</Text>
-            <Text style={s.stateText}>Revisa tu conexión e inténtalo de nuevo.</Text>
+            <Text style={s.stateTitle}>{t('oevt.errCargar')}</Text>
+            <Text style={s.stateText}>{t('comun.revisaConexion')}</Text>
             <Pressable style={s.retryButton} onPress={() => refetch()}>
               <RotateCcw size={16} color={c.secondary} />
-              <Text style={s.retryText}>Reintentar</Text>
+              <Text style={s.retryText}>{t('comun.reintentar')}</Text>
             </Pressable>
           </View>
         ) : filtradas.length === 0 ? (
           <View style={s.centerBox}>
             <PartyPopper size={36} color={c.onSurfaceVariant} />
             <Text style={s.stateTitle}>
-              {query.trim() ? 'Sin resultados' : 'Aún no tienes eventos'}
+              {query.trim() ? t('comun.sinResultados') : t('oevt.sinEventos')}
             </Text>
             <Text style={s.stateText}>
               {query.trim()
-                ? `No encontramos eventos para «${query.trim()}».`
-                : 'Crea tu primer evento para activar tus espacios.'}
+                ? t('oevt.sinResultadosPara', { q: query.trim() })
+                : t('oevt.creaPrimero')}
             </Text>
           </View>
         ) : (
@@ -174,7 +175,7 @@ export default function OwnerEventos() {
                 {/* Decorativo: el backend no expone estado de aprobación. */}
                 <View style={s.badgeSuccess}>
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-                  <Text style={s.badgeSuccessText}>PROGRAMADO</Text>
+                  <Text style={s.badgeSuccessText}>{t('oevt.programado')}</Text>
                 </View>
                 {e.reviews > 0 ? (
                   <View style={s.ratingPill}>
@@ -184,7 +185,7 @@ export default function OwnerEventos() {
                 ) : (
                   <View style={s.chip}>
                     <Clock size={13} color={c.onSurfaceVariant} />
-                    <Text style={s.chipText}>Sin reseñas</Text>
+                    <Text style={s.chipText}>{t('owner.sinResenas')}</Text>
                   </View>
                 )}
               </View>
@@ -219,7 +220,7 @@ export default function OwnerEventos() {
                   style={[s.ghostButton, { flex: 1 }]}
                   onPress={() => router.push({ pathname: '/(owner)/eventos/[id]', params: { id: e.id } })}
                 >
-                  <Text style={[s.ghostButtonText, { color: c.secondary }]}>Ver Detalle</Text>
+                  <Text style={[s.ghostButtonText, { color: c.secondary }]}>{t('comun.verDetalle')}</Text>
                   <ArrowRight size={16} color={c.secondary} />
                 </Pressable>
                 <Pressable
@@ -232,7 +233,7 @@ export default function OwnerEventos() {
                   style={s.iconButtonDanger}
                   onPress={() => confirmarBorrado(e.id, e.nombre)}
                   disabled={eliminar.isPending}
-                  accessibilityLabel={`Eliminar ${e.nombre}`}
+                  accessibilityLabel={t('comun.eliminarNombre', { nombre: e.nombre })}
                 >
                   <Trash2 size={16} color={c.dangerSoft} />
                 </Pressable>

@@ -40,6 +40,7 @@ import { GaleriaImagenes } from '../../../components/owner/GaleriaImagenes';
 import { CampoFechaHora } from '../../../components/owner/CampoFechaHora';
 import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 import { anunciarErrores, decorativo, etiquetaCampo } from '../../../utils/owner/a11y';
+import { t } from '@stay/i18n';
 
 // El propietario semilla tiene miles de propiedades: solo se pintan unas pocas
 // y el resto se alcanza con el buscador.
@@ -182,9 +183,9 @@ export default function FormularioEvento() {
           if (sedesFallidas.length === 0) return irAlDetalle();
           const nombres = sedesFallidas.map((x) => nombrePorId.get(x) ?? x).join(', ');
           Alert.alert(
-            'Evento creado con avisos',
-            `No se pudo vincular a: ${nombres}.`,
-            [{ text: 'Entendido', onPress: irAlDetalle }],
+            t('eform.conAvisos'),
+            t('eform.noVinculo', { nombres }),
+            [{ text: t('comun.entendido'), onPress: irAlDetalle }],
           );
         },
       },
@@ -198,12 +199,12 @@ export default function FormularioEvento() {
           onPress={() => router.back()}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Volver"
+          accessibilityLabel={t('comun.volver')}
         >
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]} accessibilityRole="header">
-          {editando ? 'Editar Evento' : 'Nuevo Evento'}
+          {editando ? t('eform.editar') : t('eform.nuevo')}
         </Text>
       </View>
     </View>
@@ -222,13 +223,13 @@ export default function FormularioEvento() {
             <>
               <ActivityIndicator color={c.secondary} />
               <Text style={s.stateText}>
-                {editando ? 'Cargando el evento...' : 'Cargando tus propiedades...'}
+                {editando ? t('oed.cargando') : t('oprop.cargando')}
               </Text>
             </>
           ) : (
             <>
               <Text style={s.stateTitle}>
-                {editando ? 'Evento no disponible' : 'No pudimos cargar tus propiedades'}
+                {editando ? t('evento.noDisponible') : t('oprop.errCargar')}
               </Text>
               <Pressable
                 style={s.retryButton}
@@ -236,7 +237,7 @@ export default function FormularioEvento() {
                 accessibilityRole="button"
               >
                 <RotateCcw size={16} color={c.secondary} />
-                <Text style={s.retryText}>Reintentar</Text>
+                <Text style={s.retryText}>{t('comun.reintentar')}</Text>
               </Pressable>
             </>
           )}
@@ -252,9 +253,9 @@ export default function FormularioEvento() {
         {header}
         <View style={s.centerBox}>
           <Building2 size={28} color={c.secondary} />
-          <Text style={s.stateTitle}>Primero registra una propiedad</Text>
+          <Text style={s.stateTitle}>{t('eform.primeroPropiedad')}</Text>
           <Text style={s.stateText}>
-            Cada evento se realiza en una de tus propiedades. Crea una para poder publicar eventos.
+            {t('eform.primeroPropiedadTexto')}
           </Text>
           <Pressable
             style={s.primaryButton}
@@ -262,7 +263,7 @@ export default function FormularioEvento() {
             accessibilityRole="button"
           >
             <Plus size={18} color={c.onPrimary} />
-            <Text style={s.primaryButtonText}>Crear propiedad</Text>
+            <Text style={s.primaryButtonText}>{t('eform.crearPropiedad')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -288,9 +289,9 @@ export default function FormularioEvento() {
         >
           <View style={[s.heroBanner, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
             <View style={{ gap: 4, flex: 1 }}>
-              <Text style={s.eyebrow}>Gestión de experiencias</Text>
+              <Text style={s.eyebrow}>{t('eform.gestion')}</Text>
               <Text style={s.displayTitle} accessibilityRole="header">
-                {editando ? 'Actualiza tu Evento' : 'Detalles de la Celebración'}
+                {editando ? t('eform.actualiza') : t('eform.detalles')}
               </Text>
             </View>
             <View style={s.metricIconBox} {...decorativo}>
@@ -301,14 +302,14 @@ export default function FormularioEvento() {
           {mutacion.isError ? (
             <View style={s.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
               <Text style={s.errorBannerText}>
-                {mutacion.error?.message ?? 'No se pudo guardar el evento.'}
+                {mutacion.error?.message ?? t('eform.errGuardar')}
               </Text>
             </View>
           ) : null}
 
           {/* Nombre */}
           <View>
-            <Text style={s.inputLabel} {...decorativo}>Nombre del evento *</Text>
+            <Text style={s.inputLabel} {...decorativo}>{t('eform.nombreLabel')}</Text>
             <View style={[s.input, ver('nombre') ? s.inputInvalid : null]}>
               <PartyPopper size={18} color={c.secondary} />
               <TextInput
@@ -316,10 +317,10 @@ export default function FormularioEvento() {
                 style={s.inputText}
                 value={valores.nombre}
                 onChangeText={set('nombre')}
-                placeholder="Ej. Festival Gastronómico"
+                placeholder={t('eform.nombrePh')}
                 placeholderTextColor={c.onSurfaceVariant}
                 returnKeyType="done"
-                accessibilityLabel={etiquetaCampo('Nombre del evento', {
+                accessibilityLabel={etiquetaCampo(t('eform.nombreA11y'), {
                   obligatorio: true,
                   error: ver('nombre'),
                 })}
@@ -333,7 +334,7 @@ export default function FormularioEvento() {
           </View>
 
           <CampoFechaHora
-            label="inicio"
+            label={t('eform.inicio')}
             obligatorio
             fecha={valores.fechaInicio}
             hora={valores.horaInicio}
@@ -345,7 +346,7 @@ export default function FormularioEvento() {
             minimo={editando ? undefined : hoy}
           />
           <CampoFechaHora
-            label="finalización"
+            label={t('eform.fin')}
             obligatorio
             fecha={valores.fechaFin}
             hora={valores.horaFin}
@@ -357,7 +358,7 @@ export default function FormularioEvento() {
             minimo={inicio ? new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate()) : editando ? undefined : hoy}
           />
 
-          <GaleriaImagenes label="Imágenes del evento" imagenes={imagenes} onChange={setImagenes} />
+          <GaleriaImagenes label={t('eform.imagenes')} imagenes={imagenes} onChange={setImagenes} />
 
           {/* Sedes. En edición se ocultan: no existe GET ni DELETE de
               /propiedad-evento, así que no se pueden ver ni quitar las
@@ -366,9 +367,9 @@ export default function FormularioEvento() {
             <View style={s.card}>
               <View style={s.sectionHeaderRow}>
                 <View style={{ flex: 1 }} accessible accessibilityRole="header">
-                  <Text style={[s.eyebrow, { color: c.secondary }]}>Propiedades asociadas *</Text>
+                  <Text style={[s.eyebrow, { color: c.secondary }]}>{t('eform.asociadas')}</Text>
                   <Text style={s.metaText}>
-                    Elige dónde se realiza. Puedes vincular varias propiedades.
+                    {t('eform.eligeDonde')}
                   </Text>
                 </View>
                 <View {...decorativo}>
@@ -379,7 +380,7 @@ export default function FormularioEvento() {
               {sedes.length > 0 ? (
                 <View style={s.selectedChipRow}>
                   {sedes.map((x) => {
-                    const nombre = nombrePorId.get(x) ?? 'Propiedad';
+                    const nombre = nombrePorId.get(x) ?? t('oed.propiedad');
                     return (
                       <Pressable
                         key={x}
@@ -387,7 +388,7 @@ export default function FormularioEvento() {
                         onPress={() => toggle(x)}
                         hitSlop={6}
                         accessibilityRole="button"
-                        accessibilityLabel={`Quitar ${nombre}`}
+                        accessibilityLabel={t('eform.quitar', { nombre })}
                       >
                         <Check size={13} color={c.secondary} />
                         <Text style={s.selectedChipText}>{nombre}</Text>
@@ -405,11 +406,11 @@ export default function FormularioEvento() {
                     style={s.searchInput}
                     value={busqueda}
                     onChangeText={setBusqueda}
-                    placeholder={`Buscar entre tus ${misPropiedades.items.length} propiedades`}
+                    placeholder={t('eform.buscarEntre', { n: misPropiedades.items.length })}
                     placeholderTextColor={c.onSurfaceVariant}
                     returnKeyType="search"
-                    accessibilityLabel={`Buscar entre tus ${misPropiedades.items.length} propiedades`}
-                    accessibilityHint={`Se muestran hasta ${MAX_SEDES_VISIBLES} resultados.`}
+                    accessibilityLabel={t('eform.buscarEntre', { n: misPropiedades.items.length })}
+                    accessibilityHint={t('eform.hastaN', { n: MAX_SEDES_VISIBLES })}
                   />
                 </View>
               ) : null}
@@ -438,7 +439,7 @@ export default function FormularioEvento() {
 
               {sedesVisibles.length === 0 ? (
                 <Text style={s.metaText} accessibilityLiveRegion="polite">
-                  Ninguna propiedad coincide con «{busqueda}».
+                  {t('eform.ningunaCoincide', { q: busqueda })}
                 </Text>
               ) : null}
 
@@ -457,7 +458,7 @@ export default function FormularioEvento() {
           style={[s.ghostButton, { flex: 1 }]}
           onPress={() => router.back()}
           accessibilityRole="button">
-          <Text style={s.ghostButtonText}>Cancelar</Text>
+          <Text style={s.ghostButtonText}>{t('comun.cancelar')}</Text>
         </Pressable>
         <Pressable
           style={[s.primaryButton, { flex: 2 }, deshabilitado ? s.buttonDisabled : null]}
@@ -465,20 +466,20 @@ export default function FormularioEvento() {
           disabled={deshabilitado}
           accessibilityRole="button"
           accessibilityState={{ disabled: deshabilitado, busy: mutacion.isPending }}
-          accessibilityHint={intentado && hayErrores ? 'Corrige los campos marcados para continuar.' : undefined}
+          accessibilityHint={intentado && hayErrores ? t('comun.corrige') : undefined}
         >
           {mutacion.isPending ? (
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <PartyPopper size={18} color={c.onPrimary} />
           )}
-          <Text style={s.primaryButtonText}>{editando ? 'Guardar cambios' : 'Crear Evento'}</Text>
+          <Text style={s.primaryButtonText}>{editando ? t('comun.guardarCambios') : t('oevt.crear')}</Text>
         </Pressable>
       </View>
 
       <CargandoOverlay
         visible={mutacion.isPending}
-        mensaje={editando ? 'Guardando los cambios…' : 'Creando el evento…'}
+        mensaje={editando ? t('comun.guardando') : t('eform.creando')}
       />
     </SafeAreaView>
   );

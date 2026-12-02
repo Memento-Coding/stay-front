@@ -12,6 +12,7 @@ import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { useResenasEvento } from '../../hooks/useCalificar';
 import { formatFechaLarga, formatHorario } from '../../hooks/useEventosView';
 import { compartirEnStay } from '../../utils/compartir';
+import { t } from '@stay/i18n';
 
 export default function EventoDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,7 +32,7 @@ export default function EventoDetailScreen() {
       <View
         style={placeDetailStyles.container}
         accessible
-        accessibilityLabel="Cargando el evento"
+        accessibilityLabel={t('evento.cargando')}
         accessibilityRole="progressbar"
       >
         <Skeleton height={260} radius={0} />
@@ -50,13 +51,13 @@ export default function EventoDetailScreen() {
     return (
       <SafeAreaView style={[placeDetailStyles.container, placeDetailStyles.centerState]}>
         <Text style={placeDetailStyles.placeTitle} accessibilityRole="header">
-          Evento no disponible
+          {t('evento.noDisponible')}
         </Text>
         <Text style={placeDetailStyles.stateMessage}>
-          {evento.isError ? 'No pudimos cargar este evento.' : 'No encontramos el evento solicitado.'}
+          {evento.isError ? t('evento.errCargar') : t('evento.noEncontrado')}
         </Text>
-        {evento.isError ? <Button onPress={() => evento.refetch()}>REINTENTAR</Button> : null}
-        <Button onPress={volver}>VOLVER</Button>
+        {evento.isError ? <Button onPress={() => evento.refetch()}>{t('comun.reintentarMayus')}</Button> : null}
+        <Button onPress={volver}>{t('comun.volverMayus')}</Button>
       </SafeAreaView>
     );
   }
@@ -66,7 +67,7 @@ export default function EventoDetailScreen() {
   const fecha = formatFechaLarga(e.fecha_hora_inicio);
   const horario = formatHorario(e.fecha_hora_inicio, e.fecha_hora_fin);
   const mia = resenas.resenas.find((r) => r.id_cliente === miId);
-  const valoracion = total > 0 ? `${promedio.toFixed(1)} de 5, ${total} reseñas` : 'Sin reseñas todavía';
+  const valoracion = total > 0 ? t('comun.valoracion', { prom: promedio.toFixed(1), n: total }) : t('comun.sinResenasTodavia');
 
   const compartir = () => {
     compartirEnStay({ tipo: 'evento', id: e.id_evento, nombre: e.nombre, detalle: `${fecha} · ${horario}` });
@@ -85,7 +86,7 @@ export default function EventoDetailScreen() {
             id={e.id_evento}
             tipo="evento"
             style={placeDetailStyles.heroImage}
-            accessibilityLabel={`Foto de ${e.nombre}`}
+            accessibilityLabel={t('comun.fotoDe', { nombre: e.nombre })}
           />
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
@@ -93,7 +94,7 @@ export default function EventoDetailScreen() {
               onPress={volver}
               hitSlop={4}
               accessibilityRole="button"
-              accessibilityLabel="Volver"
+              accessibilityLabel={t('comun.volver')}
             >
               <ChevronLeft size={22} color={colors.text.primary} />
             </Pressable>
@@ -102,7 +103,7 @@ export default function EventoDetailScreen() {
               onPress={compartir}
               hitSlop={4}
               accessibilityRole="button"
-              accessibilityLabel={`Compartir ${e.nombre}`}
+              accessibilityLabel={t('comun.compartirNombre', { nombre: e.nombre })}
             >
               <Share2 size={20} color={colors.text.primary} />
             </Pressable>
@@ -112,7 +113,7 @@ export default function EventoDetailScreen() {
         <View style={placeDetailStyles.content}>
           <View style={placeDetailStyles.badgesRow}>
             <View style={placeDetailStyles.badge}>
-              <Text style={placeDetailStyles.badgeText}>EVENTO</Text>
+              <Text style={placeDetailStyles.badgeText}>{t('evento.etiqueta')}</Text>
             </View>
           </View>
 
@@ -125,29 +126,29 @@ export default function EventoDetailScreen() {
             <Text style={placeDetailStyles.ratingText}>{total > 0 ? promedio.toFixed(1) : '—'}</Text>
             <View style={placeDetailStyles.metaDot} />
             <Text style={placeDetailStyles.metaText}>
-              {total} {total === 1 ? 'reseña' : 'reseñas'}
+              {t(total === 1 ? 'comun.resena' : 'comun.resenas', { n: total })}
             </Text>
           </View>
 
           <View style={placeDetailStyles.section}>
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
-              Cuándo
+              {t('evento.cuando')}
             </Text>
-            <View style={placeDetailStyles.infoRow} accessible accessibilityLabel={`Fecha: ${fecha}`}>
+            <View style={placeDetailStyles.infoRow} accessible accessibilityLabel={t('evento.fechaA11y', { fecha })}>
               <View style={placeDetailStyles.infoRowIcon}>
                 <Calendar size={18} color={colors.secondary} />
               </View>
               <View style={placeDetailStyles.infoRowContent}>
-                <Text style={placeDetailStyles.infoRowLabel}>Fecha</Text>
+                <Text style={placeDetailStyles.infoRowLabel}>{t('evento.fecha')}</Text>
                 <Text style={placeDetailStyles.infoRowValue}>{fecha}</Text>
               </View>
             </View>
-            <View style={placeDetailStyles.infoRow} accessible accessibilityLabel={`Horario: ${horario.replace('–', 'a')}`}>
+            <View style={placeDetailStyles.infoRow} accessible accessibilityLabel={t('evento.horarioA11y', { desde: horario.split('–')[0]?.trim() ?? horario, hasta: horario.split('–')[1]?.trim() ?? '' })}>
               <View style={placeDetailStyles.infoRowIcon}>
                 <Clock size={18} color={colors.secondary} />
               </View>
               <View style={placeDetailStyles.infoRowContent}>
-                <Text style={placeDetailStyles.infoRowLabel}>Horario</Text>
+                <Text style={placeDetailStyles.infoRowLabel}>{t('evento.horario')}</Text>
                 <Text style={placeDetailStyles.infoRowValue}>{horario}</Text>
               </View>
             </View>
@@ -155,16 +156,16 @@ export default function EventoDetailScreen() {
 
           <View style={placeDetailStyles.section}>
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
-              Reseñas
+              {t('lugar.resenas')}
             </Text>
             {resenas.isLoading ? (
-              <ActivityIndicator color={colors.primary} accessibilityLabel="Cargando reseñas" />
+              <ActivityIndicator color={colors.primary} accessibilityLabel={t('comun.cargandoResenas')} />
             ) : resenas.isError ? (
               <Pressable onPress={() => resenas.refetch()} accessibilityRole="button" hitSlop={10}>
-                <Text style={placeDetailStyles.descriptionText}>No pudimos cargar las reseñas. Toca para reintentar.</Text>
+                <Text style={placeDetailStyles.descriptionText}>{t('comun.errResenas')}</Text>
               </Pressable>
             ) : (
-              <ListaResenas resenas={resenas.resenas} vacio="Aún no hay reseñas para este evento. ¡Sé el primero!" />
+              <ListaResenas resenas={resenas.resenas} vacio={t('evento.sinResenas')} />
             )}
             {!resenas.isLoading ? (
               <FormularioCalificacion objetivo={{ tipo: 'evento', id: e.id_evento }} existente={mia} />

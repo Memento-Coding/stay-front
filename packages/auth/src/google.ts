@@ -7,6 +7,7 @@ import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { googleAuth } from './api';
 import type { AuthTokens, LoginResult, Rol, Usuario } from './api';
+import { t } from '@stay/i18n';
 
 // Necesario en web/Expo para cerrar la pestaña del navegador al volver.
 WebBrowser.maybeCompleteAuthSession();
@@ -112,12 +113,12 @@ export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
   const result = await request.promptAsync(discovery);
 
   if (result.type === 'cancel' || result.type === 'dismiss') {
-    throw new GoogleAuthError('Inicio de sesión cancelado.');
+    throw new GoogleAuthError(t('auth.googleCancelado'));
   }
   if (result.type !== 'success' || !result.params.code) {
     const err =
       (result.type === 'error' && result.error?.message) ||
-      'No se pudo completar el inicio de sesión con Google.';
+      t('auth.googleError');
     throw new GoogleAuthError(err);
   }
 

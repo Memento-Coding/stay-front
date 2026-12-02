@@ -29,6 +29,7 @@ import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesVie
 import { GaleriaImagenes } from '../../../components/owner/GaleriaImagenes';
 import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
 import { anunciarErrores, decorativo, etiquetaCampo } from '../../../utils/owner/a11y';
+import { t } from '@stay/i18n';
 
 const MAX_DESCRIPCION = 800;
 
@@ -95,8 +96,8 @@ export default function FormularioPropiedad() {
     setValores((prev) => ({ ...prev, [campo]: texto }));
 
   const errores = {
-    nombre: valores.nombre.trim() ? undefined : 'El nombre es obligatorio.',
-    direccion: valores.direccion.trim() ? undefined : 'La dirección es obligatoria.',
+    nombre: valores.nombre.trim() ? undefined : t('pform.nombreObligatorio'),
+    direccion: valores.direccion.trim() ? undefined : t('pform.direccionObligatoria'),
   };
   const hayErrores = Boolean(errores.nombre || errores.direccion);
 
@@ -163,12 +164,12 @@ export default function FormularioPropiedad() {
           onPress={() => router.back()}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Volver"
+          accessibilityLabel={t('comun.volver')}
         >
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
         <Text style={[s.headerTitle, { fontSize: 18 }]} accessibilityRole="header">
-          {editando ? 'Editar Propiedad' : 'Nueva Propiedad'}
+          {editando ? t('pform.editar') : t('pform.nueva')}
         </Text>
       </View>
     </View>
@@ -182,19 +183,19 @@ export default function FormularioPropiedad() {
           {isLoading ? (
             <>
               <ActivityIndicator color={c.secondary} />
-              <Text style={s.stateText}>Cargando la propiedad...</Text>
+              <Text style={s.stateText}>{t('opd.cargando')}</Text>
             </>
           ) : (
             <>
-              <Text style={s.stateTitle}>Propiedad no disponible</Text>
+              <Text style={s.stateTitle}>{t('opd.noDisponible')}</Text>
               <Text style={s.stateText}>
                 {isError
-                  ? 'No pudimos cargar esta propiedad.'
-                  : 'No encontramos la propiedad que quieres editar.'}
+                  ? t('opd.errCargar')
+                  : t('pform.noEncontrada')}
               </Text>
               <Pressable style={s.retryButton} onPress={() => refetch()} accessibilityRole="button">
                 <RotateCcw size={16} color={c.secondary} />
-                <Text style={s.retryText}>Reintentar</Text>
+                <Text style={s.retryText}>{t('comun.reintentar')}</Text>
               </Pressable>
             </>
           )}
@@ -221,23 +222,23 @@ export default function FormularioPropiedad() {
           keyboardDismissMode="on-drag"
         >
           <View style={{ gap: 4 }}>
-            <Text style={s.eyebrow}>Registro de anfitrión</Text>
+            <Text style={s.eyebrow}>{t('pform.registro')}</Text>
             <Text style={s.displayTitle} accessibilityRole="header">
-              {editando ? 'Actualiza tu Propiedad' : 'Detalles de la Propiedad'}
+              {editando ? t('pform.actualiza') : t('pform.detalles')}
             </Text>
           </View>
 
           {mutacion.isError ? (
             <View style={s.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
               <Text style={s.errorBannerText}>
-                {mutacion.error?.message ?? 'No se pudo guardar la propiedad.'}
+                {mutacion.error?.message ?? t('pform.errGuardar')}
               </Text>
             </View>
           ) : null}
 
           {/* Nombre */}
           <View>
-            <Text style={s.inputLabel} {...decorativo}>Nombre de la propiedad *</Text>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.nombreLabel')}</Text>
             <View style={[s.input, mostrar('nombre') ? s.inputInvalid : null]}>
               <Building2 size={18} color={c.secondary} />
               <TextInput
@@ -245,14 +246,14 @@ export default function FormularioPropiedad() {
                 style={s.inputText}
                 value={valores.nombre}
                 onChangeText={set('nombre')}
-                placeholder="Ej. Hotel Vista Verde"
+                placeholder={t('pform.nombrePh')}
                 placeholderTextColor={c.onSurfaceVariant}
                 textContentType="organizationName"
                 autoComplete="off"
                 returnKeyType="next"
                 submitBehavior="submit"
                 onSubmitEditing={() => direccionRef.current?.focus()}
-                accessibilityLabel={etiquetaCampo('Nombre de la propiedad', {
+                accessibilityLabel={etiquetaCampo(t('pform.nombreA11y'), {
                   obligatorio: true,
                   error: mostrar('nombre'),
                 })}
@@ -267,7 +268,7 @@ export default function FormularioPropiedad() {
 
           {/* Dirección */}
           <View>
-            <Text style={s.inputLabel} {...decorativo}>Dirección *</Text>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.direccionLabel')}</Text>
             <View style={[s.input, mostrar('direccion') ? s.inputInvalid : null]}>
               <MapPin size={18} color={c.secondary} />
               <TextInput
@@ -275,14 +276,14 @@ export default function FormularioPropiedad() {
                 style={s.inputText}
                 value={valores.direccion}
                 onChangeText={set('direccion')}
-                placeholder="Ej. CL 25 26 40, TULUA"
+                placeholder={t('pform.direccionPh')}
                 placeholderTextColor={c.onSurfaceVariant}
                 textContentType="fullStreetAddress"
                 autoComplete="street-address"
                 returnKeyType="next"
                 submitBehavior="submit"
                 onSubmitEditing={() => nitRef.current?.focus()}
-                accessibilityLabel={etiquetaCampo('Dirección', {
+                accessibilityLabel={etiquetaCampo(t('pform.direccionA11y'), {
                   obligatorio: true,
                   error: mostrar('direccion'),
                 })}
@@ -297,7 +298,7 @@ export default function FormularioPropiedad() {
 
           {/* NIT */}
           <View>
-            <Text style={s.inputLabel} {...decorativo}>NIT / Identificación fiscal</Text>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.nitLabel')}</Text>
             <View style={s.input}>
               <Receipt size={18} color={c.secondary} />
               <TextInput
@@ -305,23 +306,23 @@ export default function FormularioPropiedad() {
                 style={s.inputText}
                 value={valores.nit}
                 onChangeText={set('nit')}
-                placeholder="Ej. 9001234567"
+                placeholder={t('pform.nitPh')}
                 // `number-pad` en iOS no tiene tecla de retorno; este sí.
                 keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'number-pad'}
                 placeholderTextColor={c.onSurfaceVariant}
                 returnKeyType="next"
                 submitBehavior="submit"
                 onSubmitEditing={() => descripcionRef.current?.focus()}
-                accessibilityLabel="NIT o identificación fiscal, opcional"
+                accessibilityLabel={t('pform.nitA11y')}
               />
             </View>
-            <Text style={s.fieldHint} {...decorativo}>Opcional.</Text>
+            <Text style={s.fieldHint} {...decorativo}>{t('pform.opcional')}</Text>
           </View>
 
           {/* Descripción */}
           <View>
             <View style={s.sectionHeaderRow} {...decorativo}>
-              <Text style={s.inputLabel}>Descripción</Text>
+              <Text style={s.inputLabel}>{t('pform.descripcion')}</Text>
               <Text style={s.metaText}>
                 {valores.descripcion.length} / {MAX_DESCRIPCION}
               </Text>
@@ -333,9 +334,9 @@ export default function FormularioPropiedad() {
               onChangeText={set('descripcion')}
               maxLength={MAX_DESCRIPCION}
               multiline
-              placeholder="Cuéntale a los viajeros qué hace especial a tu propiedad."
+              placeholder={t('pform.descripcionPh')}
               placeholderTextColor={c.onSurfaceVariant}
-              accessibilityLabel={`Descripción, opcional, ${valores.descripcion.length} de ${MAX_DESCRIPCION} caracteres`}
+              accessibilityLabel={t('pform.descripcionA11y', { n: valores.descripcion.length, max: MAX_DESCRIPCION })}
             />
           </View>
 
@@ -349,7 +350,7 @@ export default function FormularioPropiedad() {
           style={[s.ghostButton, { flex: 1 }]}
           onPress={() => router.back()}
           accessibilityRole="button">
-          <Text style={s.ghostButtonText}>Cancelar</Text>
+          <Text style={s.ghostButtonText}>{t('comun.cancelar')}</Text>
         </Pressable>
         <Pressable
           style={[s.primaryButton, { flex: 2 }, deshabilitado ? s.buttonDisabled : null]}
@@ -359,9 +360,9 @@ export default function FormularioPropiedad() {
           accessibilityState={{ disabled: deshabilitado, busy: mutacion.isPending }}
           accessibilityHint={
             sinCambios
-              ? 'No hay cambios por guardar.'
+              ? t('pform.sinCambios')
               : intentado && hayErrores
-                ? 'Corrige los campos marcados para continuar.'
+                ? t('comun.corrige')
                 : undefined
           }
         >
@@ -371,14 +372,14 @@ export default function FormularioPropiedad() {
             <Check size={18} color={c.onPrimary} />
           )}
           <Text style={s.primaryButtonText}>
-            {editando ? 'Guardar cambios' : 'Crear Propiedad'}
+            {editando ? t('comun.guardarCambios') : t('pform.crear')}
           </Text>
         </Pressable>
       </View>
 
       <CargandoOverlay
         visible={mutacion.isPending}
-        mensaje={editando ? 'Guardando los cambios…' : 'Creando la propiedad…'}
+        mensaje={editando ? t('comun.guardando') : t('pform.creando')}
       />
     </SafeAreaView>
   );

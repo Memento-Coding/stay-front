@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAuthStore } from '@stay/store';
 import { useMisPropiedadesView } from './useMisPropiedadesView';
 import { useMisEventosView } from './useMisEventosView';
+import { t } from '@stay/i18n';
 
 /**
  * Datos agregados del dashboard de propietario.
@@ -72,7 +73,7 @@ export function useOwnerDashboardView() {
   );
 
   return {
-    nombre: nombre ?? 'Propietario',
+    nombre: nombre ?? t('owner.propietario'),
     propiedades,
     eventos,
     proximos,

@@ -19,6 +19,7 @@ import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
 import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { usePlaceDetailView } from '../../hooks/usePlaceDetailView';
 import { compartirEnStay } from '../../utils/compartir';
+import { t } from '@stay/i18n';
 
 // Todo el catálogo es de Tuluá; se añade para que el buscador de mapas acierte.
 const CIUDAD = 'Tuluá, Valle del Cauca';
@@ -41,7 +42,7 @@ export default function PlaceDetailScreen() {
       <View
         style={placeDetailStyles.container}
         accessible
-        accessibilityLabel="Cargando el lugar"
+        accessibilityLabel={t('lugar.cargando')}
         accessibilityRole="progressbar"
       >
         <Skeleton height={260} radius={0} />
@@ -60,13 +61,13 @@ export default function PlaceDetailScreen() {
     return (
       <SafeAreaView style={[placeDetailStyles.container, placeDetailStyles.centerState]}>
         <Text style={placeDetailStyles.placeTitle} accessibilityRole="header">
-          Lugar no disponible
+          {t('lugar.noDisponible')}
         </Text>
         <Text style={placeDetailStyles.stateMessage}>
-          {isError ? 'No pudimos cargar este lugar.' : 'No encontramos el lugar solicitado.'}
+          {isError ? t('lugar.errCargar') : t('lugar.noEncontrado')}
         </Text>
-        {isError ? <Button onPress={() => refetch()}>REINTENTAR</Button> : null}
-        <Button onPress={volver}>VOLVER</Button>
+        {isError ? <Button onPress={() => refetch()}>{t('comun.reintentarMayus')}</Button> : null}
+        <Button onPress={volver}>{t('comun.volverMayus')}</Button>
       </SafeAreaView>
     );
   }
@@ -85,7 +86,7 @@ export default function PlaceDetailScreen() {
     });
   };
 
-  const valoracion = reviewCount > 0 ? `${averageRating.toFixed(1)} de 5, ${reviewCount} reseñas` : 'Sin reseñas todavía';
+  const valoracion = reviewCount > 0 ? t('comun.valoracion', { prom: averageRating.toFixed(1), n: reviewCount }) : t('comun.sinResenasTodavia');
 
   return (
     <KeyboardAvoidingView style={placeDetailStyles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -101,7 +102,7 @@ export default function PlaceDetailScreen() {
             id={propiedad.id_propiedad}
             tipo="lugar"
             style={placeDetailStyles.heroImage}
-            accessibilityLabel={`Foto de ${propiedad.nombre}`}
+            accessibilityLabel={t('comun.fotoDe', { nombre: propiedad.nombre })}
           />
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
@@ -109,7 +110,7 @@ export default function PlaceDetailScreen() {
               onPress={volver}
               hitSlop={4}
               accessibilityRole="button"
-              accessibilityLabel="Volver"
+              accessibilityLabel={t('comun.volver')}
             >
               <ChevronLeft size={22} color={palette.colors.text.primary} />
             </Pressable>
@@ -119,7 +120,7 @@ export default function PlaceDetailScreen() {
         <View style={placeDetailStyles.content}>
           <View style={placeDetailStyles.badgesRow}>
             <View style={placeDetailStyles.badge}>
-              <Text style={placeDetailStyles.badgeText}>ALOJAMIENTO</Text>
+              <Text style={placeDetailStyles.badgeText}>{t('lugar.alojamiento')}</Text>
             </View>
             {propiedad.nit ? (
               <View style={placeDetailStyles.badgeOutline}>
@@ -137,7 +138,7 @@ export default function PlaceDetailScreen() {
             <Text style={placeDetailStyles.ratingText}>{reviewCount > 0 ? averageRating.toFixed(1) : '—'}</Text>
             <View style={placeDetailStyles.metaDot} />
             <Text style={placeDetailStyles.metaText}>
-              {reviewCount} {reviewCount === 1 ? 'reseña' : 'reseñas'}
+              {t(reviewCount === 1 ? 'comun.resena' : 'comun.resenas', { n: reviewCount })}
             </Text>
           </View>
 
@@ -147,36 +148,36 @@ export default function PlaceDetailScreen() {
               style={placeDetailStyles.tabItem}
               onPress={() => scrollRef.current?.scrollTo({ y: resenasY.current, animated: true })}
               accessibilityRole="button"
-              accessibilityLabel="Ir a las opiniones"
+              accessibilityLabel={t('lugar.irOpiniones')}
             >
               <MessageSquare size={20} color={palette.colors.text.tertiary} />
-              <Text style={placeDetailStyles.tabItemText}>Opiniones</Text>
+              <Text style={placeDetailStyles.tabItemText}>{t('lugar.opiniones')}</Text>
             </Pressable>
             <Pressable
               style={placeDetailStyles.tabItem}
               onPress={compartir}
               accessibilityRole="button"
-              accessibilityLabel={`Compartir ${propiedad.nombre}`}
+              accessibilityLabel={t('comun.compartirNombre', { nombre: propiedad.nombre })}
             >
               <Share2 size={20} color={palette.colors.text.tertiary} />
-              <Text style={placeDetailStyles.tabItemText}>Compartir</Text>
+              <Text style={placeDetailStyles.tabItemText}>{t('comun.compartir')}</Text>
             </Pressable>
           </View>
 
           <View style={placeDetailStyles.section}>
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
-              Descripción
+              {t('lugar.descripcion')}
             </Text>
             <Text style={placeDetailStyles.descriptionText}>
-              {propiedad.descripcion?.trim() || 'Sin descripción disponible.'}
+              {propiedad.descripcion?.trim() || t('lugar.sinDescripcion')}
             </Text>
           </View>
 
           <View style={placeDetailStyles.section}>
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
-              Ubicación
+              {t('lugar.ubicacion')}
             </Text>
-            <MapPreview address={propiedad.direccion} city={CIUDAD} linkText="VER EN MAPA" onPressLink={abrirMapa} />
+            <MapPreview address={propiedad.direccion} city={CIUDAD} linkText={t('lugar.verMapa')} onPressLink={abrirMapa} />
           </View>
 
           <View
@@ -186,14 +187,16 @@ export default function PlaceDetailScreen() {
             }}
           >
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
-              Reseñas
+              {t('lugar.resenas')}
             </Text>
             <ListaResenas
               resenas={reviews}
               vacio={
                 reviewCount > 0
-                  ? `Este lugar tiene ${reviewCount} ${reviewCount === 1 ? 'reseña' : 'reseñas'}, pero el sistema aún no permite leer su texto.`
-                  : 'Aún no hay reseñas para este lugar. ¡Sé el primero!'
+                  ? reviewCount === 1
+                    ? t('lugar.resenaSinTexto')
+                    : t('lugar.resenasSinTexto', { n: reviewCount })
+                  : t('lugar.sinResenas')
               }
             />
             <FormularioCalificacion

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { LoadingView } from '@stay/ui';
 import { useAuthStore, useOnboardingStore } from '@stay/store';
+import { tomarRutaRetorno } from '../utils/idioma';
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -33,10 +34,12 @@ export default function SplashScreen() {
       }
       // 3. Si hasSeenOnboarding es true Y isAuthenticated es true ➔ Renderizar la Aplicación Principal (Home/Tabs)
       else {
+        // Tras cambiar de idioma se vuelve a la pantalla donde se cambió.
         const targetRoute =
-          userData?.rol === 'Propietario'
+          tomarRutaRetorno() ??
+          (userData?.rol === 'Propietario'
             ? '/(owner)/(tabs)/dashboard'
-            : '/(tabs)/home';
+            : '/(tabs)/home');
         router.replace(targetRoute as never);
       }
     }, 800);
@@ -50,4 +53,4 @@ export default function SplashScreen() {
     </View>
   );
 }
-
+

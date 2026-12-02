@@ -5,7 +5,7 @@ import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@stay/store';
 import { usePreferencias } from '../../../utils/preferencias/hooks';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   User,
@@ -20,11 +20,20 @@ import {
 } from 'lucide-react-native';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { AvatarOptionsModal } from '../../../components/AvatarOptionsModal';
+import { cambiarIdioma } from '../../../utils/idioma';
+import { t, useI18nStore, type ModoIdioma } from '@stay/i18n';
 
-const THEME_TABS = [
-  { key: 'light', label: 'Claro' },
-  { key: 'dark', label: 'Oscuro' },
-  { key: 'system', label: 'Sistema' },
+const themeTabs = () => [
+  { key: 'light', label: t('perfil.temaClaro') },
+  { key: 'dark', label: t('perfil.temaOscuro') },
+  { key: 'system', label: t('perfil.temaSistema') },
+];
+
+// Los nombres de idioma van siempre en su propio idioma.
+const idiomaTabs = () => [
+  { key: 'system', label: t('perfil.idiomaAuto') },
+  { key: 'es', label: 'Español' },
+  { key: 'en', label: 'English' },
 ];
 
 export default function ProfileScreen() {
@@ -34,8 +43,10 @@ export default function ProfileScreen() {
   const styles = useThemedStyles(createProfileStyles);
   const { palette, mode, setMode } = useTheme();
   const c = palette.colors;
+  const modoIdioma = useI18nStore((s) => s.modo);
+  const pathname = usePathname();
 
-  const displayName = userData?.nombre?.trim() || 'Viajero';
+  const displayName = userData?.nombre?.trim() || t('perfil.viajero');
   const displayEmail = userData?.correo_electronico || 'usuario@stay.com';
 
   // Intereses reales del usuario (para la sección "Mis intereses").
@@ -50,12 +61,12 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      'Cerrar sesión',
-      '¿Estás seguro de que deseas cerrar sesión en Stay?',
+      t('perfil.cerrarSesion'),
+      t('perfil.confirmarCerrar'),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('comun.cancelar'), style: 'cancel' },
         {
-          text: 'Cerrar sesión',
+          text: t('perfil.cerrarSesion'),
           style: 'destructive',
           onPress: () => {
             logout();
@@ -74,7 +85,7 @@ export default function ProfileScreen() {
       >
         {/* Top bar */}
         <View style={styles.topBar}>
-          <Text style={styles.topBarTitle}>Perfil de usuario</Text>
+          <Text style={styles.topBarTitle}>{t('perfil.titulo')}</Text>
           <View style={styles.topBarActions}>
             <Settings size={22} color={c.text.tertiary} />
             <UserAvatar
@@ -90,7 +101,7 @@ export default function ProfileScreen() {
           <Pressable
             style={styles.avatarRing}
             onPress={() => setAvatarModal(true)}
-            accessibilityLabel="Cambiar foto de perfil"
+            accessibilityLabel={t('comun.cambiarFoto')}
             accessibilityRole="button"
           >
             <UserAvatar
@@ -103,18 +114,18 @@ export default function ProfileScreen() {
           <Text style={styles.userEmail}>{displayEmail}</Text>
           <View style={styles.roleBadge}>
             <View style={styles.roleDot} />
-            <Text style={styles.roleText}>Usuario</Text>
+            <Text style={styles.roleText}>{t('perfil.usuario')}</Text>
           </View>
         </View>
 
         {/* Mis intereses */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Mis intereses</Text>
+          <Text style={styles.sectionTitle}>{t('perfil.intereses')}</Text>
           <Pressable
             style={styles.linkRow}
             onPress={() => router.push({ pathname: '/preferencias', params: { modo: 'editar' } } as never)}
           >
-            <Text style={styles.link}>Editar preferencias</Text>
+            <Text style={styles.link}>{t('perfil.editarPreferencias')}</Text>
             <ChevronRight size={16} color={c.primary} />
           </Pressable>
         </View>
@@ -131,26 +142,24 @@ export default function ProfileScreen() {
               <View style={styles.interestsFooter}>
                 <Sparkles size={14} color={c.primary} />
                 <Text style={styles.interestsCount}>
-                  {intereses.length} intereses seleccionados
+                  {t('perfil.interesesN', { n: intereses.length })}
                 </Text>
               </View>
             </>
           ) : (
-            <Text style={styles.emptyText}>
-              Aún no has elegido intereses. Toca &ldquo;Editar preferencias&rdquo; para empezar.
-            </Text>
+            <Text style={styles.emptyText}>{t('perfil.sinIntereses')}</Text>
           )}
         </View>
 
         {/* Cuenta */}
-        <Text style={styles.sectionTitle}>Cuenta</Text>
+        <Text style={styles.sectionTitle}>{t('perfil.cuenta')}</Text>
         <View style={styles.card}>
           <View style={styles.accountRow}>
             <View style={styles.accountIconBox}>
               <User size={18} color={c.text.tertiary} />
             </View>
             <View style={styles.accountInfo}>
-              <Text style={styles.accountLabel}>Nombre completo</Text>
+              <Text style={styles.accountLabel}>{t('perfil.nombre')}</Text>
               <Text style={styles.accountValue}>{displayName}</Text>
             </View>
             <Pressable hitSlop={8}>
@@ -163,7 +172,7 @@ export default function ProfileScreen() {
               <Mail size={18} color={c.text.tertiary} />
             </View>
             <View style={styles.accountInfo}>
-              <Text style={styles.accountLabel}>Correo electrónico</Text>
+              <Text style={styles.accountLabel}>{t('perfil.correo')}</Text>
               <Text style={styles.accountValue} numberOfLines={1}>
                 {displayEmail}
               </Text>
@@ -175,14 +184,12 @@ export default function ProfileScreen() {
         </View>
 
         {/* Preferencias de comunicación */}
-        <Text style={styles.sectionTitle}>Preferencias de comunicación</Text>
+        <Text style={styles.sectionTitle}>{t('perfil.comunicacion')}</Text>
         <View style={styles.card}>
           <View style={styles.commRow}>
             <View style={styles.commTextWrap}>
-              <Text style={styles.commTitle}>Recibir novedades y recomendaciones</Text>
-              <Text style={styles.commSubtitle}>
-                Ofertas exclusivas, destinos sugeridos y alertas de eventos.
-              </Text>
+              <Text style={styles.commTitle}>{t('perfil.novedades')}</Text>
+              <Text style={styles.commSubtitle}>{t('perfil.novedadesSub')}</Text>
             </View>
             <Switch
               value={recibirNovedades}
@@ -194,18 +201,29 @@ export default function ProfileScreen() {
         </View>
 
         {/* Apariencia (tema claro/oscuro/sistema) */}
-        <Text style={styles.sectionTitle}>Apariencia</Text>
+        <Text style={styles.sectionTitle}>{t('perfil.apariencia')}</Text>
         <View style={styles.card}>
           <SegmentedTabs
             variant="filled"
-            tabs={THEME_TABS}
+            tabs={themeTabs()}
             activeTab={mode}
             onTabPress={(k) => setMode(k as ThemeMode)}
           />
         </View>
 
+        {/* Idioma: automático (el del teléfono), español o inglés */}
+        <Text style={styles.sectionTitle}>{t('perfil.idioma')}</Text>
+        <View style={styles.card}>
+          <SegmentedTabs
+            variant="filled"
+            tabs={idiomaTabs()}
+            activeTab={modoIdioma}
+            onTabPress={(k) => cambiarIdioma(k as ModoIdioma, pathname)}
+          />
+        </View>
+
         {/* Acciones y soporte */}
-        <Text style={styles.sectionTitle}>Acciones y soporte</Text>
+        <Text style={styles.sectionTitle}>{t('perfil.acciones')}</Text>
         <View style={styles.card}>
           <Pressable
             style={styles.actionRow}
@@ -214,7 +232,7 @@ export default function ProfileScreen() {
             <View style={styles.actionIconBox}>
               <HelpCircle size={20} color={c.text.primary} />
             </View>
-            <Text style={styles.actionLabel}>Ayuda y soporte</Text>
+            <Text style={styles.actionLabel}>{t('perfil.ayuda')}</Text>
             <ChevronRight size={18} color={c.text.tertiary} />
           </Pressable>
           <View style={styles.divider} />
@@ -222,7 +240,7 @@ export default function ProfileScreen() {
             <View style={styles.actionIconBox}>
               <ShieldCheck size={20} color={c.text.primary} />
             </View>
-            <Text style={styles.actionLabel}>Términos y privacidad</Text>
+            <Text style={styles.actionLabel}>{t('perfil.terminos')}</Text>
             <ChevronRight size={18} color={c.text.tertiary} />
           </Pressable>
         </View>
@@ -232,14 +250,14 @@ export default function ProfileScreen() {
           style={styles.logoutButton}
           onPress={handleLogout}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar sesión"
+          accessibilityLabel={t('perfil.cerrarSesion')}
         >
           <View style={styles.logoutIconBox}>
             <LogOut size={20} color={c.dangerAccent} />
           </View>
           <View style={styles.accountInfo}>
-            <Text style={styles.logoutText}>Cerrar sesión</Text>
-            <Text style={styles.logoutSubtext}>Desconectar esta cuenta</Text>
+            <Text style={styles.logoutText}>{t('perfil.cerrarSesion')}</Text>
+            <Text style={styles.logoutSubtext}>{t('perfil.desconectar')}</Text>
           </View>
           <ChevronRight size={18} color={c.dangerAccent} />
         </Pressable>

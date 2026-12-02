@@ -7,6 +7,7 @@ import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { LDProvider } from '@launchdarkly/react-native-client-sdk';
 import { QueryProvider } from '@stay/query';
 import { ThemeProvider } from '@stay/theme';
+import { useIdioma } from '@stay/i18n';
 import { getPalette } from '@stay/styles';
 import { useAuthStore, useOnboardingStore } from '@stay/store';
 import { ldClient } from './launchdarkly';
@@ -24,6 +25,9 @@ export default function RootLayout() {
   const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
   const onboardingHydrated = useOnboardingStore((s) => s.hydrated);
   const userData = useAuthStore((s) => s.userData ?? s.usuario);
+  // Al cambiar de idioma se vuelve a montar la navegación para que todas las
+  // pantallas (también las que no están a la vista) se pinten en el nuevo idioma.
+  const idioma = useIdioma();
 
   const isHydrated =
     (authHydrated || (useAuthStore.persist?.hasHydrated?.() ?? false)) &&
@@ -95,7 +99,7 @@ export default function RootLayout() {
     <LDProvider client={ldClient}>
       <QueryProvider>
         <ThemeProvider getPalette={getPalette}>
-          <Stack id={undefined} screenOptions={{ headerShown: false, title: 'Stay' }}>
+          <Stack key={idioma} id={undefined} screenOptions={{ headerShown: false, title: 'Stay' }}>
           <Stack.Screen name="index" options={{ title: 'Stay' }} />
           <Stack.Screen name="onboarding/index" options={{ title: 'Onboarding' }} />
           <Stack.Screen name="onboarding/seleccion-cuenta" options={{ title: 'Tipo de cuenta' }} />

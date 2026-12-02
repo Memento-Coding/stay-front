@@ -37,7 +37,10 @@ tags: [usuario, regresion, lento]
 - assertVisible: "CREAR UN NUEVO PLAN"
 # El último plan se guarda en el dispositivo: sigue ahí al cerrar y reabrir la app.
 - stopApp
-- launchApp
+- launchApp:
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
 - extendedWaitUntil:
     visible:
       id: "tab-viajes"

@@ -1,6 +1,6 @@
 import { View, ScrollView, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Text, SegmentedTabs } from '@stay/ui';
 import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
@@ -29,12 +29,21 @@ import {
 import { UserAvatar } from '../../../../components/UserAvatar';
 import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
 import { AvatarOptionsModal } from '../../../../components/AvatarOptionsModal';
+import { cambiarIdioma } from '../../../../utils/idioma';
 import { useState } from 'react';
+import { t, useI18nStore, type ModoIdioma } from '@stay/i18n';
 
-const THEME_TABS = [
-  { key: 'light', label: 'Claro' },
-  { key: 'dark', label: 'Oscuro' },
-  { key: 'system', label: 'Sistema' },
+const themeTabs = () => [
+  { key: 'light', label: t('perfil.temaClaro') },
+  { key: 'dark', label: t('perfil.temaOscuro') },
+  { key: 'system', label: t('perfil.temaSistema') },
+];
+
+// Los nombres de idioma van siempre en su propio idioma.
+const idiomaTabs = () => [
+  { key: 'system', label: t('perfil.idiomaAuto') },
+  { key: 'es', label: 'Español' },
+  { key: 'en', label: 'English' },
 ];
 
 export default function OwnerPerfil() {
@@ -42,6 +51,8 @@ export default function OwnerPerfil() {
   const s = useThemedStyles(createOwnerStyles);
   const { palette, mode, setMode } = useTheme();
   const c = palette.ownerColors;
+  const modoIdioma = useI18nStore((st) => st.modo);
+  const pathname = usePathname();
 
   const usuario = useAuthStore((st) => st.userData ?? st.usuario);
   const logout = useAuthStore((st) => st.logout);
@@ -50,17 +61,17 @@ export default function OwnerPerfil() {
   const { totalPropiedades, totalEventos, totalResenas, ratingPromedio } =
     useOwnerDashboardView();
 
-  const nombre = usuario?.nombre?.trim() || 'Propietario';
+  const nombre = usuario?.nombre?.trim() || t('owner.propietario');
   const correo = usuario?.correo_electronico || 'propietario@stay.com';
 
   // Modal de gestión de foto de perfil (tomar/elegir/eliminar).
   const [avatarModal, setAvatarModal] = useState(false);
 
   const handleLogout = () => {
-    Alert.alert('Cerrar sesión', '¿Deseas cerrar tu sesión como propietario?', [
-      { text: 'Cancelar', style: 'cancel' },
+    Alert.alert(t('perfil.cerrarSesion'), t('operfil.confirmarCerrar'), [
+      { text: t('comun.cancelar'), style: 'cancel' },
       {
-        text: 'Cerrar sesión',
+        text: t('perfil.cerrarSesion'),
         style: 'destructive',
         onPress: () => {
           logout();
@@ -77,7 +88,7 @@ export default function OwnerPerfil() {
         <View style={s.header}>
           <View style={s.headerLeft}>
             <View>
-              <Text style={s.headerTitle}>Perfil</Text>
+              <Text style={s.headerTitle}>{t('tabs.perfil')}</Text>
             </View>
           </View>
           <View style={s.headerActions}>
@@ -104,7 +115,7 @@ export default function OwnerPerfil() {
                 justifyContent: 'center',
               }}
               onPress={() => setAvatarModal(true)}
-              accessibilityLabel="Cambiar foto de perfil"
+              accessibilityLabel={t('comun.cambiarFoto')}
               accessibilityRole="button"
             >
               <UserAvatar
@@ -118,11 +129,11 @@ export default function OwnerPerfil() {
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
               <View style={s.chip}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-                <Text style={s.chipText}>Propietario</Text>
+                <Text style={s.chipText}>{t('owner.propietario')}</Text>
               </View>
               <View style={s.badgeSuccess}>
                 <BadgeCheck size={13} color={c.secondary} />
-                <Text style={s.badgeSuccessText}>Verificado</Text>
+                <Text style={s.badgeSuccessText}>{t('operfil.verificado')}</Text>
               </View>
             </View>
           </View>
@@ -130,41 +141,41 @@ export default function OwnerPerfil() {
 
         {/* Resumen del negocio */}
         <View style={s.sectionHeaderRow}>
-          <Text style={[s.sectionTitle, s.sectionHeaderTitle]} numberOfLines={1}>Resumen del negocio</Text>
+          <Text style={[s.sectionTitle, s.sectionHeaderTitle]} numberOfLines={1}>{t('operfil.resumen')}</Text>
           <View style={s.sectionHeaderAction}>
             <TrendingUp size={14} color={c.secondary} />
-            <Text style={s.link}>Métricas clave</Text>
+            <Text style={s.link}>{t('operfil.metricas')}</Text>
           </View>
         </View>
         <View style={s.statRow}>
           <View style={s.statCard}>
             <Building2 size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{totalPropiedades}</Text>
-            <Text style={s.statCardLabel}>Total propiedades</Text>
+            <Text style={s.statCardLabel}>{t('operfil.totalPropiedades')}</Text>
           </View>
           <View style={s.statCard}>
             <CalendarDays size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{totalEventos}</Text>
-            <Text style={s.statCardLabel}>Total eventos</Text>
+            <Text style={s.statCardLabel}>{t('operfil.totalEventos')}</Text>
           </View>
           <View style={s.statCard}>
             <Star size={18} color={c.secondary} />
             <Text style={[s.statCardValue, { color: c.secondary }]}>
               {ratingPromedio > 0 ? `${ratingPromedio.toFixed(1)} ★` : '—'}
             </Text>
-            <Text style={s.statCardLabel}>Calificación</Text>
+            <Text style={s.statCardLabel}>{t('operfil.calificacion')}</Text>
           </View>
         </View>
 
         {/* Verificación y documentos */}
         <View style={s.sectionHeaderStack}>
-          <Text style={s.sectionTitle}>Verificación y Documentos</Text>
-          <Text style={s.link}>1 de 2 completado</Text>
+          <Text style={s.sectionTitle}>{t('operfil.verificacion')}</Text>
+          <Text style={s.link}>{t('operfil.unoDeDos')}</Text>
         </View>
         <View style={s.card}>
           <View style={[s.chip, { alignSelf: 'stretch', justifyContent: 'center' }]}>
             <ShieldCheck size={14} color={c.secondary} />
-            <Text style={s.chipText}>Documentación comercial certificada</Text>
+            <Text style={s.chipText}>{t('operfil.certificada')}</Text>
           </View>
 
           {/* NIT cargado */}
@@ -174,15 +185,15 @@ export default function OwnerPerfil() {
                 <FileText size={18} color={c.secondary} />
               </View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>NIT (documento)</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>{t('verif.nitTitulo')}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Check size={13} color={c.secondary} />
-                  <Text style={[s.metaText, { color: c.secondary }]}>Cargado</Text>
+                  <Text style={[s.metaText, { color: c.secondary }]}>{t('verif.cargado')}</Text>
                 </View>
               </View>
             </View>
             <Pressable>
-              <Text style={s.link}>Cambiar</Text>
+              <Text style={s.link}>{t('comun.cambiar')}</Text>
             </Pressable>
           </View>
 
@@ -195,16 +206,16 @@ export default function OwnerPerfil() {
                 <IdCard size={18} color={c.secondary} />
               </View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>C.C</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>{t('operfil.cc')}</Text>
                 <View style={s.badgeWarn}>
                   <Clock size={12} color={c.warning} />
-                  <Text style={s.badgeWarnText}>Pendiente</Text>
+                  <Text style={s.badgeWarnText}>{t('verif.pendiente')}</Text>
                 </View>
               </View>
             </View>
             <Pressable style={s.primaryButton}>
               <Camera size={14} color={c.onPrimary} />
-              <Text style={s.primaryButtonText}>Subir</Text>
+              <Text style={s.primaryButtonText}>{t('operfil.subir')}</Text>
             </Pressable>
           </View>
 
@@ -217,7 +228,7 @@ export default function OwnerPerfil() {
         </View>
 
         {/* Cuenta */}
-        <Text style={s.sectionTitle}>Cuenta</Text>
+        <Text style={s.sectionTitle}>{t('perfil.cuenta')}</Text>
         <View style={s.card}>
           <View style={s.sectionHeaderRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
@@ -225,7 +236,7 @@ export default function OwnerPerfil() {
                 <User size={18} color={c.secondary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={s.eyebrow}>Nombre legal</Text>
+                <Text style={s.eyebrow}>{t('operfil.nombreLegal')}</Text>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }}>{nombre}</Text>
               </View>
             </View>
@@ -238,7 +249,7 @@ export default function OwnerPerfil() {
                 <Mail size={18} color={c.secondary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={s.eyebrow}>Correo comercial</Text>
+                <Text style={s.eyebrow}>{t('operfil.correoComercial')}</Text>
                 <Text style={{ color: c.onSurface, fontWeight: '700' }} numberOfLines={1}>{correo}</Text>
               </View>
             </View>
@@ -247,13 +258,13 @@ export default function OwnerPerfil() {
         </View>
 
         {/* Mi negocio */}
-        <Text style={s.sectionTitle}>Mi negocio</Text>
+        <Text style={s.sectionTitle}>{t('operfil.miNegocio')}</Text>
         <View style={s.card}>
           <Pressable style={s.sectionHeaderRow} onPress={() => router.push('/(owner)/(tabs)/propiedades')}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
               <View style={s.metricIconBox}><Building2 size={18} color={c.secondary} /></View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis propiedades</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>{t('operfil.misPropiedades')}</Text>
                 <Text style={[s.metaText, { color: c.secondary }]}>{totalPropiedades} activas en alquiler</Text>
               </View>
             </View>
@@ -264,7 +275,7 @@ export default function OwnerPerfil() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
               <View style={s.metricIconBox}><CalendarDays size={18} color={c.secondary} /></View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis eventos</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>{t('operfil.misEventos')}</Text>
                 <Text style={[s.metaText, { color: c.secondary }]}>{totalEventos} programados</Text>
               </View>
             </View>
@@ -275,7 +286,7 @@ export default function OwnerPerfil() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
               <View style={s.metricIconBox}><Star size={18} color={c.secondary} /></View>
               <View>
-                <Text style={{ color: c.onSurface, fontWeight: '700' }}>Mis calificaciones y reseñas</Text>
+                <Text style={{ color: c.onSurface, fontWeight: '700' }}>{t('operfil.misCalificaciones')}</Text>
                 <Text style={[s.metaText, { color: c.secondary }]}>{totalResenas} recibidas</Text>
               </View>
             </View>
@@ -284,13 +295,24 @@ export default function OwnerPerfil() {
         </View>
 
         {/* Apariencia */}
-        <Text style={s.sectionTitle}>Apariencia</Text>
+        <Text style={s.sectionTitle}>{t('perfil.apariencia')}</Text>
         <View style={s.card}>
           <SegmentedTabs
             variant="filled"
-            tabs={THEME_TABS}
+            tabs={themeTabs()}
             activeTab={mode}
             onTabPress={(k) => setMode(k as ThemeMode)}
+          />
+        </View>
+
+        {/* Idioma: automático (el del teléfono), español o inglés */}
+        <Text style={s.sectionTitle}>{t('perfil.idioma')}</Text>
+        <View style={s.card}>
+          <SegmentedTabs
+            variant="filled"
+            tabs={idiomaTabs()}
+            activeTab={modoIdioma}
+            onTabPress={(k) => cambiarIdioma(k as ModoIdioma, pathname)}
           />
         </View>
 
@@ -299,7 +321,7 @@ export default function OwnerPerfil() {
           <Pressable style={s.sectionHeaderRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <LifeBuoy size={18} color={c.secondary} />
-              <Text style={{ color: c.onSurface, fontWeight: '600' }}>Ayuda y soporte para partners</Text>
+              <Text style={{ color: c.onSurface, fontWeight: '600' }}>{t('operfil.ayuda')}</Text>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />
           </Pressable>
@@ -307,7 +329,7 @@ export default function OwnerPerfil() {
           <Pressable style={s.sectionHeaderRow}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <ShieldCheck size={18} color={c.secondary} />
-              <Text style={{ color: c.onSurface, fontWeight: '600' }}>Términos y privacidad comercial</Text>
+              <Text style={{ color: c.onSurface, fontWeight: '600' }}>{t('operfil.terminos')}</Text>
             </View>
             <ChevronRight size={18} color={c.onSurfaceVariant} />
           </Pressable>
@@ -315,7 +337,7 @@ export default function OwnerPerfil() {
           <Pressable style={s.sectionHeaderRow} onPress={handleLogout}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <LogOut size={18} color={c.danger} />
-              <Text style={{ color: c.danger, fontWeight: '700' }}>Cerrar sesión</Text>
+              <Text style={{ color: c.danger, fontWeight: '700' }}>{t('perfil.cerrarSesion')}</Text>
             </View>
             <ChevronRight size={18} color={c.danger} />
           </Pressable>

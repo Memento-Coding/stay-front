@@ -6,6 +6,7 @@ import { useThemedStyles, useTheme } from '@stay/theme';
 import { MapPin, Star } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ImagenConRespaldo } from './ImagenConRespaldo';
+import { t } from '@stay/i18n';
 
 type ExperienceCardProps = {
   id: string;
@@ -29,15 +30,15 @@ function ExperienceCard({
   const router = useRouter();
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
-  const valoracion = reviews > 0 ? `${rating.toFixed(1)} de 5, ${reviews} reseñas` : 'sin reseñas';
+  const valoracion = reviews > 0 ? t('comun.valoracion', { prom: rating.toFixed(1), n: reviews }) : t('comun.sinResenas');
 
   return (
     <Pressable
       style={[homeStyles.experienceCard, style]}
       onPress={() => router.push({ pathname: '/place/[id]', params: { id } })}
       accessibilityRole="button"
-      accessibilityLabel={`Lugar: ${title}. ${subtitle}. ${valoracion}`}
-      accessibilityHint="Abre el detalle del lugar."
+      accessibilityLabel={t('comun.a11yLugar', { titulo: title, sub: subtitle, val: valoracion })}
+      accessibilityHint={t('comun.hintLugar')}
     >
       <ImagenConRespaldo uri={foto} id={id} tipo="lugar" style={homeStyles.experienceCardImage} />
       <Text style={homeStyles.experienceCardTitle} numberOfLines={2}>

@@ -2,6 +2,7 @@ import { View, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { Text } from '@stay/ui';
 import { createPlaceDetailStyles } from '@stay/styles';
 import { useThemedStyles } from '@stay/theme';
+import { t } from '@stay/i18n';
 
 type MapPreviewProps = {
   /** Opcional: sin clave de Google Static Maps no hay imagen que mostrar. */
@@ -27,8 +28,8 @@ export default function MapPreview({ mapImage, address, city, linkText, onPressL
             onPress={onPressLink}
             hitSlop={12}
             accessibilityRole="link"
-            accessibilityLabel={`Ver ${address} en el mapa`}
-            accessibilityHint="Abre la aplicación de mapas."
+            accessibilityLabel={t('comun.verEnMapa', { dir: address })}
+            accessibilityHint={t('comun.hintMapa')}
           >
             <Text style={placeDetailStyles.mapLink}>{linkText}</Text>
           </Pressable>

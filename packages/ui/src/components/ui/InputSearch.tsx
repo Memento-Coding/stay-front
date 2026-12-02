@@ -20,6 +20,7 @@ import SearchIcon from "../../assets/search.svg";
 //@ts-ignore
 import CancelIcon from "../../assets/cancel.svg";
 import { useColor } from '../../hooks/useColor';
+import { t } from '@stay/i18n';
 
 interface InputSearchProps extends Omit<TextInputProps, 'style'> {
   value: string;
@@ -41,7 +42,7 @@ export const InputSearch: ForwardRefExoticComponent<
       onChangeText,
       debounce = 400,
       onDebouncedChange,
-      placeholder = 'Buscar...',
+      placeholder = t('ui.buscar'),
       containerStyle,
       inputStyle,
       disabled = false,

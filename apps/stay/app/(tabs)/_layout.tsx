@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Home, Compass, Luggage, User } from 'lucide-react-native';
 import { useTheme } from '@stay/theme';
+import { t } from '@stay/i18n';
 
 export default function TabsLayout() {
   const { palette } = useTheme();
@@ -28,7 +29,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Inicio',
+          title: t('tabs.inicio'),
           tabBarButtonTestID: 'tab-inicio',
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
@@ -36,7 +37,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explorar',
+          title: t('tabs.explorar'),
           tabBarButtonTestID: 'tab-explorar',
           tabBarIcon: ({ color, size }) => <Compass size={size} color={color} />,
         }}
@@ -44,7 +45,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="trips"
         options={{
-          title: 'Planea tu viaje',
+          title: t('tabs.planea'),
           tabBarButtonTestID: 'tab-viajes',
           tabBarIcon: ({ color, size }) => <Luggage size={size} color={color} />,
         }}
@@ -52,7 +53,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Perfil',
+          title: t('tabs.perfil'),
           tabBarButtonTestID: 'tab-perfil',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}

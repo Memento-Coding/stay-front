@@ -5,6 +5,7 @@ import { useThemedStyles, useTheme } from '@stay/theme';
 import { Bell } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { UserAvatar } from '../UserAvatar';
+import { t } from '@stay/i18n';
 
 type Props = {
   title: string;
@@ -27,12 +28,12 @@ export function OwnerHeader({ title }: Props) {
         </View>
       </View>
       <View style={ownerStyles.headerActions}>
-        <Pressable accessibilityLabel="Notificaciones">
+        <Pressable accessibilityLabel={t('owner.notificaciones')}>
           <Bell size={22} color={palette.ownerColors.onSurfaceVariant} />
         </Pressable>
         <Pressable
           onPress={irAlPerfil}
-          accessibilityLabel="Mi perfil"
+          accessibilityLabel={t('comun.miPerfil')}
           accessibilityRole="button"
         >
           <UserAvatar

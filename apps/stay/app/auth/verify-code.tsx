@@ -7,6 +7,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { solicitarCodigoRecuperacion, PasswordResetError } from '@stay/auth';
 import { ChevronLeft } from 'lucide-react-native';
+import { t } from '@stay/i18n';
 
 export default function VerifyCodeScreen() {
   const router = useRouter();
@@ -46,14 +47,14 @@ export default function VerifyCodeScreen() {
     setAviso(null);
     try {
       await solicitarCodigoRecuperacion(correo);
-      setAviso({ texto: 'Te enviamos un código nuevo.', error: false });
+      setAviso({ texto: t('auth.codigoNuevo'), error: false });
       iniciarTimer();
     } catch (err) {
       setAviso({
         texto:
           err instanceof PasswordResetError
             ? err.message
-            : 'No pudimos reenviar el código. Inténtalo de nuevo.',
+            : t('auth.errReenviar'),
         error: true,
       });
     } finally {
@@ -79,16 +80,16 @@ export default function VerifyCodeScreen() {
       >
         {/* Header */}
         <View style={authStyles.header}>
-          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
+          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')}>
             <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
           <Text style={authStyles.headerTitle}>Stay</Text>
         </View>
 
         {/* Title */}
-        <Text style={authStyles.title}>Verifica tu correo</Text>
+        <Text style={authStyles.title}>{t('auth.verifica')}</Text>
         <Text style={authStyles.subtitle}>
-          Hemos enviado un código de 6 dígitos a{'\n'}{correo ?? 'tu correo electrónico'}.
+          {t('auth.enviamosA', { correo: correo ?? t('auth.tuCorreo') })}
         </Text>
 
         {/* OTP Input */}
@@ -99,10 +100,10 @@ export default function VerifyCodeScreen() {
           <Pressable onPress={handleReenviar} disabled={timer > 0 || reenviando} hitSlop={8}>
             <Text style={[authStyles.resendText, timer === 0 && { color: palette.colors.primary }]}>
               {timer > 0
-                ? `Reenviar código (${formattedTimer})`
+                ? t('auth.reenviarEn', { tiempo: formattedTimer })
                 : reenviando
-                  ? 'Reenviando...'
-                  : 'Reenviar código'}
+                  ? t('auth.reenviando')
+                  : t('auth.reenviar')}
             </Text>
           </Pressable>
           {aviso ? (
@@ -117,7 +118,7 @@ export default function VerifyCodeScreen() {
             </Text>
           ) : null}
           <Text style={authStyles.resendHint}>
-            El código expirará en 10 minutos. No compartas este código{'\n'}con nadie.
+            {t('auth.expira')}
           </Text>
         </View>
 
@@ -128,7 +129,7 @@ export default function VerifyCodeScreen() {
             variant="success"
             disabled={code.length < 6 || !correo}
           >
-            Verificar código
+            {t('auth.verificar')}
           </Button>
         </View>
       </ScrollView>

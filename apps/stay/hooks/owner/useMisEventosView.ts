@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useEventosPorPropietario, parsePromedio } from '@stay/api';
 import type { Evento } from '@stay/api';
 import { useAuthStore } from '@stay/store';
+import { formatoFecha, t } from '@stay/i18n';
 
 /**
  * El backend devuelve las fechas con sufijo `Z` (p. ej.
@@ -19,34 +20,34 @@ function fechaValida(iso: string): Date | null {
 /** "sáb, 01 oct 2026" */
 function formatearFecha(iso: string): string {
   const d = fechaValida(iso);
-  if (!d) return 'Fecha no disponible';
-  return d.toLocaleDateString('es-ES', {
+  if (!d) return t('owner.fechaNoDisponible');
+  return formatoFecha({
     weekday: 'short',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     timeZone: ZONA,
-  });
+  }).format(d);
 }
 
 /** "18:00" */
 function formatearHora(iso: string): string {
   const d = fechaValida(iso);
   if (!d) return '--:--';
-  return d.toLocaleTimeString('es-ES', {
+  return formatoFecha({
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
     timeZone: ZONA,
-  });
+  }).format(d);
 }
 
 /** "OCT" */
 function formatearMes(iso: string): string {
   const d = fechaValida(iso);
   if (!d) return '---';
-  return d
-    .toLocaleDateString('es-ES', { month: 'short', timeZone: ZONA })
+  return formatoFecha({ month: 'short', timeZone: ZONA })
+    .format(d)
     .replace('.', '')
     .toUpperCase();
 }
@@ -55,7 +56,7 @@ function formatearMes(iso: string): string {
 function formatearDia(iso: string): string {
   const d = fechaValida(iso);
   if (!d) return '--';
-  return d.toLocaleDateString('es-ES', { day: '2-digit', timeZone: ZONA });
+  return formatoFecha({ day: '2-digit', timeZone: ZONA }).format(d);
 }
 
 /**
