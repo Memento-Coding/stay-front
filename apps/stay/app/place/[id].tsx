@@ -4,7 +4,6 @@ import {
   ScrollView,
   Pressable,
   Linking,
-  Share,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -19,6 +18,7 @@ import MapPreview from '../../components/MapPreview';
 import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
 import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { usePlaceDetailView } from '../../hooks/usePlaceDetailView';
+import { compartirEnStay } from '../../utils/compartir';
 
 // Todo el catálogo es de Tuluá; se añade para que el buscador de mapas acierte.
 const CIUDAD = 'Tuluá, Valle del Cauca';
@@ -30,6 +30,9 @@ export default function PlaceDetailScreen() {
   const { palette } = useTheme();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const resenasY = useRef(0);
+
+  // Abierto desde un enlace compartido no hay pantalla previa: volver al home.
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home' as never));
 
   const { propiedad, reviews, reviewCount, averageRating, isLoading, isError, refetch } = usePlaceDetailView(id);
 
@@ -63,7 +66,7 @@ export default function PlaceDetailScreen() {
           {isError ? 'No pudimos cargar este lugar.' : 'No encontramos el lugar solicitado.'}
         </Text>
         {isError ? <Button onPress={() => refetch()}>REINTENTAR</Button> : null}
-        <Button onPress={() => router.back()}>VOLVER</Button>
+        <Button onPress={volver}>VOLVER</Button>
       </SafeAreaView>
     );
   }
@@ -74,9 +77,12 @@ export default function PlaceDetailScreen() {
   };
 
   const compartir = () => {
-    Share.share({ message: `${propiedad.nombre} — ${propiedad.direccion}, ${CIUDAD}. Descúbrelo en Stay.` }).catch(
-      () => undefined,
-    );
+    compartirEnStay({
+      tipo: 'lugar',
+      id: propiedad.id_propiedad,
+      nombre: propiedad.nombre,
+      detalle: `${propiedad.direccion}, ${CIUDAD}`,
+    });
   };
 
   const valoracion = reviewCount > 0 ? `${averageRating.toFixed(1)} de 5, ${reviewCount} reseñas` : 'Sin reseñas todavía';
@@ -100,7 +106,7 @@ export default function PlaceDetailScreen() {
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
               style={placeDetailStyles.heroButton}
-              onPress={() => router.back()}
+              onPress={volver}
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel="Volver"

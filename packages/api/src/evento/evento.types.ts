@@ -20,6 +20,8 @@ export interface Evento extends SoftDeletable, ConCalificacionAgregada {
   fecha_hora_inicio: ISODateString;
   /** Debe ser posterior a `fecha_hora_inicio`. */
   fecha_hora_fin: ISODateString;
+  /** URL pública de la foto del evento, o null si no tiene. */
+  foto?: string | null;
   /**
    * Solo en GET /eventos/propietario/{id}, y solo cuando el backend ya
    * incluye la relación. Si no viene, la app no sabe a qué propiedad

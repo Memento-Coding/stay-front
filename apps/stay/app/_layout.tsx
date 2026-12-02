@@ -3,7 +3,7 @@ if (__DEV__) {
 }
 
 import { useEffect } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { LDProvider } from '@launchdarkly/react-native-client-sdk';
 import { QueryProvider } from '@stay/query';
 import { ThemeProvider } from '@stay/theme';
@@ -11,12 +11,14 @@ import { getPalette } from '@stay/styles';
 import { useAuthStore, useOnboardingStore } from '@stay/store';
 import { ldClient } from './launchdarkly';
 import { postAuthRoute } from '../utils/auth/redirectByRole';
+import { esRutaCompartible, guardarRutaPendiente } from '../utils/compartir';
 
 export default function RootLayout() {
   const router = useRouter();
   // string[]: sin los tipos generados por expo-router (.expo/types, p. ej. en CI)
   // useSegments() se tipa como una tupla de un elemento.
   const segments: string[] = useSegments();
+  const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const authHydrated = useAuthStore((s) => s.hydrated);
   const hasSeenOnboarding = useOnboardingStore((s) => s.hasSeenOnboarding);
@@ -50,6 +52,12 @@ export default function RootLayout() {
     // No interferir con la transición inicial del splash screen (index.tsx)
     if (isSplash) return;
 
+    // Enlace compartido (stay://evento/{id}, stay://place/{id}) abierto sin
+    // sesión: se recuerda para llevar ahí a la persona al llegar al home.
+    if (!isAuthenticated && esRutaCompartible(pathname)) {
+      guardarRutaPendiente(pathname);
+    }
+
     if (!hasSeenOnboarding && !inOnboarding) {
       router.replace('/onboarding');
     } else if (
@@ -80,7 +88,7 @@ export default function RootLayout() {
         router.replace(target as never);
       }
     }
-  }, [isHydrated, isAuthenticated, hasSeenOnboarding, userData, segments, router]);
+  }, [isHydrated, isAuthenticated, hasSeenOnboarding, userData, segments, pathname, router]);
 
 
   return (
@@ -103,7 +111,7 @@ export default function RootLayout() {
           <Stack.Screen name="place/[id]" options={{ title: 'Detalle' }} />
           <Stack.Screen name="evento/[id]" options={{ title: 'Evento' }} />
           <Stack.Screen name="support/index" options={{ title: 'Soporte' }} />
-          <Stack.Screen name="agente/index" options={{ title: 'Planificador IA' }} />
+          <Stack.Screen name="agente/index" options={{ title: 'Tu plan' }} />
           <Stack.Screen name="premium/index" options={{ title: 'Premium', presentation: 'modal' }} />
           <Stack.Screen name="core/index" options={{ title: 'Home' }} />
           <Stack.Screen name="redirect" options={{ title: 'Stay', animation: 'none' }} />

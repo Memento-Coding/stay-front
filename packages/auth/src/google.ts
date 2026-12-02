@@ -54,6 +54,18 @@ export function decodeJwtPayload(token: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Foto de la cuenta de Google (claim `picture` del idToken de Cognito), o null.
+ * Requiere que el User Pool mapee `picture` desde Google (ver infra-stay).
+ * Google la entrega a 96px (sufijo `=s96-c`); se pide a 256px para que se vea
+ * nítida en el perfil.
+ */
+export function fotoGoogleFromIdToken(idToken: string): string | null {
+  const picture = decodeJwtPayload(idToken).picture;
+  if (typeof picture !== 'string' || picture.trim() === '') return null;
+  return picture.trim().replace(/=s\d+(-c)?$/, '=s256-c');
+}
+
 /** Construye un Usuario mínimo a partir de los claims del idToken de Cognito. */
 export function usuarioFromIdToken(idToken: string): Usuario | null {
   const claims = decodeJwtPayload(idToken);
@@ -66,6 +78,7 @@ export function usuarioFromIdToken(idToken: string): Usuario | null {
     correo_electronico: correo,
     // El rol se resuelve con el perfil del backend; de momento null.
     rol: null,
+    foto_perfil: fotoGoogleFromIdToken(idToken),
   };
 }
 
@@ -143,9 +156,17 @@ export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
   //    error se propaga (no enmascaramos con un usuario de rol:null).
   const { mensaje, usuario } = await googleAuth({ idToken, rol });
 
+  // Si el perfil aún no tiene foto (cuenta creada antes de mapear `picture`
+  // o backend sin actualizar), usamos la de la cuenta de Google.
+  const fotoGoogle = fotoGoogleFromIdToken(idToken);
+  const usuarioConFoto =
+    usuario && !usuario.foto_perfil && fotoGoogle
+      ? { ...usuario, foto_perfil: fotoGoogle }
+      : usuario;
+
   return {
     mensaje: mensaje ?? 'Inicio de sesión con Google exitoso',
     tokens,
-    usuario,
+    usuario: usuarioConFoto,
   };
 }

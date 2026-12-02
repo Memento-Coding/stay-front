@@ -45,7 +45,7 @@ function getStrengthColor(colors: Palette['colors'], level: StrengthLevel): stri
     case 'strong':
       return colors.tertiary;
     case 'very-strong':
-      return colors.tertiary;
+      return colors.primary;
   }
 }
 
@@ -81,7 +81,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
 
       {/* Validation checks */}
       <View style={authStyles.validationRow}>
-        <Check size={14} color={hasMinLength ? palette.colors.tertiary : palette.colors.text.tertiary} />
+        <Check size={14} color={hasMinLength ? palette.colors.primary : palette.colors.text.tertiary} />
         <Text
           style={[
             authStyles.validationText,
@@ -92,7 +92,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
         </Text>
       </View>
       <View style={authStyles.validationRow}>
-        <Check size={14} color={hasSymbolOrNumber ? palette.colors.tertiary : palette.colors.text.tertiary} />
+        <Check size={14} color={hasSymbolOrNumber ? palette.colors.primary : palette.colors.text.tertiary} />
         <Text
           style={[
             authStyles.validationText,

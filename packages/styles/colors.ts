@@ -12,9 +12,12 @@
  *
  *   - Primario:   verde selva (#1F6E54 claro / #4FC7A1 oscuro) — naturaleza,
  *                 confianza, el verde del Valle.
- *   - Secundario: coral tropical (#E8664E) — acento cálido de energía/acción,
+ *   - Secundario: coral tropical (#C2452F claro / #F47B62 oscuro) — acento
+ *                 cálido de energía/acción,
  *                 un solo acento fuerte por vista (baseline-ui).
- *   - Terciario:  dorado suave (#D9A441) — calificaciones/destacados.
+ *   - Terciario:  dorado (#C68A1E claro / #E6B24D oscuro) — calificaciones y
+ *                 destacados. Solo como relleno o ícono: como texto sobre el
+ *                 fondo claro no llega a AA, así que los enlaces usan el primario.
  *   - Fondo claro: blanco cálido #FBFAF7 (NO crema cliché #F4F1EA).
  *   - Fondo oscuro: verde-carbón #0E1A17 (NO negro puro), superficies tonales.
  *
@@ -147,14 +150,16 @@ const colorsDark: AppColors = {
  */
 const colorsLight: AppColors = {
   primary: '#1F6E54',
-  secondary: '#CA4A33',
+  // Coral oscurecido: 4.8:1 sobre el fondo (antes 4.4, no pasaba AA).
+  secondary: '#C2452F',
   tertiary: '#C68A1E',
   background: '#FBFAF7',
   surface: '#FFFFFF',
   surfaceOpacity: '#FFFFFFCC',
   error: '#C62828',
   button: '#1F6E54',
-  border: '#E3DFD6',
+  // Borde visible sobre el fondo cálido (1.46:1; antes 1.27, casi invisible).
+  border: '#D6D1C5',
   text: {
     primary: '#14241E',
     secondary: '#FFFFFF',
@@ -197,7 +202,9 @@ const ownerColorsDark: OwnerColors = {
 
   // Acentos de marca.
   primary: '#4FC7A1',
-  primaryContainer: '#1F6E54',
+  // Fondo de los botones principales, con texto onPrimary (casi negro):
+  // verde claro para 7.9:1 (con #1F6E54 quedaba en 2.7:1, ilegible).
+  primaryContainer: '#4FC7A1',
   secondary: '#F47B62',
   secondaryContainer: '#8A3321',
 
@@ -240,7 +247,8 @@ const ownerColorsLight: OwnerColors = {
 
   primary: '#1F6E54',
   primaryContainer: '#1F6E54',
-  secondary: '#E8664E',
+  // Mismo coral que la app (antes #E8664E: 3.1:1 como texto, no pasaba AA).
+  secondary: '#C2452F',
   secondaryContainer: '#FBD9D0',
 
   success: '#1F6E54',

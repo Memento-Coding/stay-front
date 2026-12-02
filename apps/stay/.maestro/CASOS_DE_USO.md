@@ -90,7 +90,7 @@ publicada" o "Reseña actualizada".
 EVENTO, Fecha y Horario.
 
 **U11 — Planificador IA.** Con la ubicación simulada en Tuluá: Planea tu viaje →
-"PLANIFICAR CON IA" (o "GENERAR OTRO PLAN") → "Generar itinerario" → esperar a
+"CREAR MI PLAN" (o "CREAR UN NUEVO PLAN") → "Crear mi plan" → esperar a
 "TU ITINERARIO" → se ven las paradas, "Abrir en Maps" y "Compartir".
 
 **U12 — Último plan.** En "Planea tu viaje" se ve "TU ÚLTIMO PLAN" con paradas,

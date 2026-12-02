@@ -8,22 +8,22 @@ tags: [usuario, regresion, lento]
     longitude: -76.1954
 - tapOn:
     id: "tab-viajes"
-- assertVisible: "Planea un viaje"
-- tapOn: "(PLANIFICAR CON IA|GENERAR OTRO PLAN)"
+- assertVisible: "Planea tu viaje"
+- tapOn: "(CREAR MI PLAN|CREAR UN NUEVO PLAN)"
 - extendedWaitUntil:
-    visible: "PLANIFICADOR IA"
+    visible: "TU PLAN CON STAY"
     timeout: 15000
 - extendedWaitUntil:
-    visible: "(Generar itinerario|Generar otro itinerario)"
+    visible: "(Crear mi plan|Ver otro plan)"
     timeout: 20000   # espera a resolver la ubicación
-- tapOn: "(Generar itinerario|Generar otro itinerario)"
+- tapOn: "(Crear mi plan|Ver otro plan)"
 - extendedWaitUntil:
     # En iOS cada parada se lee completa ("Parada 1, 9:00: ...") y "Ver lugar" no aparece aparte.
     visible: "(Ver lugar|Parada \\d+, .*)"
     timeout: 120000  # Bedrock puede tardar
 # Las paradas se revelan una a una; el botón aparece al terminar (fase "listo").
 - extendedWaitUntil:
-    visible: "Generar otro itinerario"
+    visible: "Ver otro plan"
     timeout: 45000
 - assertVisible: "Parada 1.*"
 # U12: "Planea tu viaje" muestra el resumen del plan recién generado.
@@ -34,7 +34,7 @@ tags: [usuario, regresion, lento]
 # En iOS la tarjeta del plan se lee como un solo texto ("TULUA, 10, paradas, ...").
 - assertVisible: ".*paradas.*"
 - assertVisible: ".*km a pie.*"
-- assertVisible: "GENERAR OTRO PLAN"
+- assertVisible: "CREAR UN NUEVO PLAN"
 # El último plan se guarda en el dispositivo: sigue ahí al cerrar y reabrir la app.
 - stopApp
 - launchApp

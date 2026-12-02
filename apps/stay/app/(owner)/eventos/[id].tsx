@@ -103,7 +103,7 @@ export default function DetalleEvento() {
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={s.detailHero}>
-          <FotoFondo uri={null} icono={PartyPopper} style={s.detailHeroImage} scrimVariant="full" />
+          <FotoFondo uri={e.foto} icono={PartyPopper} style={s.detailHeroImage} scrimVariant="full" />
           <View style={{ padding: 16, gap: 6 }}>
             <View style={s.badgeSuccess}>
               <PartyPopper size={13} color={c.secondary} />
