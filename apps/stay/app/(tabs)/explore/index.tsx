@@ -109,6 +109,7 @@ export default function ExploreScreen() {
         badge={item.item.badge}
         rating={item.item.rating}
         reviews={item.item.reviews}
+        foto={item.item.foto}
         style={styles.celda}
       />
     ) : (

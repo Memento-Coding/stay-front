@@ -14,10 +14,11 @@ type EventCardProps = {
   badge?: string;
   rating?: number;
   reviews?: number;
+  foto?: string | null;
   style?: StyleProp<ViewStyle>;
 };
 
-function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style }: EventCardProps) {
+function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, foto, style }: EventCardProps) {
   const router = useRouter();
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
@@ -32,7 +33,7 @@ function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, style 
       accessibilityHint="Abre el detalle del evento."
     >
       <View>
-        <ImagenConRespaldo id={id} tipo="evento" style={homeStyles.eventCardImage} />
+        <ImagenConRespaldo uri={foto} id={id} tipo="evento" style={homeStyles.eventCardImage} />
         {badge ? (
           <View style={homeStyles.eventCardBadge}>
             <Text style={homeStyles.eventCardBadgeText}>{badge}</Text>

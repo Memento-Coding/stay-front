@@ -80,7 +80,13 @@ export default function EventoDetailScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View>
-          <ImagenConRespaldo id={e.id_evento} tipo="evento" style={placeDetailStyles.heroImage} />
+          <ImagenConRespaldo
+            uri={e.foto}
+            id={e.id_evento}
+            tipo="evento"
+            style={placeDetailStyles.heroImage}
+            accessibilityLabel={`Foto de ${e.nombre}`}
+          />
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
               style={placeDetailStyles.heroButton}

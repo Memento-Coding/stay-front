@@ -50,6 +50,7 @@ export interface EventoCardVM {
   badge: string;
   rating: number;
   reviews: number;
+  foto: string | null;
   fecha_hora_inicio: string;
   fecha_hora_fin: string;
 }
@@ -63,6 +64,7 @@ export function toEventoCard(e: Evento): EventoCardVM {
     badge: formatBadge(e.fecha_hora_inicio),
     rating: parsePromedio(e.calificacion_promedio),
     reviews: e.total_calificaciones ?? 0,
+    foto: e.foto ?? null,
     fecha_hora_inicio: e.fecha_hora_inicio,
     fecha_hora_fin: e.fecha_hora_fin,
   };

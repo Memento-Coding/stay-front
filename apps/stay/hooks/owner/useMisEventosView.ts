@@ -77,6 +77,8 @@ export interface OwnerEventoVM {
   horario: string;
   rating: number;
   reviews: number;
+  /** URL de la foto del evento, o null. */
+  foto: string | null;
   /**
    * Propiedades vinculadas. `null` cuando el backend no informa la relación
    * (versión anterior del endpoint): en ese caso no se muestra la sección.
@@ -97,6 +99,7 @@ export function toOwnerEvento(e: Evento): OwnerEventoVM {
     )} hrs`,
     rating: parsePromedio(e.calificacion_promedio),
     reviews: e.total_calificaciones ?? 0,
+    foto: e.foto ?? null,
     propiedades: Array.isArray(e.propiedades)
       ? e.propiedades.map((p) => ({ id: p.id_propiedad, nombre: p.nombre }))
       : null,

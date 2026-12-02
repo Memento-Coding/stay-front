@@ -37,6 +37,7 @@ function EventsSectionBase({ eventos, onVerTodos, onEmptyAction, onSelect }: Eve
         badge={item.badge}
         rating={item.rating}
         reviews={item.reviews}
+        foto={item.foto}
         icono={PartyPopper}
         recyclingKey={item.id}
         onPress={() => onSelect(item.id)}
