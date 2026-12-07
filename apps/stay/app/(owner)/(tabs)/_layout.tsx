@@ -1,36 +1,14 @@
 import { Tabs } from 'expo-router';
 import { LayoutDashboard, Building2, CalendarDays, Star, User } from 'lucide-react-native';
-import { useTheme } from '@stay/theme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '@stay/i18n';
+import { useTabBarOptions } from '../../../components/useTabBarOptions';
 
 export default function OwnerTabsLayout() {
-  const { palette } = useTheme();
-  const insets = useSafeAreaInsets();
-  const barHeight = 64 + insets.bottom;
+  const tabBarOptions = useTabBarOptions();
   return (
     <Tabs
       id={undefined}
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: palette.ownerColors.surface,
-          borderTopColor: palette.ownerColors.ghostBorder,
-          borderTopWidth: 0.5,
-          height: barHeight,
-          paddingBottom: insets.bottom > 0 ? insets.bottom : 10,
-          paddingTop: 10,
-        },
-        tabBarActiveTintColor: palette.ownerColors.primary,
-        tabBarInactiveTintColor: palette.ownerColors.onSurfaceVariant,
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '500',
-        },
-        tabBarItemStyle: {
-          paddingVertical: 4,
-        },
-      }}
+      screenOptions={tabBarOptions}
     >
       <Tabs.Screen
         name="dashboard"
