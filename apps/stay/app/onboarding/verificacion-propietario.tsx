@@ -38,6 +38,7 @@ import {
   type TipoDocumento,
 } from '@stay/auth';
 import { homeRouteForUser } from '../../utils/auth/redirectByRole';
+import { t } from '@stay/i18n';
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB (chequeo de UX; S3 es la autoridad).
 
@@ -101,7 +102,7 @@ export default function VerificacionPropietarioScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
-        <Text style={s.stateText}>Preparando tu experiencia...</Text>
+        <Text style={s.stateText}>{t('onboarding.preparando')}</Text>
       </SafeAreaView>
     );
   }
@@ -141,7 +142,7 @@ export default function VerificacionPropietarioScreen() {
               <ArrowLeft size={22} color={c.onSurface} />
             </Pressable>
             <Text style={s.brand}>Stay</Text>
-            <Text style={s.brandMuted}>· Configuración inicial</Text>
+            <Text style={s.brandMuted}>{t('onboarding.configInicial')}</Text>
           </View>
           <View style={s.avatar}>
             <User size={18} color={c.onPrimary} />
@@ -152,9 +153,9 @@ export default function VerificacionPropietarioScreen() {
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 2 de 2 · Verificación</Text>
+            <Text style={s.stepText}>{t('verif.paso2')}</Text>
           </View>
-          <Text style={s.stepMeta}>100% completado</Text>
+          <Text style={s.stepMeta}>{t('verif.completado')}</Text>
         </View>
         <View style={s.segments}>
           <View style={[s.segment, s.segmentActive]} />
@@ -164,15 +165,13 @@ export default function VerificacionPropietarioScreen() {
         {/* Badge pill */}
         <View style={s.badgePill}>
           <ShieldCheck size={14} color={c.secondary} />
-          <Text style={s.badgePillText}>Registro de propietario</Text>
+          <Text style={s.badgePillText}>{t('verif.registro')}</Text>
         </View>
 
         {/* Título */}
-        <Text style={s.title}>Verifica tu negocio</Text>
+        <Text style={s.title}>{t('verif.titulo')}</Text>
         <Text style={s.subtitle}>
-          Estos documentos nos ayudan a certificar tus espacios y eventos en
-          Stay. Son totalmente opcionales y puedes completarlos más tarde desde
-          tu panel.
+          {t('verif.subtitulo')}
         </Text>
 
         {/* Error de asignación de rol */}
@@ -180,7 +179,7 @@ export default function VerificacionPropietarioScreen() {
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
               {asignarRol.error?.message ??
-                'No se pudo completar el registro. Inténtalo de nuevo.'}
+                t('auth.errRegistro')}
             </Text>
           </View>
         ) : null}
@@ -191,11 +190,11 @@ export default function VerificacionPropietarioScreen() {
           colors={c}
           tipo="nit"
           icon={<FileText size={22} color={c.primary} />}
-          titulo="NIT (documento)"
-          subtitulo="RUT o certificado tributario de la empresa"
-          hint="Documento opcional para emisión de facturación y cobros de eventos."
-          dropzoneTitle="Toca para subir tu documento"
-          dropzoneHint="PDF o imagen, hasta 10MB"
+          titulo={t('verif.nitTitulo')}
+          subtitulo={t('verif.nitSub')}
+          hint={t('verif.nitHint')}
+          dropzoneTitle={t('verif.nitDrop')}
+          dropzoneHint={t('verif.nitDropHint')}
           mutation={uploadNit}
           cargado={nitKey != null}
           onPick={pickNit}
@@ -209,11 +208,11 @@ export default function VerificacionPropietarioScreen() {
           colors={c}
           tipo="cedula"
           icon={<IdCard size={22} color={c.primary} />}
-          titulo="Cédula del propietario"
-          subtitulo="Identificación oficial del titular o representante"
-          hint="Se requiere para validar la propiedad de los locales y procesar pagos."
-          dropzoneTitle="Toca para subir o tomar foto de tu documento"
-          dropzoneHint="JPG o PNG, hasta 10MB (ambos lados visibles)"
+          titulo={t('verif.cedulaTitulo')}
+          subtitulo={t('verif.cedulaSub')}
+          hint={t('verif.cedulaHint')}
+          dropzoneTitle={t('verif.cedulaDrop')}
+          dropzoneHint={t('verif.cedulaDropHint')}
           mutation={uploadCedula}
           cargado={cedulaKey != null}
           onPick={pickCedula}
@@ -227,8 +226,7 @@ export default function VerificacionPropietarioScreen() {
             <Lock size={18} color={c.secondary} />
           </View>
           <Text style={s.securityText}>
-            Tus datos están protegidos bajo cifrado de extremo a extremo
-            conforme a normativas de protección de datos.
+            {t('verif.seguridad')}
           </Text>
         </View>
       </ScrollView>
@@ -242,21 +240,21 @@ export default function VerificacionPropietarioScreen() {
           accessibilityRole="button"
           accessibilityState={{ disabled: !puedeFinalizar, busy: finalizando }}
           accessibilityHint={
-            documentosCompletos ? undefined : 'Sube el NIT y la cédula para continuar.'
+            documentosCompletos ? undefined : t('verif.subeAmbos')
           }
         >
           {finalizando ? (
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <>
-              <Text style={s.primaryButtonText}>Finalizar y continuar</Text>
+              <Text style={s.primaryButtonText}>{t('verif.finalizar')}</Text>
               <Check size={20} color={c.onPrimary} />
             </>
           )}
         </Pressable>
         {!documentosCompletos ? (
           <Text style={[s.tertiaryActionText, { textAlign: 'center' }]}>
-            Sube el NIT y la cédula para finalizar, o complétalo más tarde.
+            {t('verif.subeOMasTarde')}
           </Text>
         ) : null}
         <Pressable
@@ -265,7 +263,7 @@ export default function VerificacionPropietarioScreen() {
           disabled={subiendo || finalizando}
           accessibilityRole="button"
         >
-          <Text style={s.tertiaryActionText}>Completar más tarde</Text>
+          <Text style={s.tertiaryActionText}>{t('verif.masTarde')}</Text>
           <ArrowRight size={14} color={c.onSurfaceVariant} />
         </Pressable>
       </View>
@@ -284,10 +282,10 @@ async function pickNit(): Promise<ArchivoElegido | null> {
   const asset = res.assets[0];
   const contentType = resolverContentType(asset.mimeType, asset.name || asset.uri);
   if (!contentType || !ALLOWED.nit.includes(contentType)) {
-    throw new Error('Formato no permitido (PDF o imagen).');
+    throw new Error(t('verif.formatoPdf'));
   }
   if (asset.size != null && asset.size > MAX_SIZE) {
-    throw new Error('El archivo supera 10 MB.');
+    throw new Error(t('verif.max10'));
   }
   const webFile =
     Platform.OS === 'web' ? await resolverWebFile(asset.file, asset.uri) : undefined;
@@ -306,10 +304,10 @@ async function pickCedula(): Promise<ArchivoElegido | null> {
   const nombre = asset.fileName ?? asset.uri;
   const contentType = resolverContentType(asset.mimeType, nombre);
   if (!contentType || !ALLOWED.cedula.includes(contentType)) {
-    throw new Error('Formato no permitido (JPG o PNG).');
+    throw new Error(t('verif.formatoJpg'));
   }
   if (asset.fileSize != null && asset.fileSize > MAX_SIZE) {
-    throw new Error('El archivo supera 10 MB.');
+    throw new Error(t('verif.max10'));
   }
   const webFile =
     Platform.OS === 'web' ? await resolverWebFile(undefined, asset.uri) : undefined;
@@ -379,7 +377,7 @@ function DocumentField({
     try {
       elegido = await onPick();
     } catch (e) {
-      setErrorLocal(e instanceof Error ? e.message : 'No se pudo abrir el selector.');
+      setErrorLocal(e instanceof Error ? e.message : t('verif.errSelector'));
       return;
     }
     if (!elegido) return; // usuario canceló
@@ -421,12 +419,12 @@ function DocumentField({
         {cargado ? (
           <View style={s.badgeCargado}>
             <Check size={14} color={c.secondary} />
-            <Text style={s.badgeCargadoText}>Cargado</Text>
+            <Text style={s.badgeCargadoText}>{t('verif.cargado')}</Text>
           </View>
         ) : (
           <View style={s.badgePendiente}>
             <Clock size={14} color={c.onSurfaceVariant} />
-            <Text style={s.badgePendienteText}>Pendiente</Text>
+            <Text style={s.badgePendienteText}>{t('verif.pendiente')}</Text>
           </View>
         )}
       </View>
@@ -435,7 +433,7 @@ function DocumentField({
       {mutation.isPending ? (
         <View style={s.uploadingRow}>
           <ActivityIndicator color={c.secondary} />
-          <Text style={s.uploadingText}>Subiendo...</Text>
+          <Text style={s.uploadingText}>{t('verif.subiendo')}</Text>
         </View>
       ) : cargado && archivo ? (
         <View style={s.previewRow}>
@@ -445,7 +443,7 @@ function DocumentField({
             </View>
             <View style={s.flex1}>
               <Text style={s.previewName} numberOfLines={1}>
-                {archivo.filename ?? 'Documento cargado'}
+                {archivo.filename ?? t('verif.docCargado')}
               </Text>
               <Text style={s.previewMeta}>{formatSize(archivo.size)}</Text>
             </View>
@@ -456,7 +454,7 @@ function DocumentField({
               onPress={seleccionarYSubir}
               accessibilityRole="button"
             >
-              <Text style={s.previewActionText}>Cambiar</Text>
+              <Text style={s.previewActionText}>{t('comun.cambiar')}</Text>
             </Pressable>
             <Pressable
               style={s.previewAction}
@@ -464,7 +462,7 @@ function DocumentField({
               accessibilityRole="button"
             >
               <Text style={[s.previewActionText, s.previewActionDanger]}>
-                Eliminar
+                {t('comun.eliminar')}
               </Text>
             </Pressable>
           </View>
@@ -491,7 +489,7 @@ function DocumentField({
             onPress={seleccionarYSubir}
             accessibilityRole="button"
           >
-            <Text style={s.previewActionText}>Reintentar</Text>
+            <Text style={s.previewActionText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -506,7 +504,7 @@ function DocumentField({
 }
 
 function formatSize(bytes?: number): string {
-  if (bytes == null) return 'Documento listo';
+  if (bytes == null) return t('verif.docListo');
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

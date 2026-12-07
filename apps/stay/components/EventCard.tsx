@@ -6,6 +6,7 @@ import { useThemedStyles, useTheme } from '@stay/theme';
 import { Calendar } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ImagenConRespaldo } from './ImagenConRespaldo';
+import { t } from '@stay/i18n';
 
 type EventCardProps = {
   id: string;
@@ -22,15 +23,15 @@ function EventCard({ id, title, subtitle, badge, rating = 0, reviews = 0, foto, 
   const router = useRouter();
   const homeStyles = useThemedStyles(createHomeStyles);
   const { palette } = useTheme();
-  const valoracion = reviews > 0 ? `${rating.toFixed(1)} de 5, ${reviews} reseñas` : 'sin reseñas';
+  const valoracion = reviews > 0 ? t('comun.valoracion', { prom: rating.toFixed(1), n: reviews }) : t('comun.sinResenas');
 
   return (
     <Pressable
       style={[homeStyles.eventCard, style]}
       onPress={() => router.push({ pathname: '/evento/[id]', params: { id } })}
       accessibilityRole="button"
-      accessibilityLabel={`Evento: ${title}. ${subtitle}. ${valoracion}`}
-      accessibilityHint="Abre el detalle del evento."
+      accessibilityLabel={t('comun.a11yEvento', { titulo: title, sub: subtitle, val: valoracion })}
+      accessibilityHint={t('comun.hintEvento')}
     >
       <View>
         <ImagenConRespaldo uri={foto} id={id} tipo="evento" style={homeStyles.eventCardImage} />

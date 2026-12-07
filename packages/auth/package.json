@@ -10,6 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@stay/i18n": "workspace:*",
     "@stay/query": "workspace:*",
     "@stay/store": "workspace:*",
     "@stay/styles": "workspace:*",

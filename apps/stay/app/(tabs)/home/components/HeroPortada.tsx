@@ -1,36 +1,66 @@
-import { View, Pressable, TextInput, StyleSheet } from 'react-native';
-import { memo, useState } from 'react';
-import { Text, FotoFondo } from '@stay/ui';
+import { View, Pressable, TextInput, StyleSheet, AccessibilityInfo } from 'react-native';
+import { memo, useCallback, useEffect, useState } from 'react';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect } from 'expo-router';
+import { Text } from '@stay/ui';
 import { useTheme } from '@stay/theme';
 import { spacing, borderRadius, typography } from '@stay/styles';
-import { Search, MapPin } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { UserAvatar } from '../../../../components/UserAvatar';
+import { t } from '@stay/i18n';
+import { FOTOS_PORTADA } from '../../../../utils/portada';
+
+/** Tiempo que se queda cada foto antes de pasar a la siguiente. */
+const INTERVALO_MS = 6000;
 
 type HeroPortadaProps = {
   nombre?: string;
-  /** Imagen del hero (destino destacado). Resiliente si falta. */
-  foto?: string | null;
   onSubmit: (query: string) => void;
   onAvatarPress: () => void;
 };
 
 /**
- * Portada de Home: foto a sangre con saludo, titular grande y buscador
+ * Portada de Home: carrusel de fotos de Colombia a sangre (cambia cada 6 s
+ * con un fundido) con saludo, titular grande y buscador
  * flotante superpuesto. Es la "apuesta visual" de la pantalla (frontend-design:
  * un héroe real en vez del logo + fila de chips). El buscador mantiene su
  * estado local para no re-renderizar el resto de la Home al escribir.
  */
-function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaProps) {
+function HeroPortadaBase({ nombre, onSubmit, onAvatarPress }: HeroPortadaProps) {
   const { palette } = useTheme();
   const c = palette.colors;
   const [consulta, setConsulta] = useState('');
+  const [indice, setIndice] = useState(0);
+  const [reducirMovimiento, setReducirMovimiento] = useState(false);
 
-  const saludo = (() => {
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReducirMovimiento);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducirMovimiento);
+    return () => sub.remove();
+  }, []);
+
+  // El carrusel solo avanza con la Home en pantalla y sin "reducir movimiento".
+  useFocusEffect(
+    useCallback(() => {
+      if (reducirMovimiento) return;
+      const id = setInterval(
+        () => setIndice((i) => (i + 1) % FOTOS_PORTADA.length),
+        INTERVALO_MS,
+      );
+      return () => clearInterval(id);
+    }, [reducirMovimiento]),
+  );
+
+  const actual = FOTOS_PORTADA[indice];
+
+  // Saludo según la hora, con un emoji que lo acompaña.
+  const [saludo, emoji] = (() => {
     const h = new Date().getHours();
-    if (h < 12) return 'Buenos días';
-    if (h < 19) return 'Buenas tardes';
-    return 'Buenas noches';
+    if (h < 12) return [t('home.buenosDias'), h < 5 ? '🌙' : '☀️'];
+    if (h < 19) return [t('home.buenasTardes'), '🌤️'];
+    return [t('home.buenasNoches'), '🌙'];
   })();
 
   const buscar = () => {
@@ -39,7 +69,21 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
   };
 
   return (
-    <FotoFondo uri={foto} icono={MapPin} scrimVariant="full" style={styles.hero}>
+    <View style={styles.hero}>
+      <Image
+        source={actual.foto}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={{ duration: 900, effect: 'cross-dissolve' }}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={actual.lugar}
+      />
+      <LinearGradient
+        colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.6)']}
+        locations={[0, 0.35, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <SafeAreaView edges={['top']} style={styles.safe}>
         {/* Barra superior: marca + avatar */}
         <View style={styles.topBar}>
@@ -48,7 +92,7 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
             onPress={onAvatarPress}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Mi perfil"
+            accessibilityLabel={t('comun.miPerfil')}
           >
             <UserAvatar size={40} backgroundColor="rgba(255,255,255,0.22)" foregroundColor="#FFFFFF" />
           </Pressable>
@@ -57,10 +101,10 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
         {/* Saludo + titular */}
         <View style={styles.titleBlock}>
           <Text style={styles.saludo}>
-            {saludo}{nombre ? `, ${nombre}` : ''}
+            {saludo}{nombre ? `, ${nombre}` : ''} {emoji}
           </Text>
           <Text style={styles.titular} accessibilityRole="header">
-            Descubre Tuluá
+            {t('home.descubre')}
           </Text>
         </View>
 
@@ -72,22 +116,24 @@ function HeroPortadaBase({ nombre, foto, onSubmit, onAvatarPress }: HeroPortadaP
             value={consulta}
             onChangeText={setConsulta}
             onSubmitEditing={buscar}
-            placeholder="¿A dónde quieres ir?"
+            placeholder={t('home.buscarPlaceholder')}
             placeholderTextColor={c.text.tertiary}
             returnKeyType="search"
             autoCorrect={false}
-            accessibilityLabel="Buscar lugares o eventos"
-            accessibilityHint="Escribe y pulsa buscar para ver los resultados en Explorar."
+            accessibilityLabel={t('comun.buscarLugaresEventos')}
+            accessibilityHint={t('home.buscarHint')}
           />
         </View>
       </SafeAreaView>
-    </FotoFondo>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
     height: 360,
+    overflow: 'hidden',
+    backgroundColor: '#03123E',
   },
   safe: {
     flex: 1,
@@ -122,8 +168,8 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: typography.fontSize.xxl,
     fontWeight: typography.fontWeight.bold,
-    // La foto del hero viene de los alojamientos y puede tener texto o
-    // zonas claras propias: la sombra mantiene el texto legible sobre cualquiera.
+    // Las fotos del carrusel tienen cielos y zonas claras: la sombra mantiene
+    // el texto legible sobre cualquiera.
     textShadowColor: 'rgba(0,0,0,0.55)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,

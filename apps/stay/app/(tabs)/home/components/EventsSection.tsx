@@ -5,6 +5,7 @@ import { spacing, borderRadius } from '@stay/styles';
 import { Calendar, PartyPopper } from 'lucide-react-native';
 import TarjetaInmersiva from '../../../../components/TarjetaInmersiva';
 import type { useEventosView } from '../../../../hooks/useEventosView';
+import { t } from '@stay/i18n';
 
 const MAX_EVENTOS = 10;
 
@@ -41,7 +42,7 @@ function EventsSectionBase({ eventos, onVerTodos, onEmptyAction, onSelect }: Eve
         icono={PartyPopper}
         recyclingKey={item.id}
         onPress={() => onSelect(item.id)}
-        accessibilityHint="Abre el detalle del evento."
+        accessibilityHint={t('comun.hintEvento')}
       />
     ),
     [onSelect],
@@ -52,21 +53,21 @@ function EventsSectionBase({ eventos, onVerTodos, onEmptyAction, onSelect }: Eve
   return (
     <>
       <SectionHeader
-        title="Eventos próximos"
-        actionLabel="Ver todos"
+        title={t('home.eventos')}
+        actionLabel={t('comun.verTodos')}
         actionIcon={Calendar}
         onAction={onVerTodos}
-        actionAccessibilityLabel="Ver todos los eventos"
+        actionAccessibilityLabel={t('home.verEventos')}
       />
       <SectionState
         isLoading={eventos.isLoading}
         isError={eventos.isError}
         isEmpty={!eventos.isLoading && !eventos.isError && data.length === 0}
         loadingSkeleton={<EventsSkeleton />}
-        errorMessage="No pudimos cargar los eventos."
+        errorMessage={t('home.errEventos')}
         onRetry={eventos.refetch}
-        emptyMessage="No hay eventos próximos."
-        emptyActionLabel="Explorar eventos"
+        emptyMessage={t('home.sinEventos')}
+        emptyActionLabel={t('home.explorarEventos')}
         onEmptyAction={onEmptyAction}
       >
         <FlatList

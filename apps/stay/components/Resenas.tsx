@@ -24,12 +24,21 @@ import {
   usePermisoCalificar,
   type ObjetivoCalificacion,
 } from '../hooks/useCalificar';
+import { formatoFecha, t } from '@stay/i18n';
 
 const MAX_COMENTARIO = 500;
 const ESTRELLAS: CantidadEstrellas[] = [1, 2, 3, 4, 5];
-const NOMBRES = ['', 'Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'];
+const nombreEstrellas = (n: number): string =>
+  [
+    '',
+    t('resenas.malo'),
+    t('resenas.regular'),
+    t('resenas.bueno'),
+    t('resenas.muyBueno'),
+    t('resenas.excelente'),
+  ][n] ?? '';
 
-const FECHA = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const FECHA = () => formatoFecha({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 interface FormularioCalificacionProps {
   objetivo: ObjetivoCalificacion;
@@ -74,7 +83,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
             setEstrellas(0);
             setComentario('');
           }
-          AccessibilityInfo.announceForAccessibility(existente ? 'Reseña actualizada.' : 'Reseña publicada. ¡Gracias!');
+          AccessibilityInfo.announceForAccessibility(existente ? t('resenas.actualizada') : t('resenas.publicada'));
         },
       },
     );
@@ -83,7 +92,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
   return (
     <View style={styles.card}>
       <Text style={styles.titulo} accessibilityRole="header">
-        {existente ? 'Edita tu reseña' : 'Deja tu reseña'}
+        {existente ? t('resenas.editar') : t('resenas.deja')}
       </Text>
 
       <View style={styles.estrellas} accessibilityRole="radiogroup" accessibilityLabel="Calificación">
@@ -99,7 +108,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
               style={styles.estrella}
               accessibilityRole="radio"
               accessibilityState={{ checked: estrellas === n }}
-              accessibilityLabel={`${n} ${n === 1 ? 'estrella' : 'estrellas'}, ${NOMBRES[n]}`}
+              accessibilityLabel={n === 1 ? t('resenas.estrella', { nombre: nombreEstrellas(n) }) : t('resenas.estrellas', { n, nombre: nombreEstrellas(n) })}
             >
               <Star size={30} color={c.secondary} fill={activa ? c.secondary : 'transparent'} />
             </Pressable>
@@ -107,7 +116,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
         })}
       </View>
       <Text style={styles.ayuda} importantForAccessibility="no" accessibilityElementsHidden>
-        {estrellas ? NOMBRES[estrellas] : 'Toca una estrella para calificar'}
+        {estrellas ? nombreEstrellas(estrellas) : t('resenas.tocaEstrella')}
       </Text>
 
       <TextInput
@@ -117,11 +126,11 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
           setComentario(t);
           setPublicada(false);
         }}
-        placeholder="Cuéntale a otros viajeros tu experiencia (opcional)"
+        placeholder={t('resenas.placeholder')}
         placeholderTextColor={c.text.tertiary}
         multiline
         maxLength={MAX_COMENTARIO}
-        accessibilityLabel={`Comentario, opcional, ${comentario.length} de ${MAX_COMENTARIO} caracteres`}
+        accessibilityLabel={t('resenas.comentarioA11y', { n: comentario.length, max: MAX_COMENTARIO })}
       />
 
       {calificar.isError ? (
@@ -131,7 +140,7 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
       ) : null}
       {publicada && !calificar.isError ? (
         <Text style={styles.exito} accessibilityLiveRegion="polite">
-          {existente ? 'Reseña actualizada.' : 'Reseña publicada. ¡Gracias!'}
+          {existente ? t('resenas.actualizada') : t('resenas.publicada')}
         </Text>
       ) : null}
 
@@ -141,10 +150,10 @@ export function FormularioCalificacion({ objetivo, existente }: FormularioCalifi
         disabled={!estrellas || calificar.isPending}
         accessibilityRole="button"
         accessibilityState={{ disabled: !estrellas || calificar.isPending, busy: calificar.isPending }}
-        accessibilityHint={!estrellas ? 'Elige primero una calificación de 1 a 5 estrellas.' : undefined}
+        accessibilityHint={!estrellas ? t('resenas.eligePrimero') : undefined}
       >
         {calificar.isPending ? <ActivityIndicator color={c.text.secondary} /> : null}
-        <Text style={styles.botonTexto}>{existente ? 'Guardar cambios' : 'Publicar reseña'}</Text>
+        <Text style={styles.botonTexto}>{existente ? t('comun.guardarCambios') : t('resenas.publicar')}</Text>
       </Pressable>
     </View>
   );
@@ -165,14 +174,19 @@ export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
   return (
     <View style={listStyles.lista}>
       {resenas.map((r) => {
-        const autor = r.id_cliente === miId ? 'Tú' : 'Viajero';
-        const fecha = r.fecha_publicacion ? FECHA.format(new Date(r.fecha_publicacion)) : '';
+        const autor = r.id_cliente === miId ? t('resenas.tu') : t('perfil.viajero');
+        const fecha = r.fecha_publicacion ? FECHA().format(new Date(r.fecha_publicacion)) : '';
         return (
           <View
             key={r.id_calificacion}
             style={placeDetailStyles.infoRow}
             accessible
-            accessibilityLabel={`${autor}, ${r.cantidad_estrellas} de 5 estrellas${fecha ? `, ${fecha}` : ''}. ${r.comentario ?? 'Sin comentario.'}`}
+            accessibilityLabel={t('resenas.a11yItem', {
+              autor,
+              n: r.cantidad_estrellas,
+              fecha: fecha ? `, ${fecha}` : '',
+              comentario: r.comentario ?? t('resenas.sinComentario'),
+            })}
           >
             <View style={placeDetailStyles.infoRowIcon}>
               <Star size={18} color={palette.colors.secondary} fill={palette.colors.secondary} />
@@ -181,7 +195,7 @@ export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
               <Text style={placeDetailStyles.infoRowLabel}>
                 {autor} · {r.cantidad_estrellas}/5{fecha ? ` · ${fecha}` : ''}
               </Text>
-              <Text style={placeDetailStyles.infoRowValue}>{r.comentario ?? 'Sin comentario.'}</Text>
+              <Text style={placeDetailStyles.infoRowValue}>{r.comentario ?? t('resenas.sinComentario')}</Text>
             </View>
           </View>
         );

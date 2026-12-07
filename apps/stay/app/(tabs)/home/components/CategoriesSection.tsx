@@ -7,6 +7,7 @@ import { View, StyleSheet } from 'react-native';
 import { RotateCcw } from 'lucide-react-native';
 import CategoryChip from '../../../../components/CategoryChip';
 import type { useCategoriasOrdenadas } from '../../../../utils/preferencias/hooks';
+import { t } from '@stay/i18n';
 
 const MAX_CATEGORIAS = 12;
 
@@ -48,16 +49,16 @@ function CategoriesSectionBase({ categorias, onVerTodo, onSelect }: CategoriesSe
   return (
     <>
       <SectionHeader
-        title="Explora por intereses"
-        actionLabel="Ver todo"
+        title={t('home.categorias')}
+        actionLabel={t('comun.verTodo')}
         onAction={onVerTodo}
-        actionAccessibilityLabel="Ver todas las categorías"
+        actionAccessibilityLabel={t('home.verCategorias')}
       />
       <SectionState
         isLoading={categorias.isLoading}
         isError={categorias.isError}
         loadingSkeleton={<CategoriesSkeleton />}
-        errorMessage="No pudimos cargar las categorías."
+        errorMessage={t('home.errCategorias')}
         onRetry={categorias.refetch}
         retryIcon={RotateCcw}
       >

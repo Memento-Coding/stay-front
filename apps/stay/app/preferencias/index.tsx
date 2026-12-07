@@ -34,6 +34,7 @@ import {
   sampleWindow,
   SAMPLE_SIZE,
 } from '../../utils/preferencias/sampling';
+import { t } from '@stay/i18n';
 
 export default function PreferenciasScreen() {
   const router = useRouter();
@@ -154,7 +155,7 @@ export default function PreferenciasScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
-        <Text style={s.stateText}>Preparando tu experiencia...</Text>
+        <Text style={s.stateText}>{t('onboarding.preparando')}</Text>
       </SafeAreaView>
     );
   }
@@ -166,13 +167,11 @@ export default function PreferenciasScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <AlertCircle size={40} color={c.dangerSoft} />
-        <Text style={s.stateTitle}>No pudimos verificar tus preferencias</Text>
-        <Text style={s.stateText}>
-          Revisa tu conexión e inténtalo de nuevo.
-        </Text>
+        <Text style={s.stateTitle}>{t('prefs.errVerificar')}</Text>
+        <Text style={s.stateText}>{t('comun.revisaConexion')}</Text>
         <Pressable style={s.retryButton} onPress={() => prefsQuery.refetch()}>
           <RotateCcw size={16} color={c.secondary} />
-          <Text style={s.retryText}>Reintentar</Text>
+          <Text style={s.retryText}>{t('comun.reintentar')}</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -185,7 +184,7 @@ export default function PreferenciasScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
-        <Text style={s.stateText}>Cargando categorías...</Text>
+        <Text style={s.stateText}>{t('prefs.cargando')}</Text>
       </SafeAreaView>
     );
   }
@@ -194,11 +193,11 @@ export default function PreferenciasScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <AlertCircle size={40} color={c.dangerSoft} />
-        <Text style={s.stateTitle}>No pudimos cargar las categorías</Text>
-        <Text style={s.stateText}>Revisa tu conexión e inténtalo de nuevo.</Text>
+        <Text style={s.stateTitle}>{t('prefs.errCategorias')}</Text>
+        <Text style={s.stateText}>{t('comun.revisaConexion')}</Text>
         <Pressable style={s.retryButton} onPress={() => categoriasQuery.refetch()}>
           <RotateCcw size={16} color={c.secondary} />
-          <Text style={s.retryText}>Reintentar</Text>
+          <Text style={s.retryText}>{t('comun.reintentar')}</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -223,7 +222,7 @@ export default function PreferenciasScreen() {
             </Pressable>
             <Text style={s.brand}>Stay</Text>
             <Text style={s.brandMuted}>
-              {editando ? '· Mis intereses' : '· Configuración inicial'}
+              {editando ? t('prefs.misIntereses') : t('onboarding.configInicial')}
             </Text>
           </View>
           <View style={s.avatar}>
@@ -237,9 +236,9 @@ export default function PreferenciasScreen() {
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 2 de 2 · Personalización</Text>
+            <Text style={s.stepText}>{t('prefs.paso')}</Text>
           </View>
-          <Text style={s.stepMeta}>Preferencias</Text>
+          <Text style={s.stepMeta}>{t('prefs.preferencias')}</Text>
         </View>
         <View style={s.segments}>
           <View style={[s.segment, s.segmentActive]} />
@@ -249,9 +248,9 @@ export default function PreferenciasScreen() {
         )}
 
         {/* Título */}
-        <Text style={s.title}>{editando ? 'Edita tus intereses' : '¿Qué te gusta?'}</Text>
+        <Text style={s.title}>{editando ? t('prefs.edita') : t('prefs.queTeGusta')}</Text>
         <Text style={s.subtitle}>
-          Selecciona tus preferencias para descubrir alojamientos que se adapten a ti
+          {t('prefs.subtitulo')}
         </Text>
 
         {/* Buscador */}
@@ -259,7 +258,7 @@ export default function PreferenciasScreen() {
           <Search size={18} color={c.onSurfaceVariant} />
           <TextInput
             style={s.searchInput}
-            placeholder="Buscar intereses o categorías..."
+            placeholder={t('prefs.buscar')}
             placeholderTextColor={c.onSurfaceVariant}
             value={query}
             onChangeText={setQuery}
@@ -270,9 +269,9 @@ export default function PreferenciasScreen() {
         <View style={s.counterRow}>
           <View style={s.counterDot} />
           <Text style={s.counterText}>
-            Intereses elegidos:{' '}
+            {t('prefs.elegidos')}{' '}
             <Text style={s.counterValue}>
-              {seleccion.length} de {MAX_PREFERENCIAS}
+              {t('prefs.deMax', { n: seleccion.length, max: MAX_PREFERENCIAS })}
             </Text>
           </Text>
           <View style={s.progressTrack}>
@@ -282,7 +281,7 @@ export default function PreferenciasScreen() {
 
         {atLimit ? (
           <Text style={s.limitNote}>
-            Llegaste al máximo de {MAX_PREFERENCIAS}. Desmarca una para elegir otra.
+            {t('prefs.limite', { max: MAX_PREFERENCIAS })}
           </Text>
         ) : null}
 
@@ -291,7 +290,7 @@ export default function PreferenciasScreen() {
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
               {saveMutation.error?.message ??
-                'No se pudieron guardar tus preferencias. Inténtalo de nuevo.'}
+                t('prefs.errGuardar')}
             </Text>
           </View>
         ) : null}
@@ -333,7 +332,7 @@ export default function PreferenciasScreen() {
         {pool.length > SAMPLE_SIZE && !query.trim() ? (
           <Pressable style={s.exploreButton} onPress={handleExplorarMas}>
             <Plus size={16} color={c.secondary} />
-            <Text style={s.exploreText}>Explorar más categorías</Text>
+            <Text style={s.exploreText}>{t('prefs.explorarMas')}</Text>
           </Pressable>
         ) : null}
 
@@ -341,9 +340,9 @@ export default function PreferenciasScreen() {
         {query.trim() !== '' && filtradas.length === 0 ? (
           <View style={s.centerBox}>
             <Search size={32} color={c.onSurfaceVariant} />
-            <Text style={s.stateTitle}>Sin resultados</Text>
+            <Text style={s.stateTitle}>{t('comun.sinResultados')}</Text>
             <Text style={s.stateText}>
-              No encontramos categorías para «{query.trim()}». Intenta otro término.
+              {t('prefs.sinCategorias', { q: query.trim() })}
             </Text>
           </View>
         ) : null}
@@ -364,7 +363,7 @@ export default function PreferenciasScreen() {
           ) : (
             <>
               <Text style={s.primaryButtonText}>
-                {editando ? 'Guardar cambios' : 'Empezar a viajar con Stay'}
+                {editando ? t('comun.guardarCambios') : t('prefs.empezar')}
               </Text>
               <ArrowRight size={18} color={c.onPrimary} />
             </>
@@ -372,7 +371,7 @@ export default function PreferenciasScreen() {
         </Pressable>
         {seleccion.length > 0 && !saveMutation.isPending ? (
           <Pressable onPress={() => setSeleccion([])}>
-            <Text style={s.resetText}>Restablecer selección</Text>
+            <Text style={s.resetText}>{t('prefs.restablecer')}</Text>
           </Pressable>
         ) : null}
       </View>

@@ -1,4 +1,5 @@
 import { AccessibilityInfo } from 'react-native';
+import { t } from '@stay/i18n';
 
 interface EtiquetaOpciones {
   obligatorio?: boolean;
@@ -12,7 +13,7 @@ interface EtiquetaOpciones {
  * asterisco de obligatorio se leería como «asterisco».
  */
 export function etiquetaCampo(label: string, { obligatorio, error, valor }: EtiquetaOpciones = {}): string {
-  return [label, obligatorio ? 'obligatorio' : null, valor, error ? `Error: ${error}` : null]
+  return [label, obligatorio ? t('a11y.obligatorio') : null, valor, error ? t('a11y.error', { error }) : null]
     .filter(Boolean)
     .join(', ');
 }
@@ -21,7 +22,7 @@ export function etiquetaCampo(label: string, { obligatorio, error, valor }: Etiq
 export function anunciarErrores(mensajes: string[]): void {
   if (mensajes.length === 0) return;
   const cabecera =
-    mensajes.length === 1 ? 'Un campo necesita revisión' : `${mensajes.length} campos necesitan revisión`;
+    mensajes.length === 1 ? t('a11y.unCampo') : t('a11y.campos', { n: mensajes.length });
   AccessibilityInfo.announceForAccessibility(`${cabecera}. ${mensajes.join(' ')}`);
 }
 

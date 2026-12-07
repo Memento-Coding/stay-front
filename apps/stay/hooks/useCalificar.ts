@@ -9,6 +9,7 @@ import {
 } from '@stay/api';
 import type { Calificacion, CantidadEstrellas, UUID } from '@stay/api';
 import { useAuthStore } from '@stay/store';
+import { t } from '@stay/i18n';
 
 export type ObjetivoCalificacion =
   | { tipo: 'lugar'; id: UUID; idPropietario?: UUID }
@@ -26,7 +27,7 @@ function mensajeError(e: unknown): string {
   if (e instanceof ApiError && (e.status === 0 || (e.status >= 400 && e.status < 500)) && e.message) {
     return e.message;
   }
-  return 'No se pudo publicar la reseña. Inténtalo de nuevo.';
+  return t('calificar.error');
 }
 
 /**
@@ -53,7 +54,7 @@ export function useCalificar(objetivo: ObjetivoCalificacion) {
           });
           return;
         }
-        if (!idCliente) throw new Error('Inicia sesión para calificar.');
+        if (!idCliente) throw new Error(t('calificar.iniciaSesion'));
 
         const resena = {
           id_cliente: idCliente,
@@ -112,17 +113,17 @@ export function usePermisoCalificar(objetivo: ObjetivoCalificacion): {
     esPropietario && objetivo.tipo === 'evento' ? usuario?.id_usuario : undefined,
   );
 
-  if (!usuario) return { puede: false, motivo: 'Inicia sesión para calificar.', comprobando: false };
+  if (!usuario) return { puede: false, motivo: t('calificar.iniciaSesion'), comprobando: false };
   if (!usuario.rol) {
-    return { puede: false, motivo: 'Elige tu tipo de cuenta para poder calificar.', comprobando: false };
+    return { puede: false, motivo: t('calificar.eligeCuenta'), comprobando: false };
   }
   if (objetivo.tipo === 'lugar' && objetivo.idPropietario === usuario.id_usuario) {
-    return { puede: false, motivo: 'No puedes calificar tus propias propiedades.', comprobando: false };
+    return { puede: false, motivo: t('calificar.propiasPropiedades'), comprobando: false };
   }
   if (esPropietario && objetivo.tipo === 'evento') {
     if (susEventos.isLoading) return { puede: false, comprobando: true };
     if ((susEventos.data ?? []).some((e) => e.id_evento === objetivo.id)) {
-      return { puede: false, motivo: 'No puedes calificar tus propios eventos.', comprobando: false };
+      return { puede: false, motivo: t('calificar.propiosEventos'), comprobando: false };
     }
   }
   return { puede: true, comprobando: false };

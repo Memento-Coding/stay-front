@@ -3,10 +3,12 @@
 // del User Pool (idToken/accessToken/refreshToken), el mismo formato que el
 // login con usuario/contraseña.
 
+import { Platform } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { googleAuth } from './api';
 import type { AuthTokens, LoginResult, Rol, Usuario } from './api';
+import { t } from '@stay/i18n';
 
 // Necesario en web/Expo para cerrar la pestaña del navegador al volver.
 WebBrowser.maybeCompleteAuthSession();
@@ -33,6 +35,27 @@ function getDiscovery(): AuthSession.DiscoveryDocument {
     revocationEndpoint: `${COGNITO_DOMAIN}/oauth2/revoke`,
     endSessionEndpoint: `${COGNITO_DOMAIN}/logout`,
   };
+}
+
+/**
+ * Cierra la sesión de la Hosted UI de Cognito en el navegador del sistema.
+ *
+ * En Android los Custom Tabs comparten las cookies de Chrome: sin esto, el
+ * siguiente "Continuar con Google" entra solo con la cuenta anterior y no deja
+ * elegir otra. En iOS no hace falta (el login usa una sesión efímera).
+ * No lanza: si falla, el cierre de sesión local sigue adelante.
+ */
+export async function cerrarSesionGoogle(): Promise<void> {
+  if (Platform.OS !== 'android' || !COGNITO_DOMAIN || !COGNITO_CLIENT_ID) return;
+  const logoutUri = AuthSession.makeRedirectUri({ scheme: 'stay', path: 'logout' });
+  const url =
+    `${COGNITO_DOMAIN}/logout?client_id=${encodeURIComponent(COGNITO_CLIENT_ID)}` +
+    `&logout_uri=${encodeURIComponent(logoutUri)}`;
+  try {
+    await WebBrowser.openAuthSessionAsync(url, logoutUri);
+  } catch {
+    // Sin red o navegador no disponible: no bloquea el cierre de sesión.
+  }
 }
 
 /** Decodifica el payload de un JWT sin verificar firma (solo para leer claims). */
@@ -109,15 +132,18 @@ export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
     extraParams: { identity_provider: 'Google' },
   });
 
-  const result = await request.promptAsync(discovery);
+  // Sesión efímera (iOS): el navegador no reutiliza la cookie de Cognito ni la
+  // de Google de un inicio anterior, así que siempre se puede elegir otra
+  // cuenta. Además evita el aviso "Stay quiere usar amazoncognito.com".
+  const result = await request.promptAsync(discovery, { preferEphemeralSession: true });
 
   if (result.type === 'cancel' || result.type === 'dismiss') {
-    throw new GoogleAuthError('Inicio de sesión cancelado.');
+    throw new GoogleAuthError(t('auth.googleCancelado'));
   }
   if (result.type !== 'success' || !result.params.code) {
     const err =
       (result.type === 'error' && result.error?.message) ||
-      'No se pudo completar el inicio de sesión con Google.';
+      t('auth.googleError');
     throw new GoogleAuthError(err);
   }
 

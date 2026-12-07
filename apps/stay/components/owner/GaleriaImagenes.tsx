@@ -6,6 +6,7 @@ import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { ImagePlus, X } from 'lucide-react-native';
 import { decorativo } from '../../utils/owner/a11y';
+import { t } from '@stay/i18n';
 
 export const MAX_IMAGENES = 5;
 
@@ -22,7 +23,7 @@ interface GaleriaImagenesProps {
  * Solo visual: el backend recibe `foto` como URL y no hay endpoint para subir
  * imágenes de propiedades o eventos, así que estas URIs locales no se envían.
  */
-export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imágenes' }: GaleriaImagenesProps) {
+export function GaleriaImagenes({ imagenes, onChange, label = t('galeria.titulo') }: GaleriaImagenesProps) {
   const s = useThemedStyles(createOwnerStyles);
   const { palette } = useTheme();
   const c = palette.ownerColors;
@@ -49,11 +50,11 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
         .filter((uri) => !imagenes.includes(uri))
         .slice(0, restantes);
       if (res.assets.length > restantes) {
-        setError(`Solo se añadieron ${restantes}: el máximo es ${MAX_IMAGENES} imágenes.`);
+        setError(t('galeria.max', { n: restantes, max: MAX_IMAGENES }));
       }
       onChange([...imagenes, ...nuevas]);
     } catch {
-      setError('No se pudo abrir la galería. Revisa los permisos de fotos.');
+      setError(t('galeria.errAbrir'));
     } finally {
       setAbriendo(false);
     }
@@ -86,11 +87,11 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
               style={s.galleryImage}
               accessible
               accessibilityRole="image"
-              accessibilityLabel={`Imagen ${i + 1} de ${imagenes.length}${i === 0 ? ', portada' : ''}`}
+              accessibilityLabel={t(i === 0 ? 'galeria.imagenPortada' : 'galeria.imagen', { i: i + 1, n: imagenes.length })}
             />
             {i === 0 ? (
               <View style={s.galleryCoverTag} {...decorativo}>
-                <Text style={s.galleryCoverText}>PORTADA</Text>
+                <Text style={s.galleryCoverText}>{t('galeria.portada')}</Text>
               </View>
             ) : null}
             <Pressable
@@ -98,7 +99,7 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
               onPress={() => quitar(uri)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`Quitar imagen ${i + 1}`}
+              accessibilityLabel={t('galeria.quitar', { i: i + 1 })}
             >
               <X size={16} color="#FFFFFF" strokeWidth={2.5} />
             </Pressable>
@@ -111,8 +112,8 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
             onPress={agregar}
             disabled={abriendo}
             accessibilityRole="button"
-            accessibilityLabel={`Añadir imágenes, quedan ${restantes}`}
-            accessibilityHint="Abre la galería de fotos del dispositivo."
+            accessibilityLabel={t('galeria.anadirA11y', { n: restantes })}
+            accessibilityHint={t('galeria.hint')}
             accessibilityState={{ busy: abriendo }}
           >
             {abriendo ? (
@@ -120,7 +121,7 @@ export function GaleriaImagenes({ imagenes, onChange, label = 'Galería de imág
             ) : (
               <ImagePlus size={22} color={c.secondary} />
             )}
-            <Text style={s.galleryAddText}>Añadir</Text>
+            <Text style={s.galleryAddText}>{t('galeria.anadir')}</Text>
           </Pressable>
         ) : null}
       </View>

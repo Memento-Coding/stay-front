@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { solicitarCodigoRecuperacion, PasswordResetError } from '@stay/auth';
 import { ChevronLeft, ShieldCheck } from 'lucide-react-native';
+import { t } from '@stay/i18n';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function ForgotPasswordScreen() {
       setError(
         err instanceof PasswordResetError
           ? err.message
-          : 'No pudimos enviar el código. Inténtalo de nuevo.',
+          : t('auth.errEnviarCodigo'),
       );
     } finally {
       setEnviando(false);
@@ -45,7 +46,7 @@ export default function ForgotPasswordScreen() {
       >
         {/* Header */}
         <View style={authStyles.header}>
-          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
+          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')}>
             <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
           <Text style={authStyles.headerTitle}>Stay</Text>
@@ -57,14 +58,14 @@ export default function ForgotPasswordScreen() {
         </View>
 
         {/* Title */}
-        <Text style={authStyles.title}>¿Olvidaste tu contraseña?</Text>
+        <Text style={authStyles.title}>{t('auth.olvidaste')}</Text>
         <Text style={authStyles.subtitle}>
-          Introduce tu correo electrónico y te{'\n'}enviaremos un código para restablecer tu{'\n'}contraseña.
+          {t('auth.olvidasteSub')}
         </Text>
 
         {/* Email Input */}
         <AuthInput
-          label="CORREO ELECTRÓNICO"
+          label={t('auth.correoMayus')}
           placeholder="ejemplo@correo.com"
           value={email}
           onChangeText={(t) => {
@@ -83,7 +84,7 @@ export default function ForgotPasswordScreen() {
             loading={enviando}
             disabled={!correoValido}
           >
-            Enviar código
+            {t('auth.enviarCodigo')}
           </Button>
         </View>
 
@@ -95,7 +96,7 @@ export default function ForgotPasswordScreen() {
 
         {/* Back to login */}
         <Pressable style={authStyles.backToLogin} onPress={() => router.push('/auth/login')}>
-          <Text style={authStyles.backToLoginText}>Volver al inicio de sesión</Text>
+          <Text style={authStyles.backToLoginText}>{t('auth.volverLogin')}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

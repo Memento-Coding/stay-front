@@ -3,6 +3,7 @@ import { Text } from '@stay/ui';
 import { createAuthStyles, type AuthStyles, type Palette } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { Check } from 'lucide-react-native';
+import { t } from '@stay/i18n';
 
 type PasswordStrengthMeterProps = {
   password: string;
@@ -17,10 +18,10 @@ function getStrength(password: string): { level: StrengthLevel; label: string; b
   if (/[0-9]/.test(password)) score++;
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
-  if (score <= 1) return { level: 'weak', label: 'Débil', bars: 1 };
-  if (score === 2) return { level: 'medium', label: 'Media', bars: 2 };
-  if (score === 3) return { level: 'strong', label: 'Fuerte', bars: 3 };
-  return { level: 'very-strong', label: 'Muy fuerte', bars: 4 };
+  if (score <= 1) return { level: 'weak', label: t('fuerza.debil'), bars: 1 };
+  if (score === 2) return { level: 'medium', label: t('fuerza.media'), bars: 2 };
+  if (score === 3) return { level: 'strong', label: t('fuerza.fuerte'), bars: 3 };
+  return { level: 'very-strong', label: t('fuerza.muyFuerte'), bars: 4 };
 }
 
 function getBarStyle(authStyles: AuthStyles, level: StrengthLevel) {
@@ -62,7 +63,7 @@ export default function PasswordStrengthMeter({ password }: PasswordStrengthMete
     <View style={authStyles.strengthContainer}>
       {/* Header */}
       <View style={authStyles.strengthHeader}>
-        <Text style={authStyles.strengthLabel}>SEGURIDAD</Text>
+        <Text style={authStyles.strengthLabel}>{t('fuerza.seguridad')}</Text>
         <Text style={[authStyles.strengthValue, { color: strengthColor }]}>{label}</Text>
       </View>
 

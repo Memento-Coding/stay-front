@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { confirmarNuevaContrasena, PasswordResetError } from '@stay/auth';
 import { ChevronLeft } from 'lucide-react-native';
 import PasswordStrengthMeter from '../../components/auth/PasswordStrengthMeter';
+import { t } from '@stay/i18n';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function ResetPasswordScreen() {
   const handleActualizar = async () => {
     if (!password || password !== confirmPassword || guardando) return;
     if (!correo || !codigo) {
-      setError('Falta el código de verificación. Vuelve a solicitarlo.');
+      setError(t('auth.faltaCodigo'));
       return;
     }
     setError(null);
@@ -36,7 +37,7 @@ export default function ResetPasswordScreen() {
       setError(
         err instanceof PasswordResetError
           ? err.message
-          : 'No pudimos actualizar la contraseña. Inténtalo de nuevo.',
+          : t('auth.errActualizar'),
       );
     } finally {
       setGuardando(false);
@@ -52,21 +53,21 @@ export default function ResetPasswordScreen() {
       >
         {/* Header */}
         <View style={authStyles.header}>
-          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Volver">
+          <Pressable style={authStyles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('comun.volver')}>
             <ChevronLeft size={20} color={palette.colors.text.primary} />
           </Pressable>
-          <Text style={authStyles.headerTitle}>Nueva contraseña</Text>
+          <Text style={authStyles.headerTitle}>{t('auth.nuevaContrasena')}</Text>
         </View>
 
         {/* Title */}
-        <Text style={authStyles.title}>Crea una nueva{'\n'}contraseña</Text>
+        <Text style={authStyles.title}>{t('auth.creaNueva')}</Text>
         <Text style={authStyles.subtitle}>
-          Tu nueva contraseña debe ser diferente a las{'\n'}anteriores y cumplir con los requisitos de{'\n'}seguridad.
+          {t('auth.creaNuevaSub')}
         </Text>
 
         {/* New Password */}
         <AuthInput
-          label="Nueva contraseña"
+          label={t('auth.nuevaContrasena')}
           placeholder="StaySafe2024!"
           value={password}
           onChangeText={setPassword}
@@ -78,8 +79,8 @@ export default function ResetPasswordScreen() {
 
         {/* Confirm Password */}
         <AuthInput
-          label="Confirmar contraseña"
-          placeholder="Repite tu contraseña"
+          label={t('auth.confirmar')}
+          placeholder={t('auth.repite')}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           isPassword
@@ -93,13 +94,13 @@ export default function ResetPasswordScreen() {
             loading={guardando}
             disabled={!password || password !== confirmPassword}
           >
-            Actualizar contraseña
+            {t('auth.actualizar')}
           </Button>
         </View>
 
         {noCoinciden || error ? (
           <Text style={{ color: palette.colors.dangerAccent, textAlign: 'center', marginTop: 12 }}>
-            {error ?? 'Las contraseñas no coinciden.'}
+            {error ?? t('auth.noCoinciden')}
           </Text>
         ) : null}
       </ScrollView>

@@ -6,6 +6,7 @@ import { createTextStyles, createAuthStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
+import { t } from '@stay/i18n';
 
 type RegisterFormProps = {
   googleIcon: ImageSourcePropType;
@@ -58,31 +59,31 @@ export function RegisterForm({
       {/* Encabezado */}
       <View style={{ alignItems: 'center', marginBottom: 32 }}>
         <Text variant="heading" style={textStyles.title}>
-          Regístrate ahora
+          {t('auth.registrateAhora')}
         </Text>
         <Text
           variant="body"
           style={[textStyles.title, { textAlign: 'center', marginTop: 16 }]}
         >
-          Por favor completa los datos y crea tu cuenta
+          {t('auth.completaDatos')}
         </Text>
       </View>
 
       {/* Formulario */}
       <View style={{ gap: 16 }}>
         <Input
-          label="Nombre"
+          label={t('auth.nombre')}
           placeholder="Leonardo Smith"
           testID="registro-nombre"
           icon={User}
           value={nombre}
           onChangeText={setNombre}
           editable={!loading}
-          error={touched && !nombreValid ? 'Ingresa tu nombre' : undefined}
+          error={touched && !nombreValid ? t('auth.ingresaNombre') : undefined}
         />
 
         <Input
-          label="Correo"
+          label={t('auth.correo')}
           placeholder="tu@correo.com"
           testID="registro-email"
           icon={Mail}
@@ -92,11 +93,11 @@ export function RegisterForm({
           value={email}
           onChangeText={setEmail}
           editable={!loading}
-          error={touched && !emailValid ? 'Ingresa un correo válido' : undefined}
+          error={touched && !emailValid ? t('auth.correoInvalido') : undefined}
         />
 
         <Input
-          label="Contraseña"
+          label={t('auth.contrasena')}
           placeholder="********"
           testID="registro-password"
           icon={Lock}
@@ -106,7 +107,7 @@ export function RegisterForm({
           editable={!loading}
           error={
             touched && !passwordValid
-              ? 'Mínimo 8 caracteres, con mayúscula, minúscula y número'
+              ? t('auth.requisitos')
               : undefined
           }
         />
@@ -136,24 +137,24 @@ export function RegisterForm({
           style={authStyles.btnLogin}
           loading={loading}
         >
-          Registrarse
+          {t('auth.registrarse')}
         </Button>
       </View>
 
       {/* Footer */}
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
         <Text variant="body" style={textStyles.title}>
-          ¿Ya tienes una cuenta?{' '}
+          {t('auth.yaTienes')}{' '}
           <Text
             style={[textStyles.base, { fontWeight: '700' }]}
             onPress={onLoginPress}
           >
-            Inicia sesión
+            {t('auth.iniciaSesion')}
           </Text>
         </Text>
 
         <Text variant="caption" style={textStyles.title}>
-          O continúa con
+          {t('auth.oContinua')}
         </Text>
 
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>

@@ -6,6 +6,7 @@ import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { Calendar, Clock } from 'lucide-react-native';
 import { decorativo, etiquetaCampo } from '../../utils/owner/a11y';
+import { formatoFecha, getIdioma, localeDe, t } from '@stay/i18n';
 
 type Modo = 'date' | 'time';
 
@@ -45,13 +46,13 @@ function aDate(fecha: string, hora: string, base: Date): Date {
 const aFecha = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const aHora = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-const FORMATO_CORTO = new Intl.DateTimeFormat('es-CO', {
+const FORMATO_CORTO = () => formatoFecha({
   weekday: 'short',
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 });
-const FORMATO_LARGO = new Intl.DateTimeFormat('es-CO', {
+const FORMATO_LARGO = () => formatoFecha({
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -140,12 +141,12 @@ export function CampoFechaHora({
               style={s.inputText}
               value={fecha}
               onChangeText={(t) => onFecha(enmascararFecha(t))}
-              placeholder="AAAA-MM-DD"
+              placeholder={t('campo.phFecha')}
               maxLength={10}
               keyboardType="number-pad"
               placeholderTextColor={c.onSurfaceVariant}
-              accessibilityLabel={etiquetaCampo(`Fecha de ${label}`, { obligatorio, error: errorFecha })}
-              accessibilityHint="Año, mes y día. Los guiones se añaden solos."
+              accessibilityLabel={etiquetaCampo(t('campo.fechaDe', { label }), { obligatorio, error: errorFecha })}
+              accessibilityHint={t('campo.fechaHint')}
             />
           </View>
           <View style={[s.input, { flex: 2 }, errorHora ? s.inputInvalid : null]}>
@@ -158,8 +159,8 @@ export function CampoFechaHora({
               maxLength={5}
               keyboardType="number-pad"
               placeholderTextColor={c.onSurfaceVariant}
-              accessibilityLabel={etiquetaCampo(`Hora de ${label}`, { obligatorio, error: errorHora })}
-              accessibilityHint="Formato de 24 horas."
+              accessibilityLabel={etiquetaCampo(t('campo.horaDe', { label }), { obligatorio, error: errorHora })}
+              accessibilityHint={t('campo.horaHint')}
             />
           </View>
         </View>
@@ -168,8 +169,8 @@ export function CampoFechaHora({
     );
   }
 
-  const fechaCorta = fechaLegible(fecha, FORMATO_CORTO);
-  const fechaLarga = fechaLegible(fecha, FORMATO_LARGO);
+  const fechaCorta = fechaLegible(fecha, FORMATO_CORTO());
+  const fechaLarga = fechaLegible(fecha, FORMATO_LARGO());
 
   return (
     <View>
@@ -179,34 +180,34 @@ export function CampoFechaHora({
           style={[s.input, { flex: 3 }, errorFecha ? s.inputInvalid : null]}
           onPress={() => abrir('date')}
           accessibilityRole="button"
-          accessibilityLabel={etiquetaCampo(`Fecha de ${label}`, {
+          accessibilityLabel={etiquetaCampo(t('campo.fechaDe', { label }), {
             obligatorio,
-            valor: fechaLarga ?? 'sin elegir',
+            valor: fechaLarga ?? t('campo.sinElegir'),
             error: errorFecha,
           })}
-          accessibilityHint="Abre el calendario."
+          accessibilityHint={t('campo.abreCalendario')}
           accessibilityState={{ expanded: abierto === 'date' }}
         >
           <Calendar size={18} color={c.secondary} />
           <Text style={fechaCorta ? s.pickerValue : s.pickerPlaceholder} numberOfLines={1}>
-            {fechaCorta ?? 'Elegir fecha'}
+            {fechaCorta ?? t('campo.elegirFecha')}
           </Text>
         </Pressable>
         <Pressable
           style={[s.input, { flex: 2 }, errorHora ? s.inputInvalid : null]}
           onPress={() => abrir('time')}
           accessibilityRole="button"
-          accessibilityLabel={etiquetaCampo(`Hora de ${label}`, {
+          accessibilityLabel={etiquetaCampo(t('campo.horaDe', { label }), {
             obligatorio,
-            valor: hora || 'sin elegir',
+            valor: hora || t('campo.sinElegir'),
             error: errorHora,
           })}
-          accessibilityHint="Abre el selector de hora."
+          accessibilityHint={t('campo.abreHora')}
           accessibilityState={{ expanded: abierto === 'time' }}
         >
           <Clock size={18} color={c.secondary} />
           <Text style={hora ? s.pickerValue : s.pickerPlaceholder} numberOfLines={1}>
-            {hora || 'Hora'}
+            {hora || t('campo.hora')}
           </Text>
         </Pressable>
       </View>
@@ -218,7 +219,7 @@ export function CampoFechaHora({
             value={valor}
             mode={abierto}
             display={abierto === 'date' ? 'inline' : 'spinner'}
-            locale="es-CO"
+            locale={localeDe(getIdioma())}
             themeVariant={scheme}
             accentColor={c.secondary}
             textColor={c.onSurface}
@@ -229,9 +230,9 @@ export function CampoFechaHora({
             style={s.pickerDone}
             onPress={() => setAbierto(null)}
             accessibilityRole="button"
-            accessibilityLabel={`Listo, cerrar selector de ${abierto === 'date' ? 'fecha' : 'hora'}`}
+            accessibilityLabel={abierto === 'date' ? t('campo.listoFecha') : t('campo.listoHora')}
           >
-            <Text style={s.pickerDoneText}>Listo</Text>
+            <Text style={s.pickerDoneText}>{t('campo.listo')}</Text>
           </Pressable>
         </View>
       ) : null}

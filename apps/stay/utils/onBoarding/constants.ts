@@ -2,28 +2,29 @@ import image1 from '../../assets/onboarding/image1.webp';
 import image2 from '../../assets/onboarding/image2.webp';
 import image3 from '../../assets/onboarding/image3.webp';
 
+// title, body y buttonText son claves de traducción (@stay/i18n).
 export const ONBOARDING_SLIDES = [
   {
     id: 1,
     image: image1,
-    title: 'Explora el\nmundo',
-    body: 'Lugares, eventos y planes cerca de ti, en un solo lugar.',
-    buttonText: 'Siguiente',
+    title: 'onboarding.titulo1',
+    body: 'onboarding.cuerpo1',
+    buttonText: 'onboarding.siguiente',
   },
   {
     id: 2,
     image: image2,
-    title: 'Visita\nnuevos lugares',
-    body: 'Alojamientos y eventos con reseñas reales de otros viajeros.',
-    buttonText: 'Siguiente',
+    title: 'onboarding.titulo2',
+    body: 'onboarding.cuerpo2',
+    buttonText: 'onboarding.siguiente',
   },
   {
     id: 3,
     image: image3,
-    title: 'Planifica\ntu viaje',
-    body: 'El planificador con IA arma tu itinerario en segundos.',
-    buttonText: 'Comenzar',
+    title: 'onboarding.titulo3',
+    body: 'onboarding.cuerpo3',
+    buttonText: 'onboarding.comenzar',
   },
-];
+] as const;
 
 export const TOTAL_SLIDES = ONBOARDING_SLIDES.length;

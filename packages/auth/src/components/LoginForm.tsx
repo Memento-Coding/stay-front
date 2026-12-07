@@ -6,6 +6,7 @@ import { createTextStyles, createAuthStyles } from '@stay/styles';
 import { useThemedStyles, useTheme } from '@stay/theme';
 import { GoogleButton } from './GoogleButton';
 import type { ImageSourcePropType } from 'react-native';
+import { t } from '@stay/i18n';
 
 type LoginFormProps = {
   googleIcon: ImageSourcePropType;
@@ -55,13 +56,13 @@ export function LoginForm({
       {/* Encabezado */}
       <View style={{ alignItems: 'center', marginBottom: 32 }}>
         <Text variant="heading" style={textStyles.title}>
-          Inicia sesión ahora
+          {t('auth.iniciaAhora')}
         </Text>
         <Text
           variant="body"
           style={[textStyles.title, { textAlign: 'center', marginTop: 41 }]}
         >
-          Tu próximo viaje empieza aquí
+          {t('auth.tuViaje')}
         </Text>
       </View>
 
@@ -78,7 +79,7 @@ export function LoginForm({
       {/* Formulario */}
       <View style={{ gap: 16 }}>
         <Input
-          label="Correo"
+          label={t('auth.correo')}
           placeholder="tu@correo.com"
           testID="login-email"
           icon={Mail}
@@ -88,10 +89,10 @@ export function LoginForm({
           value={email}
           onChangeText={setEmail}
           editable={!loading}
-          error={touched && !emailValid ? 'Ingresa un correo válido' : undefined}
+          error={touched && !emailValid ? t('auth.correoInvalido') : undefined}
         />
         <Input
-          label="Contraseña"
+          label={t('auth.contrasena')}
           placeholder="********"
           testID="login-password"
           icon={Lock}
@@ -101,7 +102,7 @@ export function LoginForm({
           editable={!loading}
           error={
             touched && !passwordValid
-              ? 'La contraseña debe tener al menos 6 caracteres'
+              ? t('auth.min6')
               : undefined
           }
         />
@@ -111,7 +112,7 @@ export function LoginForm({
             style={textStyles.base}
             onPress={onForgotPasswordPress}
           >
-            ¿Olvidaste tu contraseña?
+            {t('auth.olvidaste')}
           </Text>
         </View>
       </View>
@@ -133,23 +134,23 @@ export function LoginForm({
           style={authStyles.btnLogin}
           loading={loading}
         >
-          Iniciar sesión
+          {t('auth.iniciarSesion')}
         </Button>
       </View>
 
       {/* Footer */}
       <View style={{ marginTop: 32, alignItems: 'center', gap: 8 }}>
         <Text variant="body" style={textStyles.title}>
-          ¿No tienes una cuenta?{' '}
+          {t('auth.noTienesCuenta')}{' '}
           <Text
             style={[textStyles.base, { fontWeight: '700' }]}
             onPress={onRegisterPress}
           >
-            Regístrate
+            {t('auth.registrate')}
           </Text>
         </Text>
         <Text variant="caption" style={textStyles.title}>
-          O conéctate
+          {t('auth.oConectate')}
         </Text>
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 12 }}>
           <GoogleButton

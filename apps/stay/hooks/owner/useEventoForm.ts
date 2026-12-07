@@ -9,6 +9,7 @@ import {
   queryKeys,
 } from '@stay/api';
 import type { CreateEventoRequest, Evento, UUID } from '@stay/api';
+import { t } from '@stay/i18n';
 
 const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HORA_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -60,19 +61,19 @@ export function validarEvento(
   exigirSedes: boolean,
 ): EventoFormErrors {
   const errores: EventoFormErrors = {};
-  if (!v.nombre.trim()) errores.nombre = 'El nombre es obligatorio.';
+  if (!v.nombre.trim()) errores.nombre = t('pform.nombreObligatorio');
 
   // En móvil los valores salen del selector nativo y solo pueden faltar; el
   // mensaje de formato queda para la entrada manual de web.
   const errorFecha = (f: string, cual: string) =>
-    !f.trim() ? `Elige la fecha de ${cual}.` : !fechaReal(f.trim()) ? 'Usa el formato AAAA-MM-DD.' : undefined;
+    !f.trim() ? t('eform.eligeFecha', { cual }) : !fechaReal(f.trim()) ? t('eform.formatoFecha') : undefined;
   const errorHora = (h: string, cual: string) =>
-    !h.trim() ? `Elige la hora de ${cual}.` : !HORA_RE.test(h.trim()) ? 'Usa el formato HH:MM (24 h).' : undefined;
+    !h.trim() ? t('eform.eligeHora', { cual }) : !HORA_RE.test(h.trim()) ? t('eform.formatoHora') : undefined;
 
-  const ei = errorFecha(v.fechaInicio, 'inicio');
-  const hi = errorHora(v.horaInicio, 'inicio');
-  const ef = errorFecha(v.fechaFin, 'finalización');
-  const hf = errorHora(v.horaFin, 'finalización');
+  const ei = errorFecha(v.fechaInicio, t('eform.inicio'));
+  const hi = errorHora(v.horaInicio, t('eform.inicio'));
+  const ef = errorFecha(v.fechaFin, t('eform.fin'));
+  const hf = errorHora(v.horaFin, t('eform.fin'));
   if (ei) errores.fechaInicio = ei;
   if (hi) errores.horaInicio = hi;
   if (ef) errores.fechaFin = ef;
@@ -85,11 +86,11 @@ export function validarEvento(
     formatosOk &&
     unirFecha(v.fechaFin, v.horaFin) <= unirFecha(v.fechaInicio, v.horaInicio)
   ) {
-    errores.horaFin = 'La finalización debe ser posterior al inicio.';
+    errores.horaFin = t('eform.finPosterior');
   }
 
   if (exigirSedes && sedes === 0) {
-    errores.sedes = 'Vincula el evento al menos a una propiedad.';
+    errores.sedes = t('eform.vinculaUna');
   }
   return errores;
 }
@@ -133,7 +134,7 @@ export function useCrearEventoConSedes() {
       if (sedesFallidas.length === sedes.length) {
         await deleteEvento(evento.id_evento).catch(() => undefined);
         throw new Error(
-          'No se pudo vincular el evento a ninguna propiedad. Inténtalo de nuevo.',
+          t('eform.errVincular'),
         );
       }
       return { evento, sedesFallidas };

@@ -8,6 +8,7 @@ import {
   ApiError,
 } from '@stay/auth';
 import { useAuthStore } from '@stay/store';
+import { t } from '@stay/i18n';
 
 /** Tamaño máximo del avatar (5 MB), validado en cliente antes de subir. */
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -66,15 +67,15 @@ export function useAvatarUpload() {
     if (granted) return true;
 
     Alert.alert(
-      origen === 'camara' ? 'Permiso de cámara' : 'Permiso de galería',
+      origen === 'camara' ? t('avatar.permisoCamara') : t('avatar.permisoGaleria'),
       canAskAgain
-        ? 'Necesitamos este permiso para actualizar tu foto de perfil.'
-        : 'Habilita el permiso desde los ajustes del sistema para continuar.',
+        ? t('avatar.necesitamos')
+        : t('avatar.habilita'),
       canAskAgain
-        ? [{ text: 'Entendido' }]
+        ? [{ text: t('comun.entendido') }]
         : [
-            { text: 'Cancelar', style: 'cancel' },
-            { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
+            { text: t('comun.cancelar'), style: 'cancel' },
+            { text: t('avatar.abrirAjustes'), onPress: () => Linking.openSettings() },
           ],
     );
     return false;
@@ -109,16 +110,16 @@ export function useAvatarUpload() {
         const asset = res.assets[0];
 
         if (asset.fileSize != null && asset.fileSize > MAX_AVATAR_BYTES) {
-          Alert.alert('Imagen muy grande', 'La foto no puede superar los 5 MB.');
+          Alert.alert(t('avatar.muyGrande'), t('avatar.max5'));
           return null;
         }
         if (!resolverContentType(asset.mimeType, asset.uri)) {
-          Alert.alert('Formato no permitido', 'Usa una imagen JPG o PNG.');
+          Alert.alert(t('avatar.formato'), t('avatar.jpgPng'));
           return null;
         }
         return asset;
       } catch {
-        Alert.alert('Error', 'No se pudo abrir la cámara o la galería.');
+        Alert.alert(t('comun.error'), t('avatar.errAbrir'));
         return null;
       }
     },
@@ -147,8 +148,8 @@ export function useAvatarUpload() {
         const msg =
           err instanceof ApiError
             ? err.message
-            : 'No se pudo actualizar la foto. Intenta de nuevo.';
-        Alert.alert('Error', msg);
+            : t('avatar.errActualizar');
+        Alert.alert(t('comun.error'), msg);
       } finally {
         setBusy(false);
       }
@@ -167,8 +168,8 @@ export function useAvatarUpload() {
       const msg =
         err instanceof ApiError
           ? err.message
-          : 'No se pudo eliminar la foto. Intenta de nuevo.';
-      Alert.alert('Error', msg);
+          : t('avatar.errEliminar');
+      Alert.alert(t('comun.error'), msg);
     } finally {
       setBusy(false);
     }

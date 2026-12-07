@@ -5,6 +5,7 @@ import { spacing, borderRadius } from '@stay/styles';
 import { Building2 } from 'lucide-react-native';
 import FilaEditorial from '../../../../components/FilaEditorial';
 import type { usePropiedadesView } from '../../../../hooks/usePropiedadesView';
+import { t } from '@stay/i18n';
 
 const MAX_LUGARES = 5;
 
@@ -45,20 +46,20 @@ function PlacesSectionBase({ propiedades, onVerTodas, onEmptyAction, onSelect }:
   return (
     <>
       <SectionHeader
-        title="Dónde quedarte"
-        actionLabel="Ver todas"
+        title={t('home.lugares')}
+        actionLabel={t('comun.verTodas')}
         onAction={onVerTodas}
-        actionAccessibilityLabel="Ver todos los lugares"
+        actionAccessibilityLabel={t('home.verLugares')}
       />
       <SectionState
         isLoading={propiedades.isLoading}
         isError={propiedades.isError}
         isEmpty={!propiedades.isLoading && !propiedades.isError && data.length === 0}
         loadingSkeleton={<PlacesSkeleton />}
-        errorMessage="No pudimos cargar los alojamientos."
+        errorMessage={t('home.errLugares')}
         onRetry={propiedades.refetch}
-        emptyMessage="No hay alojamientos disponibles."
-        emptyActionLabel="Explorar lugares"
+        emptyMessage={t('home.sinLugares')}
+        emptyActionLabel={t('home.explorarLugares')}
         onEmptyAction={onEmptyAction}
       >
         <View style={styles.list}>
@@ -73,7 +74,7 @@ function PlacesSectionBase({ propiedades, onVerTodas, onEmptyAction, onSelect }:
               icono={Building2}
               recyclingKey={p.id}
               onPress={() => onSelect(p.id)}
-              accessibilityHint="Abre el detalle del lugar."
+              accessibilityHint={t('comun.hintLugar')}
             />
           ))}
         </View>

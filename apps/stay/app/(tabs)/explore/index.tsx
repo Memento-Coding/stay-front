@@ -25,15 +25,16 @@ import ExperienceCard from '../../../components/ExperienceCard';
 import CategoryChip from '../../../components/CategoryChip';
 import { useBusqueda, type ResultadoBusqueda, type TipoResultado } from '../../../hooks/useBusqueda';
 import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
+import { t, type ClaveTraduccion } from '@stay/i18n';
 
 // El backend no pagina: se muestran bloques de 20 y el usuario decide cuándo
 // cargar el siguiente con «Mostrar más» (no hay scroll infinito).
 const PAGINA = 20;
 
-const TIPOS: { valor: TipoResultado; label: string }[] = [
-  { valor: 'todo', label: 'Todo' },
-  { valor: 'lugar', label: 'Lugares' },
-  { valor: 'evento', label: 'Eventos' },
+const TIPOS: { valor: TipoResultado; label: ClaveTraduccion }[] = [
+  { valor: 'todo', label: 'explore.todo' },
+  { valor: 'lugar', label: 'explore.lugares' },
+  { valor: 'evento', label: 'explore.eventos' },
 ];
 
 function esTipo(v: unknown): v is TipoResultado {
@@ -96,7 +97,7 @@ export default function ExploreScreen() {
   useEffect(() => {
     if (busqueda.isLoading || !filtrando) return;
     AccessibilityInfo.announceForAccessibility(
-      total === 0 ? 'Sin resultados' : `${total} ${total === 1 ? 'resultado' : 'resultados'}`,
+      total === 0 ? t('comun.sinResultados') : t(total === 1 ? 'explore.resultado' : 'explore.resultados', { n: total }),
     );
   }, [total, filtrando, busqueda.isLoading]);
 
@@ -129,11 +130,11 @@ export default function ExploreScreen() {
       <SafeAreaView style={containerStyles.base}>
         <View style={styles.loadingWrap}>
           <Text variant="title" accessibilityRole="header">
-            Explorar
+            {t('explore.titulo')}
           </Text>
           <View
             style={styles.skeletonGrid}
-            accessibilityLabel="Cargando lugares y eventos"
+            accessibilityLabel={t('explore.cargando')}
             accessibilityRole="progressbar"
           >
             {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -154,12 +155,12 @@ export default function ExploreScreen() {
       <SafeAreaView style={containerStyles.base}>
         <View style={styles.centerBox}>
           <Text variant="title" accessibilityRole="header">
-            Explorar
+            {t('explore.titulo')}
           </Text>
-          <Text style={styles.stateText}>No pudimos cargar lugares ni eventos.</Text>
+          <Text style={styles.stateText}>{t('explore.error')}</Text>
           <Pressable style={styles.retryButton} onPress={busqueda.refetch} accessibilityRole="button">
             <RotateCcw size={16} color={colors.primary} />
-            <Text style={styles.retryText}>Reintentar</Text>
+            <Text style={styles.retryText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -169,39 +170,39 @@ export default function ExploreScreen() {
   const cabecera = (
     <View style={styles.cabecera}>
       <Text variant="title" accessibilityRole="header">
-        Explorar
+        {t('explore.titulo')}
       </Text>
 
       <View style={styles.searchBar}>
         <Search size={18} color={colors.text.tertiary} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Busca por nombre, dirección o descripción"
+          placeholder={t('explore.placeholder')}
           placeholderTextColor={colors.text.tertiary}
           value={consulta}
           onChangeText={setConsulta}
           returnKeyType="search"
           autoCorrect={false}
-          accessibilityLabel="Buscar lugares o eventos"
-          accessibilityHint="No importan las tildes ni el orden de las palabras."
+          accessibilityLabel={t('comun.buscarLugaresEventos')}
+          accessibilityHint={t('explore.hint')}
         />
         {consulta ? (
-          <Pressable onPress={() => setConsulta('')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
+          <Pressable onPress={() => setConsulta('')} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('explore.borrar')}>
             <X size={18} color={colors.text.tertiary} />
           </Pressable>
         ) : null}
       </View>
 
       <View style={styles.segmentos} accessibilityRole="tablist">
-        {TIPOS.map((t) => (
+        {TIPOS.map((tp) => (
           <Pressable
-            key={t.valor}
-            style={[styles.segmento, tipo === t.valor && styles.segmentoActivo]}
-            onPress={() => setTipo(t.valor)}
+            key={tp.valor}
+            style={[styles.segmento, tipo === tp.valor && styles.segmentoActivo]}
+            onPress={() => setTipo(tp.valor)}
             accessibilityRole="tab"
-            accessibilityState={{ selected: tipo === t.valor }}
+            accessibilityState={{ selected: tipo === tp.valor }}
           >
-            <Text style={[styles.segmentoTexto, tipo === t.valor && styles.segmentoTextoActivo]}>{t.label}</Text>
+            <Text style={[styles.segmentoTexto, tipo === tp.valor && styles.segmentoTextoActivo]}>{t(tp.label)}</Text>
           </Pressable>
         ))}
       </View>
@@ -216,7 +217,7 @@ export default function ExploreScreen() {
               label={item.categoria}
               isActive={item.slug === slugCategoria}
               onPress={() => setSlugCategoria((prev) => (prev === item.slug ? null : item.slug))}
-              hint={item.slug === slugCategoria ? 'Toca para quitar el filtro.' : undefined}
+              hint={item.slug === slugCategoria ? t('explore.quitarFiltroHint') : undefined}
             />
           )}
           contentContainerStyle={styles.chipsRow}
@@ -227,19 +228,16 @@ export default function ExploreScreen() {
       ) : null}
 
       {categoria ? (
-        <Text style={styles.nota}>
-          Coincidencias aproximadas con «{categoria.categoria}»: los lugares no tienen categoría en el sistema, así que
-          se buscan sus términos relacionados en el nombre y la descripción.
-        </Text>
+        <Text style={styles.nota}>{t('explore.notaCategoria', { cat: categoria.categoria })}</Text>
       ) : null}
 
       {busqueda.errorParcial ? (
-        <Text style={styles.nota}>Parte del catálogo no se pudo cargar; los resultados pueden estar incompletos.</Text>
+        <Text style={styles.nota}>{t('explore.parcial')}</Text>
       ) : null}
 
       {filtrando ? (
         <Text style={styles.recuento} accessibilityLiveRegion="polite">
-          {total === 0 ? 'Sin resultados' : `${total} ${total === 1 ? 'resultado' : 'resultados'}`}
+          {total === 0 ? t('comun.sinResultados') : t(total === 1 ? 'explore.resultado' : 'explore.resultados', { n: total })}
         </Text>
       ) : null}
     </View>
@@ -270,10 +268,10 @@ export default function ExploreScreen() {
               style={styles.masButton}
               onPress={() => setPagina((p) => p + 1)}
               accessibilityRole="button"
-              accessibilityLabel={`Mostrar ${Math.min(PAGINA, restantes)} más, quedan ${restantes}`}
+              accessibilityLabel={t('explore.mostrarMasA11y', { n: Math.min(PAGINA, restantes), restantes })}
             >
               <ChevronDown size={16} color={colors.primary} />
-              <Text style={styles.retryText}>Mostrar más ({restantes} restantes)</Text>
+              <Text style={styles.retryText}>{t('explore.mostrarMas', { restantes })}</Text>
             </Pressable>
           ) : null
         }
@@ -281,8 +279,8 @@ export default function ExploreScreen() {
           <View style={styles.emptyWrap}>
             <Text style={styles.stateText}>
               {consultaDebounced.trim()
-                ? `No encontramos resultados para «${consultaDebounced.trim()}».`
-                : 'No hay resultados con estos filtros.'}
+                ? t('explore.sinResultadosPara', { q: consultaDebounced.trim() })
+                : t('explore.sinResultadosFiltros')}
             </Text>
             {filtrando ? (
               <Pressable
@@ -293,7 +291,7 @@ export default function ExploreScreen() {
                 }}
                 accessibilityRole="button"
               >
-                <Text style={styles.retryText}>Quitar filtros</Text>
+                <Text style={styles.retryText}>{t('explore.quitarFiltros')}</Text>
               </Pressable>
             ) : null}
           </View>

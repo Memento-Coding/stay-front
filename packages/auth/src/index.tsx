@@ -27,7 +27,7 @@ export type {
   TipoUpload,
   ActualizarUsuarioInput,
 } from './api';
-export { loginWithGoogle, GoogleAuthError, decodeJwtPayload } from './google';
+export { loginWithGoogle, cerrarSesionGoogle, GoogleAuthError, decodeJwtPayload } from './google';
 export {
   solicitarCodigoRecuperacion,
   confirmarNuevaContrasena,

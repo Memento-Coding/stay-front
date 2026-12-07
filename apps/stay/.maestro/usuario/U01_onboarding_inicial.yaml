@@ -5,6 +5,9 @@ tags: [usuario, smoke]
 - launchApp:
     clearState: true
     clearKeychain: true
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
 - extendedWaitUntil:
     visible: "Explora el.*"
     timeout: 20000
@@ -28,7 +31,10 @@ tags: [usuario, smoke]
     timeout: 10000
 # Al reabrir ya no se muestra el onboarding.
 - stopApp
-- launchApp
+- launchApp:
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
 - extendedWaitUntil:
     visible:
       id: "login-email"

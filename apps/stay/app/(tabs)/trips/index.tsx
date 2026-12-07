@@ -14,6 +14,7 @@ import {
 } from 'lucide-react-native';
 import { resumirItinerario } from '../../../utils/agente/api';
 import { useUltimoItinerario } from '../../../utils/agente/hooks';
+import { t } from '@stay/i18n';
 
 /**
  * «Planea tu viaje» es la puerta de entrada al planificador.
@@ -40,7 +41,7 @@ export default function TripsScreen() {
       {/* Header */}
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
-          <Text style={tripsStyles.headerTitle}>Planea tu viaje</Text>
+          <Text style={tripsStyles.headerTitle}>{t('trips.titulo')}</Text>
         </View>
       </View>
       <ScrollView
@@ -53,17 +54,14 @@ export default function TripsScreen() {
             <Sparkles size={22} color={c.primary} />
           </View>
           <View style={styles.bannerBody}>
-            <Text style={styles.bannerTitle}>Descubre tu destino con Stay</Text>
-            <Text style={styles.bannerSubtitle}>
-              Deja que Stay te ayude a descubrir lo mejor de tu destino y a crear
-              experiencias increíbles.
-            </Text>
+            <Text style={styles.bannerTitle}>{t('trips.bannerTitulo')}</Text>
+            <Text style={styles.bannerSubtitle}>{t('trips.bannerSub')}</Text>
           </View>
         </Pressable>
         {ultimo && resumen ? (
           <>
             <View style={tripsStyles.sectionHeader}>
-              <Text style={tripsStyles.sectionHeaderText}>TU ÚLTIMO PLAN</Text>
+              <Text style={tripsStyles.sectionHeaderText}>{t('trips.ultimoPlan')}</Text>
             </View>
             <Pressable style={styles.planCard} onPress={() => router.push('/agente')}>
               <View style={styles.planHeader}>
@@ -75,19 +73,19 @@ export default function TripsScreen() {
                 <View style={styles.planStat}>
                   <Route size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.total}</Text>
-                  <Text style={styles.planStatLabel}>paradas</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.paradas')}</Text>
                 </View>
                 <View style={styles.planDivider} />
                 <View style={styles.planStat}>
                   <Clock size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.horaInicio}</Text>
-                  <Text style={styles.planStatLabel}>inicio</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.inicio')}</Text>
                 </View>
                 <View style={styles.planDivider} />
                 <View style={styles.planStat}>
                   <Footprints size={16} color={c.primary} />
                   <Text style={styles.planStatValue}>{resumen.distanciaTotal}</Text>
-                  <Text style={styles.planStatLabel}>km a pie</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.kmPie')}</Text>
                 </View>
               </View>
               {/* Primeras paradas, como vista previa del plan. */}
@@ -101,7 +99,7 @@ export default function TripsScreen() {
               ))}
               {ultimo.itinerario.length > 3 ? (
                 <Text style={styles.paradaMas}>
-                  +{ultimo.itinerario.length - 3} paradas más
+                  {t('trips.paradasMas', { n: ultimo.itinerario.length - 3 })}
                 </Text>
               ) : null}
             </Pressable>
@@ -111,18 +109,15 @@ export default function TripsScreen() {
             <View style={styles.emptyIcon}>
               <Route size={28} color={c.primary} />
             </View>
-            <Text style={styles.emptyTitle}>Aún no tienes un plan</Text>
-            <Text style={styles.emptyText}>
-              Cuéntanos qué te gusta y te armamos un recorrido con los mejores
-              lugares cerca de ti.
-            </Text>
+            <Text style={styles.emptyTitle}>{t('trips.vacioTitulo')}</Text>
+            <Text style={styles.emptyText}>{t('trips.vacioTexto')}</Text>
           </View>
         )}
       </ScrollView>
       {/* FAB - Crear un plan */}
       <View style={tripsStyles.fabContainer}>
         <Button onPress={() => router.push('/agente')} icon={Sparkles} variant="success">
-          {ultimo ? 'CREAR UN NUEVO PLAN' : 'CREAR MI PLAN'}
+          {ultimo ? t('trips.crearNuevo') : t('trips.crear')}
         </Button>
       </View>
     </SafeAreaView>

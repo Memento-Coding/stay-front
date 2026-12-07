@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { usePropiedades, parsePromedio } from '@stay/api';
 import type { Propiedad } from '@stay/api';
 import { useAuthStore } from '@stay/store';
+import { t } from '@stay/i18n';
 
 // Imagen de respaldo cuando la propiedad no tiene `foto`.
 const FALLBACK_IMAGE =
@@ -31,9 +32,9 @@ export function toOwnerPropiedad(p: Propiedad): OwnerPropiedadVM {
   return {
     id: p.id_propiedad,
     nombre: p.nombre,
-    nit: p.nit ?? 'Sin NIT',
+    nit: p.nit ?? t('owner.sinNit'),
     direccion: p.direccion,
-    descripcion: p.descripcion ?? 'Sin descripción.',
+    descripcion: p.descripcion ?? t('owner.sinDescripcion'),
     rating: parsePromedio(p.calificacion_promedio),
     reviews: p.total_calificaciones ?? 0,
     imagen: p.foto ?? FALLBACK_IMAGE,

@@ -21,6 +21,7 @@ import { useDeletePropiedad } from '@stay/api';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
 import { useMisEventosView } from '../../../hooks/owner/useMisEventosView';
 import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
+import { t } from '@stay/i18n';
 
 export default function DetallePropiedad() {
   const router = useRouter();
@@ -45,11 +46,11 @@ export default function DetallePropiedad() {
           onPress={() => router.back()}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Volver"
+          accessibilityLabel={t('comun.volver')}
         >
           <ArrowLeft size={24} color={c.onSurface} />
         </Pressable>
-        <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
+        <Text style={[s.headerTitle, { fontSize: 18 }]}>{t('opd.titulo')}</Text>
       </View>
     </View>
   );
@@ -60,7 +61,7 @@ export default function DetallePropiedad() {
         {header}
         <View style={s.centerBox}>
           <ActivityIndicator color={c.secondary} />
-          <Text style={s.stateText}>Cargando la propiedad...</Text>
+          <Text style={s.stateText}>{t('opd.cargando')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -72,15 +73,15 @@ export default function DetallePropiedad() {
       <SafeAreaView style={s.screen} edges={['top']}>
         {header}
         <View style={s.centerBox}>
-          <Text style={s.stateTitle}>Propiedad no disponible</Text>
+          <Text style={s.stateTitle}>{t('opd.noDisponible')}</Text>
           <Text style={s.stateText}>
             {isError
-              ? 'No pudimos cargar esta propiedad.'
-              : 'No encontramos la propiedad solicitada.'}
+              ? t('opd.errCargar')
+              : t('opd.noEncontrada')}
           </Text>
           <Pressable style={s.retryButton} onPress={() => refetch()}>
             <RotateCcw size={16} color={c.secondary} />
-            <Text style={s.retryText}>Reintentar</Text>
+            <Text style={s.retryText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -89,12 +90,12 @@ export default function DetallePropiedad() {
 
   const confirmarBorrado = () => {
     Alert.alert(
-      'Eliminar propiedad',
-      `¿Seguro que quieres eliminar «${p.nombre}»?`,
+      t('oprop.eliminarTitulo'),
+      t('comun.seguroEliminar', { nombre: p.nombre }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('comun.cancelar'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('comun.eliminar'),
           style: 'destructive',
           onPress: () =>
             eliminar.mutate(p.id, { onSuccess: () => router.back() }),
@@ -124,8 +125,8 @@ export default function DetallePropiedad() {
             <Star size={14} color={c.secondary} />
             <Text style={s.ratingText}>
               {p.reviews > 0
-                ? `${p.rating.toFixed(1)} (${p.reviews} reseñas)`
-                : 'Sin reseñas'}
+                ? t('opd.conResenas', { prom: p.rating.toFixed(1), n: p.reviews })
+                : t('owner.sinResenas')}
             </Text>
           </View>
           <View style={s.metaRow}>
@@ -140,19 +141,19 @@ export default function DetallePropiedad() {
           <View style={s.statCard}>
             <Star size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{p.reviews > 0 ? p.rating.toFixed(1) : '—'}</Text>
-            <Text style={s.statCardLabel}>Calificación</Text>
+            <Text style={s.statCardLabel}>{t('operfil.calificacion')}</Text>
           </View>
           <View style={s.statCard}>
             <MessageSquareText size={18} color={c.secondary} />
             <Text style={s.statCardValue}>{p.reviews}</Text>
-            <Text style={s.statCardLabel}>Reseñas</Text>
+            <Text style={s.statCardLabel}>{t('lugar.resenas')}</Text>
           </View>
         </View>
 
         {eliminar.isError ? (
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
-              {eliminar.error?.message ?? 'No se pudo eliminar la propiedad.'}
+              {eliminar.error?.message ?? t('oprop.errEliminar')}
             </Text>
           </View>
         ) : null}
@@ -163,12 +164,12 @@ export default function DetallePropiedad() {
           onPress={() => router.push({ pathname: '/(owner)/eventos/crear', params: { id_propiedad: p.id } })}
         >
           <CalendarPlus size={18} color={c.onPrimary} />
-          <Text style={s.primaryButtonText}>+ Crear Evento aquí</Text>
+          <Text style={s.primaryButtonText}>{t('opd.crearEvento')}</Text>
         </Pressable>
         <View style={s.ctaRow}>
           <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push({ pathname: '/(owner)/propiedades/crear', params: { id: p.id } })}>
             <Pencil size={16} color={c.onSurface} />
-            <Text style={s.ghostButtonText}>Editar</Text>
+            <Text style={s.ghostButtonText}>{t('comun.editar')}</Text>
           </Pressable>
           <Pressable
             style={[s.dangerButton, { flex: 1 }]}
@@ -176,7 +177,7 @@ export default function DetallePropiedad() {
             disabled={eliminar.isPending}
           >
             <Trash2 size={16} color={c.onSurface} />
-            <Text style={s.dangerButtonText}>Eliminar</Text>
+            <Text style={s.dangerButtonText}>{t('comun.eliminar')}</Text>
           </Pressable>
         </View>
 
@@ -186,13 +187,13 @@ export default function DetallePropiedad() {
             <View style={s.sectionHeaderRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Calendar size={18} color={c.secondary} />
-                <Text style={s.sectionTitle}>Eventos en esta propiedad</Text>
+                <Text style={s.sectionTitle}>{t('opd.eventos')}</Text>
               </View>
               <Text style={[s.metaText, s.sectionHeaderCount]}>{eventosAqui.length}</Text>
             </View>
             {eventosAqui.length === 0 ? (
               <View style={s.reviewCard}>
-                <Text style={s.reviewMeta}>Todavía no hay eventos en esta propiedad.</Text>
+                <Text style={s.reviewMeta}>{t('opd.sinEventos')}</Text>
               </View>
             ) : (
               eventosAqui.map((ev) => (
@@ -222,10 +223,10 @@ export default function DetallePropiedad() {
         <View style={s.sectionHeaderRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Star size={18} color={c.secondary} />
-            <Text style={s.sectionTitle}>Calificaciones y Reseñas</Text>
+            <Text style={s.sectionTitle}>{t('opd.calificaciones')}</Text>
           </View>
           <Text style={[s.ratingText, { color: c.secondary }]}>
-            {p.reviews > 0 ? `★ ${p.rating.toFixed(1)} promedio` : 'Sin datos'}
+            {p.reviews > 0 ? t('opd.promedio', { prom: p.rating.toFixed(1) }) : t('comun.sinDatos')}
           </Text>
         </View>
 
@@ -238,13 +239,13 @@ export default function DetallePropiedad() {
         <View style={s.reviewCard}>
           <Text style={s.reviewMeta}>
             {p.reviews > 0
-              ? 'Pronto podrás leer aquí el detalle de cada reseña.'
-              : 'Esta propiedad todavía no tiene reseñas.'}
+              ? t('comun.prontoDetalle')
+              : t('opd.sinResenas')}
           </Text>
         </View>
       </ScrollView>
 
-      <CargandoOverlay visible={eliminar.isPending} mensaje="Eliminando la propiedad…" />
+      <CargandoOverlay visible={eliminar.isPending} mensaje={t('opd.eliminando')} />
     </SafeAreaView>
   );
 }

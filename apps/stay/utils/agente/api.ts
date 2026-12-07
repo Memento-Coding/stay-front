@@ -1,3 +1,4 @@
+import { t } from '@stay/i18n';
 // Capa de API del agente de itinerarios.
 // Consume el endpoint POST /agente/itinerario (Strands + Nova en Bedrock).
 
@@ -148,7 +149,7 @@ export async function generarItinerario(
     });
   } catch {
     throw new AgentError(
-      'No se pudo conectar con el agente. Revisa tu conexión.',
+      t('agente.errConexion'),
       0
     );
   }
@@ -161,7 +162,7 @@ export async function generarItinerario(
   }
 
   if (!res.ok) {
-    const msg = data?.error || data?.message || 'El agente no pudo responder';
+    const msg = data?.error || data?.message || t('agente.errRespuesta');
     throw new AgentError(msg, res.status);
   }
 

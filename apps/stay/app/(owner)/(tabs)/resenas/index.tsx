@@ -26,6 +26,7 @@ import {
 } from 'lucide-react-native';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
+import { t } from '@stay/i18n';
 
 export default function OwnerResenas() {
   const router = useRouter();
@@ -65,9 +66,9 @@ export default function OwnerResenas() {
 
   // Contadores reales; antes estaban quemados en el array.
   const SUB = [
-    'Todos',
-    `Propiedades (${propsEncontradas.length})`,
-    `Eventos (${eventosEncontrados.length})`,
+    t('ores.todos'),
+    t('ores.propiedades', { n: propsEncontradas.length }),
+    t('ores.eventos', { n: eventosEncontrados.length }),
   ];
 
   const mostrarProps = sub === 0 || sub === 1;
@@ -76,10 +77,10 @@ export default function OwnerResenas() {
   if (isLoading) {
     return (
       <SafeAreaView style={s.screen} edges={['top']}>
-        <OwnerHeader title="Calificaciones" />
+        <OwnerHeader title={t('ores.titulo')} />
         <View style={s.centerBoxFill}>
           <ActivityIndicator color={c.secondary} />
-          <Text style={s.stateText}>Cargando tus calificaciones...</Text>
+          <Text style={s.stateText}>{t('ores.cargando')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -88,13 +89,13 @@ export default function OwnerResenas() {
   if (isError) {
     return (
       <SafeAreaView style={s.screen} edges={['top']}>
-        <OwnerHeader title="Calificaciones" />
+        <OwnerHeader title={t('ores.titulo')} />
         <View style={s.centerBoxFill}>
-          <Text style={s.stateTitle}>No pudimos cargar tus calificaciones</Text>
-          <Text style={s.stateText}>Revisa tu conexión e inténtalo de nuevo.</Text>
+          <Text style={s.stateTitle}>{t('ores.errCargar')}</Text>
+          <Text style={s.stateText}>{t('comun.revisaConexion')}</Text>
           <Pressable style={s.retryButton} onPress={refetch}>
             <RotateCcw size={16} color={c.secondary} />
-            <Text style={s.retryText}>Reintentar</Text>
+            <Text style={s.retryText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -108,7 +109,7 @@ export default function OwnerResenas() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <OwnerHeader title="Calificaciones" />
+        <OwnerHeader title={t('ores.titulo')} />
 
         {/* Tabs principales */}
         <View style={s.ctaRow}>
@@ -117,14 +118,14 @@ export default function OwnerResenas() {
             onPress={() => setTab('general')}
           >
             <SearchCheck size={16} color={tab === 'general' ? c.onPrimary : c.onSurface} />
-            <Text style={tab === 'general' ? s.primaryButtonText : s.ghostButtonText}>Búsqueda General</Text>
+            <Text style={tab === 'general' ? s.primaryButtonText : s.ghostButtonText}>{t('ores.general')}</Text>
           </Pressable>
           <Pressable
             style={[tab === 'mias' ? s.primaryButton : s.ghostButton, { flex: 1 }]}
             onPress={() => setTab('mias')}
           >
             <MessageSquareText size={16} color={tab === 'mias' ? c.onPrimary : c.onSurface} />
-            <Text style={tab === 'mias' ? s.primaryButtonText : s.ghostButtonText}>Mis Calificaciones</Text>
+            <Text style={tab === 'mias' ? s.primaryButtonText : s.ghostButtonText}>{t('ores.mias')}</Text>
           </Pressable>
         </View>
 
@@ -132,18 +133,18 @@ export default function OwnerResenas() {
           <>
             {/* Búsqueda rápida */}
             <View style={s.cardLow}>
-              <Text style={s.eyebrow}>Búsqueda rápida</Text>
+              <Text style={s.eyebrow}>{t('ores.rapida')}</Text>
               <View style={s.searchBar}>
                 <Search size={18} color={c.onSurfaceVariant} />
                 <TextInput
                   style={s.searchInput}
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="Buscar propiedad o evento..."
+                  placeholder={t('ores.buscar')}
                   placeholderTextColor={c.onSurfaceVariant}
                 />
                 {query ? (
-                  <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Borrar búsqueda">
+                  <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('explore.borrar')}>
                     <X size={18} color={c.onSurfaceVariant} />
                   </Pressable>
                 ) : null}
@@ -165,18 +166,18 @@ export default function OwnerResenas() {
                 <View style={s.sectionHeaderRow}>
                   <View style={[s.sectionHeaderTitle, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <Building2 size={16} color={c.secondary} />
-                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>Propiedades encontradas</Text>
+                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>{t('ores.propsEncontradas')}</Text>
                   </View>
                   <Text style={[s.metaText, s.sectionHeaderCount]} numberOfLines={1}>
                     {propsEncontradas.length === 1
-                      ? '1 coincidencia'
-                      : `${propsEncontradas.length} coincidencias`}
+                      ? t('ores.unaCoincidencia')
+                      : t('ores.coincidencias', { n: propsEncontradas.length })}
                   </Text>
                 </View>
 
                 {propsEncontradas.length === 0 ? (
                   <View style={s.centerBox}>
-                    <Text style={s.stateText}>Ninguna propiedad coincide.</Text>
+                    <Text style={s.stateText}>{t('ores.ningunaProp')}</Text>
                   </View>
                 ) : (
                   propsEncontradas.slice(0, 5).map((prop) => (
@@ -197,7 +198,7 @@ export default function OwnerResenas() {
                       <View style={{ flex: 1, gap: 4 }}>
                         <View style={s.sectionHeaderRow}>
                           <View style={s.badgeSuccess}>
-                            <Text style={s.badgeSuccessText}>PROPIEDAD</Text>
+                            <Text style={s.badgeSuccessText}>{t('ores.propiedad')}</Text>
                           </View>
                           <ChevronRight size={18} color={c.onSurfaceVariant} />
                         </View>
@@ -210,8 +211,8 @@ export default function OwnerResenas() {
                           <View style={s.chip}>
                             <Text style={s.chipText}>
                               {prop.reviews > 0
-                                ? `★ ${prop.rating.toFixed(1)} · ${prop.reviews} reseñas`
-                                : 'Sin reseñas'}
+                                ? t('ores.estrellaResenas', { prom: prop.rating.toFixed(1), n: prop.reviews })
+                                : t('owner.sinResenas')}
                             </Text>
                           </View>
                         </View>
@@ -228,18 +229,18 @@ export default function OwnerResenas() {
                 <View style={s.sectionHeaderRow}>
                   <View style={[s.sectionHeaderTitle, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <PartyPopper size={16} color={c.secondary} />
-                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>Eventos asociados</Text>
+                    <Text style={[s.eyebrow, { fontSize: 14, flexShrink: 1 }]} numberOfLines={1}>{t('ores.eventosAsociados')}</Text>
                   </View>
                   <Text style={[s.metaText, s.sectionHeaderCount]} numberOfLines={1}>
                     {eventosEncontrados.length === 1
-                      ? '1 coincidencia'
-                      : `${eventosEncontrados.length} coincidencias`}
+                      ? t('ores.unaCoincidencia')
+                      : t('ores.coincidencias', { n: eventosEncontrados.length })}
                   </Text>
                 </View>
 
                 {eventosEncontrados.length === 0 ? (
                   <View style={s.centerBox}>
-                    <Text style={s.stateText}>Ningún evento coincide.</Text>
+                    <Text style={s.stateText}>{t('ores.ningunEvento')}</Text>
                   </View>
                 ) : (
                   eventosEncontrados.slice(0, 5).map((e) => (
@@ -251,7 +252,7 @@ export default function OwnerResenas() {
                       <View style={{ flex: 1, gap: 4 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <View style={s.chip}>
-                            <Text style={[s.chipText, { color: c.secondary }]}>EVENTO</Text>
+                            <Text style={[s.chipText, { color: c.secondary }]}>{t('evento.etiqueta')}</Text>
                           </View>
                           <Text style={s.metaText}>{e.horario}</Text>
                         </View>
@@ -260,8 +261,8 @@ export default function OwnerResenas() {
                           <Star size={13} color={c.secondary} />
                           <Text style={s.metaText}>
                             {e.reviews > 0
-                              ? `${e.rating.toFixed(1)} de ${e.reviews} reseñas`
-                              : 'Sin reseñas'}
+                              ? t('dash.deResenas', { prom: e.rating.toFixed(1), n: e.reviews })
+                              : t('owner.sinResenas')}
                           </Text>
                         </View>
                       </View>
@@ -283,18 +284,18 @@ export default function OwnerResenas() {
           <>
             {/* Mis calificaciones: el promedio y el total son reales. */}
             <View style={s.sectionHeaderRow}>
-              <Text style={s.sectionTitle}>Reseñas recibidas</Text>
+              <Text style={s.sectionTitle}>{t('ores.recibidas')}</Text>
               <View style={s.ratingPill}>
                 <Star size={14} color={c.secondary} />
                 <Text style={s.ratingText}>
                   {ratingPromedio > 0
-                    ? `${ratingPromedio.toFixed(1)} promedio`
-                    : 'Sin datos'}
+                    ? t('ores.promedio', { prom: ratingPromedio.toFixed(1) })
+                    : t('comun.sinDatos')}
                 </Text>
               </View>
             </View>
             <Text style={s.metaText}>
-              {totalResenas} reseñas en {propiedades.items.length} propiedades
+              {t('ores.resenasEn', { n: totalResenas, p: propiedades.items.length })}
             </Text>
 
             {/*
@@ -307,8 +308,8 @@ export default function OwnerResenas() {
             <View style={s.reviewCard}>
               <Text style={s.reviewMeta}>
                 {totalResenas > 0
-                  ? 'Pronto podrás leer aquí el detalle de cada reseña.'
-                  : 'Aún no tienes reseñas. Cuando los viajeros califiquen tus propiedades, aparecerán aquí.'}
+                  ? t('comun.prontoDetalle')
+                  : t('ores.sinResenas')}
               </Text>
             </View>
           </>

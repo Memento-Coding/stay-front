@@ -54,6 +54,7 @@ import {
 } from '../../hooks/usePropiedadesView';
 import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
 import MapaItinerario, { puntosDeParadas } from '../../components/MapaItinerario';
+import { t } from '@stay/i18n';
 
 // Todo el catálogo del backend de dev es de Tuluá; el agente usa la ciudad
 // para acotar la búsqueda.
@@ -72,12 +73,12 @@ const KM_POR_HORA_A_PIE = 4.5;
 
 // Lo que va contando la pantalla mientras el agente trabaja.
 const PASOS_CARGA = [
-  'Leyendo tus gustos',
-  'Buscando lugares cerca de ti',
-  'Eligiendo los mejores',
-  'Trazando tu ruta',
-  'Escribiendo tu plan',
-];
+  'agente.paso1',
+  'agente.paso2',
+  'agente.paso3',
+  'agente.paso4',
+  'agente.paso5',
+] as const;
 
 const CHIPS_VISIBLES = 8;
 
@@ -147,10 +148,11 @@ function ProgresoAgente({ styles, colors }: { styles: AgenteStyles; colors: Pale
     <View
       style={styles.progreso}
       accessibilityRole="progressbar"
-      accessibilityLabel={`${PASOS_CARGA[paso]}. Armando tu plan.`}
+      accessibilityLabel={t('agente.progresoA11y', { paso: t(PASOS_CARGA[paso] ?? 'agente.paso1') })}
       accessibilityLiveRegion="polite"
     >
-      {PASOS_CARGA.map((texto, i) => {
+      {PASOS_CARGA.map((clave, i) => {
+        const texto = t(clave);
         const hecho = i < paso;
         const actual = i === paso;
         return (
@@ -250,8 +252,14 @@ function ParadaCard({
           style={[styles.stepCard, activa && styles.stepCardActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: activa }}
-          accessibilityLabel={`Parada ${p.orden}, ${p.hora}: ${p.nombre}${p.categoria ? `, ${p.categoria}` : ''}${p.calificacion ? `, calificación ${p.calificacion}` : ''}`}
-          accessibilityHint="Resalta la parada en el mapa"
+          accessibilityLabel={t('agente.parada', {
+            orden: p.orden,
+            hora: p.hora,
+            nombre: p.nombre,
+            cat: p.categoria ? `, ${p.categoria}` : '',
+            cal: p.calificacion ? t('agente.calificacion', { n: p.calificacion }) : '',
+          })}
+          accessibilityHint={t('agente.resaltaHint')}
         >
           <ImagenConRespaldo
             uri={propiedad?.foto}
@@ -286,9 +294,9 @@ function ParadaCard({
                 onPress={() => onVerDetalle(propiedad.id)}
                 hitSlop={8}
                 accessibilityRole="link"
-                accessibilityLabel={`Ver detalle de ${p.nombre}`}
+                accessibilityLabel={t('agente.verDetalleDe', { nombre: p.nombre })}
               >
-                <Text style={styles.verDetalleText}>Ver lugar</Text>
+                <Text style={styles.verDetalleText}>{t('agente.verLugar')}</Text>
                 <ChevronRight size={14} color={colors.primary} />
               </Pressable>
             ) : null}
@@ -302,7 +310,7 @@ function ParadaCard({
 /** Indicador "a pie" entre dos paradas, sobre la línea de tiempo. */
 function Tramo({ km, styles, colors }: { km: number; styles: AgenteStyles; colors: Palette['colors'] }) {
   return (
-    <View style={styles.tramo} accessibilityLabel={`${minutosAPie(km)} minutos a pie, ${km} kilómetros`}>
+    <View style={styles.tramo} accessibilityLabel={t('agente.tramoA11y', { min: minutosAPie(km), km })}>
       <View style={styles.tramoLinea} />
       <Footprints size={12} color={colors.text.tertiary} />
       <Text style={styles.tramoText}>
@@ -469,14 +477,14 @@ export default function AgenteScreen() {
     );
     const url = urlGoogleMaps(coords, resultado.itinerario);
     void Share.share({
-      message: ['Mi plan en Tuluá con Stay ✨', '', ...lineas, ...(url ? ['', `Ruta: ${url}`] : [])].join('\n'),
+      message: [t('agente.miPlan'), '', ...lineas, ...(url ? ['', t('agente.ruta', { url })] : [])].join('\n'),
     });
   };
 
   const mensajeError = generar.isError
     ? generar.error instanceof AgentError
       ? generar.error.message
-      : 'No pudimos armar tu plan. Inténtalo de nuevo.'
+      : t('agente.error')
     : undefined;
 
   const resumen = resultado ? resumirItinerario(resultado) : null;
@@ -484,34 +492,34 @@ export default function AgenteScreen() {
 
   const etiquetaUbicacion =
     locStatus === 'granted' && coords
-      ? lugar ?? 'Tu ubicación'
+      ? lugar ?? t('agente.tuUbicacion')
       : sinUbicacion
-        ? 'Sin ubicación · reintentar'
-        : 'Ubicando…';
+        ? t('agente.sinUbicacion')
+        : t('agente.ubicando');
 
   // ------------------------------------------------------------------
   // Contenido del panel según la fase
   // ------------------------------------------------------------------
   const contenidoInicio = (
     <>
-      <Text style={styles.eyebrow}>TU PLAN CON STAY</Text>
+      <Text style={styles.eyebrow}>{t('agente.eyebrow')}</Text>
       <Text style={styles.titulo} accessibilityRole="header">
-        Tu plan en Tuluá, hecho a tu medida
+        {t('agente.titulo')}
       </Text>
       <Text style={styles.subtitulo}>
-        Te recomendamos lugares cerca de ti según lo que te gusta y te trazamos la ruta en el mapa.
+        {t('agente.subtitulo')}
       </Text>
 
       {/* Gustos guardados (solo lectura: se eligieron antes) */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Heart size={16} color={colors.primary} />
-          <Text style={styles.cardTitle}>Basado en tus gustos</Text>
+          <Text style={styles.cardTitle}>{t('agente.basado')}</Text>
         </View>
         {prefsQuery.isLoading ? (
           <View style={styles.inline}>
             <ActivityIndicator color={colors.primary} />
-            <Text style={styles.metaText}>Cargando tus gustos…</Text>
+            <Text style={styles.metaText}>{t('agente.cargandoGustos')}</Text>
           </View>
         ) : gustos.length > 0 ? (
           <View style={styles.chipsWrap}>
@@ -529,7 +537,7 @@ export default function AgenteScreen() {
         ) : (
           <>
             <Text style={styles.metaText}>
-              Aún no sabemos qué te gusta. Elige tus intereses y te armamos el plan.
+              {t('agente.sinGustos')}
             </Text>
             <Pressable
               style={styles.linkRow}
@@ -537,7 +545,7 @@ export default function AgenteScreen() {
               accessibilityRole="link"
             >
               <PenLine size={14} color={colors.primary} />
-              <Text style={styles.linkText}>Elegir mis gustos</Text>
+              <Text style={styles.linkText}>{t('agente.elegirGustos')}</Text>
             </Pressable>
           </>
         )}
@@ -546,9 +554,9 @@ export default function AgenteScreen() {
       {/* Cómo funciona */}
       <View style={styles.comoRow}>
         {[
-          { Icono: Search, texto: 'Buscamos lugares' },
-          { Icono: Route, texto: 'Trazamos la ruta' },
-          { Icono: Sparkles, texto: 'Te contamos el plan' },
+          { Icono: Search, texto: t('agente.como1') },
+          { Icono: Route, texto: t('agente.como2') },
+          { Icono: Sparkles, texto: t('agente.como3') },
         ].map(({ Icono, texto }) => (
           <View key={texto} style={styles.comoItem}>
             <View style={styles.comoIcono}>
@@ -562,10 +570,10 @@ export default function AgenteScreen() {
       {sinUbicacion ? (
         <View style={styles.errorCard} accessibilityRole="alert">
           <Text style={styles.errorText}>
-            {locError ?? 'No pudimos acceder a tu ubicación.'}
+            {locError ?? t('agente.errUbicacion')}
           </Text>
           <Pressable onPress={retryLocation} accessibilityRole="button" hitSlop={8}>
-            <Text style={styles.linkText}>Reintentar</Text>
+            <Text style={styles.linkText}>{t('comun.reintentar')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -582,10 +590,10 @@ export default function AgenteScreen() {
     resultado && resumen ? (
       <>
         <Text style={styles.eyebrow}>
-          {fase === 'revelando' ? 'ARMANDO TU RUTA…' : 'TU ITINERARIO'}
+          {fase === 'revelando' ? t('agente.armandoRuta') : t('agente.itinerario')}
         </Text>
         <Text style={styles.titulo} accessibilityRole="header">
-          {resumen.total} paradas para hoy
+          {t('agente.paradasHoy', { n: resumen.total })}
         </Text>
 
         <View style={styles.statsRow}>
@@ -597,7 +605,7 @@ export default function AgenteScreen() {
           </View>
           <View style={styles.stat}>
             <Footprints size={14} color={colors.primary} />
-            <Text style={styles.statText}>{resumen.distanciaTotal} km de recorrido</Text>
+            <Text style={styles.statText}>{t('agente.kmRecorrido', { km: resumen.distanciaTotal })}</Text>
           </View>
         </View>
 
@@ -644,16 +652,16 @@ export default function AgenteScreen() {
                 onPress={() => setNotaAbierta((v) => !v)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: notaAbierta }}
-                accessibilityHint={notaAbierta ? 'Contrae la nota' : 'Muestra la nota completa'}
+                accessibilityHint={notaAbierta ? t('agente.contraeNota') : t('agente.muestraNota')}
               >
                 <View style={styles.cardHeader}>
                   <Sparkles size={16} color={colors.primary} />
-                  <Text style={styles.cardTitle}>Un consejo de Stay</Text>
+                  <Text style={styles.cardTitle}>{t('agente.consejo')}</Text>
                 </View>
                 <Text style={styles.notaTexto} numberOfLines={notaAbierta ? undefined : 4}>
                   {nota}
                 </Text>
-                <Text style={styles.linkText}>{notaAbierta ? 'Ver menos' : 'Leer más'}</Text>
+                <Text style={styles.linkText}>{notaAbierta ? t('agente.verMenos') : t('agente.leerMas')}</Text>
               </Pressable>
             ) : null}
 
@@ -661,12 +669,12 @@ export default function AgenteScreen() {
               {puntos.length > 0 ? (
                 <Pressable style={styles.accion} onPress={abrirEnMaps} accessibilityRole="button">
                   <Navigation size={16} color={colors.primary} />
-                  <Text style={styles.accionText}>Abrir en Maps</Text>
+                  <Text style={styles.accionText}>{t('agente.abrirMaps')}</Text>
                 </Pressable>
               ) : null}
               <Pressable style={styles.accion} onPress={compartir} accessibilityRole="button">
                 <Share2 size={16} color={colors.primary} />
-                <Text style={styles.accionText}>Compartir</Text>
+                <Text style={styles.accionText}>{t('comun.compartir')}</Text>
               </Pressable>
             </View>
           </>
@@ -695,7 +703,7 @@ export default function AgenteScreen() {
             style={styles.botonFlotante}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={t('comun.volver')}
           >
             <ChevronLeft size={22} color={colors.text.primary} />
           </Pressable>
@@ -705,7 +713,7 @@ export default function AgenteScreen() {
             onPress={sinUbicacion ? retryLocation : undefined}
             disabled={!sinUbicacion}
             accessibilityRole={sinUbicacion ? 'button' : 'text'}
-            accessibilityLabel={`Ubicación: ${etiquetaUbicacion}`}
+            accessibilityLabel={t('agente.ubicacionA11y', { lugar: etiquetaUbicacion })}
           >
             <MapPin size={14} color={sinUbicacion ? colors.dangerSoft : colors.primary} />
             <Text style={styles.ubicacionText} numberOfLines={1}>
@@ -718,7 +726,7 @@ export default function AgenteScreen() {
             style={styles.botonFlotante}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={mapaGrande ? 'Reducir mapa' : 'Ampliar mapa'}
+            accessibilityLabel={mapaGrande ? t('agente.reducirMapa') : t('agente.ampliarMapa')}
           >
             {mapaGrande ? (
               <Minimize2 size={18} color={colors.text.primary} />
@@ -745,9 +753,9 @@ export default function AgenteScreen() {
         >
           {fase === 'buscando' ? (
             <>
-              <Text style={styles.eyebrow}>TU PLAN CON STAY</Text>
+              <Text style={styles.eyebrow}>{t('agente.eyebrow')}</Text>
               <Text style={styles.titulo} accessibilityRole="header">
-                Armando tu plan…
+                {t('agente.armando')}
               </Text>
               <ProgresoAgente styles={styles} colors={colors} />
             </>
@@ -779,10 +787,10 @@ export default function AgenteScreen() {
               )}
               <Text style={fase === 'listo' ? styles.ctaSecundarioText : styles.ctaText}>
                 {fase === 'listo'
-                  ? 'Ver otro plan'
+                  ? t('agente.verOtro')
                   : !coords
-                    ? 'Esperando tu ubicación…'
-                    : 'Crear mi plan'}
+                    ? t('agente.esperandoUbicacion')
+                    : t('agente.crear')}
               </Text>
             </Pressable>
           </View>

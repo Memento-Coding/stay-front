@@ -21,6 +21,7 @@ import {
 import { useAuthStore } from '@stay/store';
 import { useAsignarRolMutation, type Rol } from '@stay/auth';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
+import { t } from '@stay/i18n';
 
 export default function SeleccionCuentaScreen() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function SeleccionCuentaScreen() {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
-        <Text style={s.stateText}>Preparando tu experiencia...</Text>
+        <Text style={s.stateText}>{t('onboarding.preparando')}</Text>
       </SafeAreaView>
     );
   }
@@ -92,13 +93,13 @@ export default function SeleccionCuentaScreen() {
               <ArrowLeft size={22} color={c.onSurface} />
             </Pressable>
             <Text style={s.brand}>Stay</Text>
-            <Text style={s.brandMuted}>· Configuración inicial</Text>
+            <Text style={s.brandMuted}>{t('onboarding.configInicial')}</Text>
           </View>
           <Pressable
             style={s.avatar}
             onPress={logout}
             accessibilityRole="button"
-            accessibilityLabel="Cerrar sesión"
+            accessibilityLabel={t('perfil.cerrarSesion')}
             hitSlop={10}
           >
             <User size={18} color={c.onPrimary} />
@@ -109,9 +110,9 @@ export default function SeleccionCuentaScreen() {
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 1 de 2 · Tipo de cuenta</Text>
+            <Text style={s.stepText}>{t('onboarding.paso1')}</Text>
           </View>
-          <Text style={s.stepMeta}>Cuenta</Text>
+          <Text style={s.stepMeta}>{t('onboarding.cuenta')}</Text>
         </View>
         <View style={s.segments}>
           <View style={[s.segment, s.segmentCurrent]} />
@@ -119,16 +120,16 @@ export default function SeleccionCuentaScreen() {
         </View>
 
         {/* Título */}
-        <Text style={s.title}>¿Cómo quieres usar Stay?</Text>
+        <Text style={s.title}>{t('cuenta.titulo')}</Text>
         <Text style={s.subtitle}>
-          Elige el tipo de cuenta para personalizar tu experiencia.
+          {t('cuenta.subtitulo')}
         </Text>
 
         {/* Helper pill */}
         <View style={s.helperPill}>
           <Lightbulb size={15} color={c.primary} />
           <Text style={s.helperPillText}>
-            Aparece una sola vez tras el primer acceso
+            {t('cuenta.unaVez')}
           </Text>
         </View>
 
@@ -137,7 +138,7 @@ export default function SeleccionCuentaScreen() {
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
               {asignarRol.error?.message ??
-                'No se pudo asignar tu rol. Inténtalo de nuevo.'}
+                t('cuenta.errRol')}
             </Text>
           </View>
         ) : null}
@@ -148,14 +149,14 @@ export default function SeleccionCuentaScreen() {
           selected={seleccion === 'Usuario'}
           onPress={() => setSeleccion('Usuario')}
           icon={<Compass size={24} color={c.primary} />}
-          titulo="Soy usuario"
-          kicker="Turismo"
-          descripcion="Quiero descubrir negocios y lugares, y disfrutar de la plataforma."
+          titulo={t('cuenta.usuarioTitulo')}
+          kicker={t('cuenta.usuarioKicker')}
+          descripcion={t('cuenta.usuarioDesc')}
           tags={[
-            { icon: <Map size={13} color={c.primary} />, label: 'Rutas y spots' },
+            { icon: <Map size={13} color={c.primary} />, label: t('cuenta.rutas') },
             {
               icon: <Ticket size={13} color={c.secondary} />,
-              label: 'Reservas directas',
+              label: t('cuenta.reservas'),
             },
           ]}
         />
@@ -166,18 +167,18 @@ export default function SeleccionCuentaScreen() {
           selected={seleccion === 'Propietario'}
           onPress={() => setSeleccion('Propietario')}
           icon={<Store size={24} color={c.primary} />}
-          titulo="Soy propietario"
+          titulo={t('cuenta.propTitulo')}
           kicker="Partner & Host"
           kickerAlt
-          descripcion="Quiero registrar y administrar mi negocio dentro de Stay."
+          descripcion={t('cuenta.propDesc')}
           tags={[
             {
               icon: <BarChart3 size={13} color={c.primary} />,
-              label: 'Panel analítico',
+              label: t('cuenta.panel'),
             },
             {
               icon: <BadgeCheck size={13} color={c.secondary} />,
-              label: 'Perfil verificado',
+              label: t('cuenta.verificado'),
             },
           ]}
         />
@@ -186,8 +187,7 @@ export default function SeleccionCuentaScreen() {
         <View style={s.footnote}>
           <Info size={18} color={c.secondary} />
           <Text style={s.footnoteText}>
-            Podrás solicitar o cambiar tu rol comercial en cualquier momento
-            desde los ajustes de tu perfil.
+            {t('cuenta.nota')}
           </Text>
         </View>
       </ScrollView>
@@ -204,7 +204,7 @@ export default function SeleccionCuentaScreen() {
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <>
-              <Text style={s.primaryButtonText}>Continuar</Text>
+              <Text style={s.primaryButtonText}>{t('comun.continuar')}</Text>
               <ArrowRight size={20} color={c.onPrimary} />
             </>
           )}
@@ -213,10 +213,10 @@ export default function SeleccionCuentaScreen() {
           style={s.tertiaryAction}
           onPress={explicarTiposDeCuenta}
           accessibilityRole="button"
-          accessibilityHint="Explica la diferencia entre cuenta de usuario y de propietario."
+          accessibilityHint={t('cuenta.explicaHint')}
         >
           <Text style={s.tertiaryActionText}>
-            ¿Tienes dudas sobre los tipos de cuenta?
+            {t('cuenta.dudas')}
           </Text>
         </Pressable>
       </View>
@@ -227,13 +227,9 @@ export default function SeleccionCuentaScreen() {
 /** Antes el enlace no hacía nada al tocarlo. */
 function explicarTiposDeCuenta() {
   Alert.alert(
-    'Tipos de cuenta',
-    'Usuario: para viajar. Explora lugares y eventos, deja reseñas y arma ' +
-      'itinerarios con IA.\n\n' +
-      'Propietario: para negocios. Registra tus propiedades, crea eventos y ' +
-      'revisa las reseñas que reciben. Te pediremos el NIT y la cédula para ' +
-      'verificar el negocio; puedes subirlos más tarde.',
-    [{ text: 'Entendido' }],
+    t('cuenta.tipos'),
+    t('cuenta.tiposTexto'),
+    [{ text: t('comun.entendido') }],
   );
 }
 

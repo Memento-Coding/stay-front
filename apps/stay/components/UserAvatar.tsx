@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Text } from '@stay/ui';
 import { User } from 'lucide-react-native';
 import { useAuthStore } from '@stay/store';
+import { t } from '@stay/i18n';
 
 type Props = {
   /** Diámetro del avatar en px. */
@@ -63,7 +64,7 @@ export function UserAvatar({
           contentFit="cover"
           transition={150}
           onError={() => setImageError(true)}
-          accessibilityLabel="Foto de perfil"
+          accessibilityLabel={t('comun.fotoPerfil')}
         />
       </View>
     );

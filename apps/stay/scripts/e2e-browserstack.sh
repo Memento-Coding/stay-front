@@ -57,7 +57,7 @@ SUITE_URL=$(curl -sf -u "$AUTH" -X POST "$API/test-suite" -F "file=@${TMP}/flows
   | python3 -c 'import sys,json; print(json.load(sys.stdin)["test_suite_url"])')
 
 # 4. Lanza el build con las credenciales de prueba como variables de entorno.
-PAYLOAD=$(FLUJOS="$FLUJOS" DEVICES="$DEVICES" APP_URL="$APP_URL" SUITE_URL="$SUITE_URL" TAG="$TAG" python3 - <<'PY'
+PAYLOAD=$(PLATAFORMA="$PLATAFORMA" FLUJOS="$FLUJOS" DEVICES="$DEVICES" APP_URL="$APP_URL" SUITE_URL="$SUITE_URL" TAG="$TAG" python3 - <<'PY'
 import json, os
 env = {k: os.environ[k] for k in
        ("USER_EMAIL", "USER_PASSWORD", "OWNER_EMAIL", "OWNER_PASSWORD", "PLACE_ID", "EVENT_ID")
@@ -73,6 +73,9 @@ print(json.dumps({
     "deviceLogs": "true",
     "networkLogs": "true",
     "video": "true",
+    # La app sigue el idioma del teléfono y los flujos buscan textos en español.
+    # En iOS el idioma va como argumento de launchApp en cada flujo.
+    **({"language": "es", "locale": "CO"} if os.environ.get("PLATAFORMA") == "android" else {}),
 }))
 PY
 )
