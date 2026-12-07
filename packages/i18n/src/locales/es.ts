@@ -529,6 +529,7 @@ export const es = {
     comunicacion: "Preferencias de comunicación",
     confirmarCerrar: "¿Estás seguro de que deseas cerrar sesión en Stay?",
     correo: "Correo electrónico",
+    creditosFotos: "Créditos de las fotos",
     cuenta: "Cuenta",
     desconectar: "Desconectar esta cuenta",
     editarPreferencias: "Editar preferencias",

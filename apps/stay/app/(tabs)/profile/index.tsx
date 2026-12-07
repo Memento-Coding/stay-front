@@ -4,6 +4,8 @@ import { type Palette } from '@stay/styles';
 import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@stay/store';
+import { cerrarSesionGoogle } from '@stay/auth';
+import { creditosFotosPortada } from '../../../utils/portada';
 import { usePreferencias } from '../../../utils/preferencias/hooks';
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -14,6 +16,7 @@ import {
   Pencil,
   HelpCircle,
   ShieldCheck,
+  Image as ImageIcon,
   LogOut,
   ChevronRight,
   Sparkles,
@@ -71,6 +74,8 @@ export default function ProfileScreen() {
           onPress: () => {
             logout();
             router.replace('/auth/login');
+            // Cierra también la sesión de Google en el navegador (Android).
+            void cerrarSesionGoogle();
           },
         },
       ],
@@ -241,6 +246,18 @@ export default function ProfileScreen() {
               <ShieldCheck size={20} color={c.text.primary} />
             </View>
             <Text style={styles.actionLabel}>{t('perfil.terminos')}</Text>
+            <ChevronRight size={18} color={c.text.tertiary} />
+          </Pressable>
+          <View style={styles.divider} />
+          <Pressable
+            style={styles.actionRow}
+            onPress={() => Alert.alert(t('perfil.creditosFotos'), creditosFotosPortada())}
+            accessibilityRole="button"
+          >
+            <View style={styles.actionIconBox}>
+              <ImageIcon size={20} color={c.text.primary} />
+            </View>
+            <Text style={styles.actionLabel}>{t('perfil.creditosFotos')}</Text>
             <ChevronRight size={18} color={c.text.tertiary} />
           </Pressable>
         </View>

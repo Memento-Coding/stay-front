@@ -530,6 +530,7 @@ export const en: Diccionario = {
     comunicacion: "Communication preferences",
     confirmarCerrar: "Are you sure you want to log out of Stay?",
     correo: "Email",
+    creditosFotos: "Photo credits",
     cuenta: "Account",
     desconectar: "Disconnect this account",
     editarPreferencias: "Edit preferences",

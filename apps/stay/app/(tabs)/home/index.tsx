@@ -61,9 +61,6 @@ export default function HomeScreen() {
   const abrirPerfil = useCallback(() => router.push('/(tabs)/profile'), [router]);
 
   const nombre = usuario?.nombre?.split(' ')[0];
-  // Foto del hero: la del primer alojamiento con imagen; si no hay, el hero
-  // cae a su degradado de marca (resiliente).
-  const fotoHero = propiedades.items.find((p) => p.foto)?.foto ?? null;
 
   return (
     <View style={homeStyles.container}>
@@ -75,7 +72,6 @@ export default function HomeScreen() {
       >
         <HeroPortada
           nombre={nombre}
-          foto={fotoHero}
           onSubmit={onSearch}
           onAvatarPress={abrirPerfil}
         />
