@@ -5,6 +5,7 @@ import { Text, SegmentedTabs } from '@stay/ui';
 import { createOwnerStyles } from '@stay/styles';
 import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
 import { useAuthStore } from '@stay/store';
+import { cerrarSesionGoogle } from '@stay/auth';
 import {
   User,
   Settings,
@@ -76,6 +77,8 @@ export default function OwnerPerfil() {
         onPress: () => {
           logout();
           router.replace('/auth/login');
+          // Cierra también la sesión de Google en el navegador (Android).
+          void cerrarSesionGoogle();
         },
       },
     ]);
