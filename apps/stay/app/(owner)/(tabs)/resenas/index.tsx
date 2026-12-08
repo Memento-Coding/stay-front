@@ -26,6 +26,8 @@ import {
 } from 'lucide-react-native';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
 import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
+import { useCalificacionesDePropiedades } from '@stay/api';
+import { ResenasRecibidas, type ResenaRecibida } from '../../../../components/owner/ResenasRecibidas';
 import { t } from '@stay/i18n';
 
 export default function OwnerResenas() {
@@ -46,6 +48,20 @@ export default function OwnerResenas() {
     isError,
     refetch,
   } = useOwnerDashboardView();
+
+  // Reseñas de las propiedades que tienen alguna, de la más reciente a la más antigua.
+  const conResenas = useMemo(() => propiedades.items.filter((p) => p.reviews > 0), [propiedades.items]);
+  const consultas = useCalificacionesDePropiedades(conResenas.map((p) => p.id));
+  const cargandoResenas = consultas.some((r) => r.isLoading);
+  const errorResenas = consultas.some((r) => r.isError);
+  const recibidas = useMemo<ResenaRecibida[]>(
+    () =>
+      consultas
+        .flatMap((r, i) => (r.data ?? []).map((cal) => ({ ...cal, lugar: conResenas[i]?.nombre })))
+        .sort((a, b) => (b.fecha_publicacion ?? '').localeCompare(a.fecha_publicacion ?? '')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [consultas.map((r) => r.dataUpdatedAt).join(','), conResenas],
+  );
 
   // Búsqueda en cliente sobre las propiedades y eventos del propietario.
   const q = query.trim().toLowerCase();
@@ -298,20 +314,20 @@ export default function OwnerResenas() {
               {t('ores.resenasEn', { n: totalResenas, p: propiedades.items.length })}
             </Text>
 
-            {/*
-              El backend aún no expone el listado de calificaciones
-              (`GET /calificacion` responde 400 y no existe
-              `GET /propiedad-calificacion/{id}`). Antes se mostraban reseñas
-              de ejemplo con nombres inventados; ahora solo se informa el
-              estado real. Cuando exista el endpoint, listar aquí las reseñas.
-            */}
-            <View style={s.reviewCard}>
-              <Text style={s.reviewMeta}>
-                {totalResenas > 0
-                  ? t('comun.prontoDetalle')
-                  : t('ores.sinResenas')}
-              </Text>
-            </View>
+            {/* Las mismas reseñas que ven los turistas en cada lugar. */}
+            {cargandoResenas ? (
+              <ActivityIndicator color={c.secondary} accessibilityLabel={t('comun.cargandoResenas')} />
+            ) : errorResenas && recibidas.length === 0 ? (
+              <Pressable onPress={() => consultas.forEach((r) => r.refetch())} accessibilityRole="button" style={s.reviewCard}>
+                <Text style={s.reviewMeta}>{t('comun.errResenas')}</Text>
+              </Pressable>
+            ) : recibidas.length > 0 ? (
+              <ResenasRecibidas resenas={recibidas} />
+            ) : (
+              <View style={s.reviewCard}>
+                <Text style={s.reviewMeta}>{t('ores.sinResenas')}</Text>
+              </View>
+            )}
           </>
         )}
       </ScrollView>

@@ -1,6 +1,6 @@
 // Custom hooks (TanStack Query) de las tablas puente (asociaciones).
 
-import { useQuery, useMutation, useQueryClient } from '@stay/query';
+import { useQuery, useQueries, useMutation, useQueryClient } from '@stay/query';
 import { queryKeys } from '../queryKeys';
 import type { UUID, DeleteResponse } from '../common.types';
 import {
@@ -8,6 +8,7 @@ import {
   getCalificacionesDeEvento,
   deleteEventoCalificacion,
   createPropiedadCalificacion,
+  getCalificacionesDePropiedad,
   createPropiedadEvento,
 } from './asociaciones.service';
 import type {
@@ -16,6 +17,7 @@ import type {
   CreatePropiedadEventoRequest,
   AsociacionRegistro,
   CalificacionesDeEvento,
+  CalificacionesDePropiedad,
 } from './asociaciones.types';
 
 // --- Evento ↔ Calificación -------------------------------------------------
@@ -63,6 +65,29 @@ export function useDeleteEventoCalificacion() {
 }
 
 // --- Propiedad ↔ Calificación ----------------------------------------------
+
+/** Reseñas públicas de una propiedad. */
+export function useCalificacionesDePropiedad(idPropiedad: UUID | undefined) {
+  return useQuery<CalificacionesDePropiedad, Error>({
+    queryKey: queryKeys.propiedadCalificacion.byPropiedad(idPropiedad ?? ''),
+    queryFn: ({ signal }) =>
+      getCalificacionesDePropiedad(idPropiedad as UUID, signal),
+    enabled: Boolean(idPropiedad),
+  });
+}
+
+/**
+ * Reseñas de varias propiedades a la vez (vista del propietario). Comparte
+ * caché con `useCalificacionesDePropiedad`.
+ */
+export function useCalificacionesDePropiedades(idsPropiedad: UUID[]) {
+  return useQueries({
+    queries: idsPropiedad.map((id) => ({
+      queryKey: queryKeys.propiedadCalificacion.byPropiedad(id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => getCalificacionesDePropiedad(id, signal),
+    })),
+  });
+}
 
 /** Asocia una calificación a una propiedad. */
 export function useCreatePropiedadCalificacion() {

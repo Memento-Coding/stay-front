@@ -4,6 +4,7 @@ import {
   createPropiedadCalificacion,
   createEventoCalificacion,
   useCalificacionesDeEvento,
+  useCalificacionesDePropiedad,
   useEventosPorPropietario,
   queryKeys,
 } from '@stay/api';
@@ -76,6 +77,8 @@ export function useCalificar(objetivo: ObjetivoCalificacion) {
       qc.invalidateQueries({ queryKey: queryKeys.eventos.all });
       if (objetivo.tipo === 'evento') {
         qc.invalidateQueries({ queryKey: queryKeys.eventoCalificacion.byEvento(objetivo.id) });
+      } else {
+        qc.invalidateQueries({ queryKey: queryKeys.propiedadCalificacion.byPropiedad(objetivo.id) });
       }
     },
   });
@@ -84,13 +87,24 @@ export function useCalificar(objetivo: ObjetivoCalificacion) {
 /**
  * Reseñas de un evento. `GET /evento-calificacion/{id}` responde 404 cuando
  * el evento aún no tiene ninguna: eso es «sin reseñas», no un error.
- * Las de una propiedad no se pueden listar (no existe el GET).
  */
 export function useResenasEvento(idEvento: UUID | undefined) {
   const query = useCalificacionesDeEvento(idEvento);
   const sinResenas = query.error instanceof ApiError && query.error.status === 404;
   return {
     resenas: Array.isArray(query.data) ? query.data : [],
+    isLoading: query.isLoading,
+    isError: query.isError && !sinResenas,
+    refetch: query.refetch,
+  };
+}
+
+/** Reseñas públicas de una propiedad (lista vacía si no tiene). */
+export function useResenasPropiedad(idPropiedad: UUID | undefined) {
+  const query = useCalificacionesDePropiedad(idPropiedad);
+  const sinResenas = query.error instanceof ApiError && query.error.status === 404;
+  return {
+    resenas: query.data ?? [],
     isLoading: query.isLoading,
     isError: query.isError && !sinResenas,
     refetch: query.refetch,

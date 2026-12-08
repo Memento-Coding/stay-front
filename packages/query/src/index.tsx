@@ -11,6 +11,7 @@ export {
   useMutation,
   useQueryClient,
   useInfiniteQuery,
+  useQueries,
 } from '@tanstack/react-query';
 export type {
   UseQueryOptions,

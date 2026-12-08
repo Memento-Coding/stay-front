@@ -53,3 +53,9 @@ export interface AsociacionRegistro {
  * calificaciones asociadas a un evento.
  */
 export type CalificacionesDeEvento = Calificacion[];
+
+/**
+ * GET /propiedad-calificacion/{id_propiedad}: reseñas públicas de una
+ * propiedad, las más recientes primero (lista vacía si no tiene).
+ */
+export type CalificacionesDePropiedad = Calificacion[];
