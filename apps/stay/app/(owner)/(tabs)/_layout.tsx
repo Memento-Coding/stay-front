@@ -8,6 +8,9 @@ export default function OwnerTabsLayout() {
   return (
     <Tabs
       id={undefined}
+      // Atrás vuelve a la pestaña anterior (p. ej. al perfil desde "Mis propiedades"),
+      // no siempre al dashboard.
+      backBehavior="history"
       screenOptions={tabBarOptions}
     >
       <Tabs.Screen

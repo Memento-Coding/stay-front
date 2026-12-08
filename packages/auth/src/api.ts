@@ -177,6 +177,29 @@ export function actualizarUsuario(
   });
 }
 
+/** Registro de propietario (GET/PUT /propietarios/{id}): keys S3 de sus documentos. */
+export interface Propietario {
+  id_usuario: string;
+  foto_nit: string | null;
+  foto_cedula: string | null;
+}
+
+/** Datos del propietario, entre ellos si ya subió el NIT y la cédula. */
+export function obtenerPropietario(idUsuario: string): Promise<Propietario> {
+  return apiFetch<Propietario>(`/propietarios/${idUsuario}`);
+}
+
+/** Guarda la key S3 del NIT o de la cédula ya subidos. */
+export function actualizarDocumentosPropietario(
+  idUsuario: string,
+  input: { foto_nit?: string | null; foto_cedula?: string | null },
+): Promise<Propietario> {
+  return apiFetch<Propietario>(`/propietarios/${idUsuario}`, {
+    method: 'PUT',
+    body: input,
+  });
+}
+
 /**
  * Sube una imagen de avatar a S3 y devuelve la *key* del objeto (no la URL).
  * Flujo: pide una upload-url tipo 'avatar', sube el binario con PUT y retorna

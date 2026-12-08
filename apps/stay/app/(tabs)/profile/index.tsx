@@ -1,4 +1,4 @@
-import { View, StyleSheet, Pressable, Alert, ScrollView, Switch } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, ScrollView, Switch, Linking } from 'react-native';
 import { Text, SegmentedTabs } from '@stay/ui';
 import { type Palette } from '@stay/styles';
 import { useThemedStyles, useTheme, type ThemeMode } from '@stay/theme';
@@ -241,7 +241,11 @@ export default function ProfileScreen() {
             <ChevronRight size={18} color={c.text.tertiary} />
           </Pressable>
           <View style={styles.divider} />
-          <Pressable style={styles.actionRow}>
+          <Pressable
+            style={styles.actionRow}
+            onPress={() => Linking.openURL('https://www.stay-app.dev/privacidad')}
+            accessibilityRole="link"
+          >
             <View style={styles.actionIconBox}>
               <ShieldCheck size={20} color={c.text.primary} />
             </View>

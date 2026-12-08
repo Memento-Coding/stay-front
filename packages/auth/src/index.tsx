@@ -12,6 +12,8 @@ export {
   actualizarUsuario,
   subirAvatar,
   getCognitoSub,
+  obtenerPropietario,
+  actualizarDocumentosPropietario,
 } from './api';
 export type {
   Usuario,
@@ -26,6 +28,7 @@ export type {
   TipoDocumento,
   TipoUpload,
   ActualizarUsuarioInput,
+  Propietario,
 } from './api';
 export { loginWithGoogle, cerrarSesionGoogle, GoogleAuthError, decodeJwtPayload } from './google';
 export {
