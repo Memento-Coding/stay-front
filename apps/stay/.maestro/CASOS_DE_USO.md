@@ -124,6 +124,7 @@ login.
 | P10 | Perfil del propietario: accesos de "Mi negocio" y cerrar sesión | `OWNER_*` | ✅ | smoke |
 | P11 | Crear evento sin propiedades → pide crear una propiedad primero | Propietario sin propiedades (P01) | ✅ | regresion, crea-datos |
 | P12 | Cambiar la foto de perfil del propietario desde la galería y eliminarla | `OWNER_*` y una foto en la galería | ✅ | regresion, crea-datos |
+| P13 | Perfil del propietario: estado real de NIT y cédula, editar el nombre, correo no editable, Atrás vuelve al perfil (Android) y "Explorar Stay" | `OWNER_*` | ✅ | regresion, crea-datos |
 
 > P04 → P05 → P06 → P07 → P08 forman **un solo flujo encadenado**
 > (`propietario/P04-P08_ciclo_propiedad_evento.yaml`). Así cada corrida crea sus

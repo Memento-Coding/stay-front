@@ -1,0 +1,64 @@
+appId: com.memento.stay.preview
+name: P13 Perfil del propietario - documentos, nombre, correo, Explorar y volver atrás
+tags: [propietario, regresion, crea-datos]
+# Cubre los hallazgos #20, #21, #24, #25 y #26 de las pruebas manuales.
+# Subir NIT/cédula (#22, #23) usa el selector nativo de archivos: manual, como P02.
+---
+- runFlow: ../subflows/login_propietario.yaml
+- tapOn:
+    id: "tab-perfil"
+- assertVisible: "Resumen del negocio"
+
+# #21: el estado de los documentos es real (contador y filas con Cargado/Pendiente).
+- scrollUntilVisible:
+    element: "Verificación y Documentos"
+    direction: DOWN
+- assertVisible: "[0-2] de 2 completado"
+- assertVisible:
+    id: "perfil-doc-nit"
+- assertVisible:
+    id: "perfil-doc-cedula"
+
+# #24: editar el nombre (la cuenta de prueba queda como "Propietario E2E").
+- scrollUntilVisible:
+    element:
+      id: "perfil-editar-nombre"
+    direction: DOWN
+- tapOn:
+    id: "perfil-editar-nombre"
+- tapOn:
+    id: "perfil-nombre-input"
+- eraseText: 60
+- inputText: "Propietario E2E"
+- tapOn:
+    id: "perfil-nombre-guardar"
+- extendedWaitUntil:
+    visible: ".*Propietario E2E.*"
+    timeout: 10000
+
+# #25: el correo es el usuario de acceso y no se edita.
+- assertVisible: "Es tu usuario para iniciar sesión.*"
+
+# #26: Atrás desde "Mis propiedades" vuelve al perfil (Android tiene botón Atrás).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: "Mis propiedades.*"
+          direction: DOWN
+      - tapOn: "Mis propiedades.*"
+      - assertVisible: "Mis Propiedades"
+      - back
+      - assertVisible: "Resumen del negocio"
+
+# #20: Explorar Stay muestra lugares de otros negocios.
+- scrollUntilVisible:
+    element:
+      id: "perfil-explorar"
+    direction: DOWN
+- tapOn:
+    id: "perfil-explorar"
+- extendedWaitUntil:
+    visible: "Explorar Stay"
+    timeout: 15000
