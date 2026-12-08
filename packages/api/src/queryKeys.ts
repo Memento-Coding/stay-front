@@ -40,6 +40,11 @@ export const queryKeys = {
     detail: (id: UUID) =>
       [...queryKeys.calificaciones.all, 'detail', id] as const,
   },
+  propiedadCalificacion: {
+    all: ['propiedad-calificacion'] as const,
+    byPropiedad: (idPropiedad: UUID) =>
+      [...queryKeys.propiedadCalificacion.all, idPropiedad] as const,
+  },
   eventoCalificacion: {
     all: ['evento-calificacion'] as const,
     byEvento: (idEvento: UUID) =>

@@ -8,7 +8,19 @@ import type {
   CreatePropiedadEventoRequest,
   AsociacionRegistro,
   CalificacionesDeEvento,
+  CalificacionesDePropiedad,
 } from './asociaciones.types';
+import type { Calificacion } from '../calificacion/calificacion.types';
+
+/**
+ * Los GET de reseñas responden `{ id_evento|id_propiedad, calificaciones }`.
+ * Se acepta también un array suelto por compatibilidad.
+ */
+function soloCalificaciones(r: unknown): Calificacion[] {
+  if (Array.isArray(r)) return r as Calificacion[];
+  const lista = (r as { calificaciones?: unknown } | null)?.calificaciones;
+  return Array.isArray(lista) ? (lista as Calificacion[]) : [];
+}
 
 // --- Evento ↔ Calificación -------------------------------------------------
 
@@ -33,10 +45,10 @@ export function getCalificacionesDeEvento(
   idEvento: UUID,
   signal?: AbortSignal,
 ): Promise<CalificacionesDeEvento> {
-  return apiFetch<CalificacionesDeEvento>(
-    `/evento-calificacion/${idEvento}`,
-    { method: 'GET', signal },
-  );
+  return apiFetch<unknown>(`/evento-calificacion/${idEvento}`, {
+    method: 'GET',
+    signal,
+  }).then(soloCalificaciones);
 }
 
 /**
@@ -64,6 +76,20 @@ export function createPropiedadCalificacion(
     method: 'POST',
     body,
   });
+}
+
+/**
+ * GET /propiedad-calificacion/{id_propiedad}
+ * Reseñas públicas de una propiedad, con el nombre corto del autor.
+ */
+export function getCalificacionesDePropiedad(
+  idPropiedad: UUID,
+  signal?: AbortSignal,
+): Promise<CalificacionesDePropiedad> {
+  return apiFetch<unknown>(`/propiedad-calificacion/${idPropiedad}`, {
+    method: 'GET',
+    signal,
+  }).then(soloCalificaciones);
 }
 
 // --- Propiedad ↔ Evento ----------------------------------------------------

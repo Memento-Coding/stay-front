@@ -42,7 +42,7 @@ const FECHA = () => formatoFecha({ day: 'numeric', month: 'short', year: 'numeri
 
 interface FormularioCalificacionProps {
   objetivo: ObjetivoCalificacion;
-  /** Reseña previa del usuario (solo eventos: las de propiedades no se pueden leer). */
+  /** Reseña previa del usuario: el formulario pasa a editarla. */
   existente?: Calificacion;
 }
 
@@ -174,7 +174,7 @@ export function ListaResenas({ resenas, vacio }: ListaResenasProps) {
   return (
     <View style={listStyles.lista}>
       {resenas.map((r) => {
-        const autor = r.id_cliente === miId ? t('resenas.tu') : t('perfil.viajero');
+        const autor = r.id_cliente === miId ? t('resenas.tu') : r.autor || t('perfil.viajero');
         const fecha = r.fecha_publicacion ? FECHA().format(new Date(r.fecha_publicacion)) : '';
         return (
           <View

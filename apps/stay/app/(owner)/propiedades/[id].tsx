@@ -21,6 +21,8 @@ import { useDeletePropiedad } from '@stay/api';
 import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
 import { useMisEventosView } from '../../../hooks/owner/useMisEventosView';
 import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
+import { ResenasRecibidas } from '../../../components/owner/ResenasRecibidas';
+import { useResenasPropiedad } from '../../../hooks/useCalificar';
 import { t } from '@stay/i18n';
 
 export default function DetallePropiedad() {
@@ -29,6 +31,7 @@ export default function DetallePropiedad() {
   const { palette } = useTheme();
   const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
+  const resenas = useResenasPropiedad(id);
 
   const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
   const eliminar = useDeletePropiedad();
@@ -230,19 +233,20 @@ export default function DetallePropiedad() {
           </Text>
         </View>
 
-        {/*
-          El promedio y el total de arriba son reales (vienen embebidos en la
-          propiedad). El backend aún no tiene endpoint para listar las
-          calificaciones de una propiedad, así que no se inventan reseñas:
-          antes aquí salían datos de ejemplo incluso con 0 reseñas.
-        */}
-        <View style={s.reviewCard}>
-          <Text style={s.reviewMeta}>
-            {p.reviews > 0
-              ? t('comun.prontoDetalle')
-              : t('opd.sinResenas')}
-          </Text>
-        </View>
+        {/* Las mismas reseñas que ven los turistas en la ficha del lugar. */}
+        {resenas.isLoading ? (
+          <ActivityIndicator color={c.secondary} accessibilityLabel={t('comun.cargandoResenas')} />
+        ) : resenas.isError ? (
+          <Pressable onPress={() => resenas.refetch()} accessibilityRole="button" style={s.reviewCard}>
+            <Text style={s.reviewMeta}>{t('comun.errResenas')}</Text>
+          </Pressable>
+        ) : resenas.resenas.length > 0 ? (
+          <ResenasRecibidas resenas={resenas.resenas} />
+        ) : (
+          <View style={s.reviewCard}>
+            <Text style={s.reviewMeta}>{t('opd.sinResenas')}</Text>
+          </View>
+        )}
       </ScrollView>
 
       <CargandoOverlay visible={eliminar.isPending} mensaje={t('opd.eliminando')} />

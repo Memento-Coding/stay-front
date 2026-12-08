@@ -6,6 +6,7 @@ import {
   Linking,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { Text, Button, Skeleton } from '@stay/ui';
 import type { ScrollViewInstance } from 'react-native';
@@ -18,6 +19,8 @@ import MapPreview from '../../components/MapPreview';
 import { ImagenConRespaldo, esFotoReferencia } from '../../components/ImagenConRespaldo';
 import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { usePlaceDetailView } from '../../hooks/usePlaceDetailView';
+import { useResenasPropiedad } from '../../hooks/useCalificar';
+import { useAuthStore } from '@stay/store';
 import { compartirEnStay } from '../../utils/compartir';
 import { t } from '@stay/i18n';
 
@@ -35,7 +38,10 @@ export default function PlaceDetailScreen() {
   // Abierto desde un enlace compartido no hay pantalla previa: volver al home.
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home' as never));
 
-  const { propiedad, reviews, reviewCount, averageRating, isLoading, isError, refetch } = usePlaceDetailView(id);
+  const { propiedad, reviewCount, averageRating, isLoading, isError, refetch } = usePlaceDetailView(id);
+  const resenas = useResenasPropiedad(id);
+  const miId = useAuthStore((st) => st.usuario?.id_usuario);
+  const mia = resenas.resenas.find((r) => r.id_cliente === miId);
 
   if (isLoading) {
     return (
@@ -194,19 +200,21 @@ export default function PlaceDetailScreen() {
             <Text style={placeDetailStyles.sectionTitle} accessibilityRole="header">
               {t('lugar.resenas')}
             </Text>
-            <ListaResenas
-              resenas={reviews}
-              vacio={
-                reviewCount > 0
-                  ? reviewCount === 1
-                    ? t('lugar.resenaSinTexto')
-                    : t('lugar.resenasSinTexto', { n: reviewCount })
-                  : t('lugar.sinResenas')
-              }
-            />
-            <FormularioCalificacion
-              objetivo={{ tipo: 'lugar', id: propiedad.id_propiedad, idPropietario: propiedad.id_propietario }}
-            />
+            {resenas.isLoading ? (
+              <ActivityIndicator color={palette.colors.primary} accessibilityLabel={t('comun.cargandoResenas')} />
+            ) : resenas.isError ? (
+              <Pressable onPress={() => resenas.refetch()} accessibilityRole="button" hitSlop={10}>
+                <Text style={placeDetailStyles.descriptionText}>{t('comun.errResenas')}</Text>
+              </Pressable>
+            ) : (
+              <ListaResenas resenas={resenas.resenas} vacio={t('lugar.sinResenas')} />
+            )}
+            {!resenas.isLoading ? (
+              <FormularioCalificacion
+                objetivo={{ tipo: 'lugar', id: propiedad.id_propiedad, idPropietario: propiedad.id_propietario }}
+                existente={mia}
+              />
+            ) : null}
           </View>
         </View>
       </ScrollView>

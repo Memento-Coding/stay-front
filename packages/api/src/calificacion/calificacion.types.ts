@@ -12,6 +12,13 @@ export interface Calificacion extends SoftDeletable {
   comentario?: string | null;
   fecha_publicacion?: ISODateString | null;
   id_cliente: UUID;
+  /**
+   * Nombre corto del autor ("Ana M.") que añaden los GET de reseñas de
+   * propiedad y evento. `null` si el usuario ya no existe.
+   */
+  autor?: string | null;
+  /** Foto de perfil del autor, si tiene. */
+  foto_autor?: string | null;
 }
 
 /** Respuesta de POST /calificacion: mensaje + entidad creada. */
