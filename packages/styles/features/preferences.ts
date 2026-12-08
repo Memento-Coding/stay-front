@@ -1,15 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { ownerColors as c } from '../colors';
+import type { Palette } from '../colors';
 
 /**
  * Pantalla de selección de preferencias (onboarding de usuario nuevo).
  * Tema "Celestial Navigator": fondo midnight, superficies tonales, acento neón.
  * Sin iconos en las tarjetas: prioriza nombre, espaciado y estados.
  */
-export const preferencesStyles = StyleSheet.create({
+export const createPreferencesStyles = (p: Palette) =>
+  StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -31,17 +32,17 @@ export const preferencesStyles = StyleSheet.create({
     gap: 8,
   },
   brand: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 18,
     fontWeight: '800',
   },
   brandMuted: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 13,
     fontWeight: '500',
   },
   skip: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     fontWeight: '600',
   },
@@ -49,7 +50,7 @@ export const preferencesStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -68,23 +69,23 @@ export const preferencesStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   stepDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   stepText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   stepMeta: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -96,24 +97,24 @@ export const preferencesStyles = StyleSheet.create({
     width: 24,
     height: 5,
     borderRadius: 3,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
   },
   segmentActive: {
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   segmentCurrent: {
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
   },
 
   // ---------- Título ----------
   title: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 32,
     fontWeight: '800',
     letterSpacing: -0.5,
   },
   subtitle: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 15,
     lineHeight: 21,
   },
@@ -123,14 +124,14 @@ export const preferencesStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
   searchInput: {
     flex: 1,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     padding: 0,
   },
@@ -145,30 +146,30 @@ export const preferencesStyles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
   },
   counterText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
   },
   counterValue: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontWeight: '700',
   },
   progressTrack: {
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     overflow: 'hidden',
   },
   progressFill: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   limitNote: {
-    color: c.warning,
+    color: p.ownerColors.warning,
     fontSize: 13,
   },
 
@@ -185,7 +186,7 @@ export const preferencesStyles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 18,
     paddingHorizontal: 16,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -199,18 +200,18 @@ export const preferencesStyles = StyleSheet.create({
   },
   cardText: {
     flex: 1,
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 15,
     fontWeight: '600',
   },
   cardTextSelected: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
   },
   check: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -223,10 +224,10 @@ export const preferencesStyles = StyleSheet.create({
     gap: 8,
     paddingVertical: 16,
     borderRadius: 14,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   exploreText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -237,14 +238,14 @@ export const preferencesStyles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 24,
     gap: 10,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   primaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.primaryContainer,
+    backgroundColor: p.ownerColors.primaryContainer,
     borderRadius: 9999,
     paddingVertical: 17,
   },
@@ -252,12 +253,12 @@ export const preferencesStyles = StyleSheet.create({
     opacity: 0.5,
   },
   primaryButtonText: {
-    color: c.onPrimary,
+    color: p.ownerColors.onPrimary,
     fontSize: 16,
     fontWeight: '800',
   },
   resetText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     textAlign: 'center',
     fontWeight: '600',
@@ -270,16 +271,16 @@ export const preferencesStyles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
     gap: 16,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   stateTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 18,
     fontWeight: '700',
     textAlign: 'center',
   },
   stateText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
@@ -288,13 +289,13 @@ export const preferencesStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     borderRadius: 9999,
     paddingVertical: 14,
     paddingHorizontal: 24,
   },
   retryText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -304,8 +305,10 @@ export const preferencesStyles = StyleSheet.create({
     padding: 12,
   },
   errorBannerText: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 13,
     textAlign: 'center',
   },
 });
+
+export type PreferencesStyles = ReturnType<typeof createPreferencesStyles>;

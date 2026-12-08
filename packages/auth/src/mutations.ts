@@ -9,7 +9,7 @@ import {
   getCognitoSub,
   ApiError,
 } from './api';
-import { loginWithGoogle } from './google';
+import { loginWithGoogle, decodeJwtPayload, usuarioFromIdToken } from './google';
 import type {
   LoginResult,
   RegisterInput,
@@ -35,7 +35,10 @@ export function useLoginMutation() {
     mutationKey: ['auth', 'login'],
     mutationFn: ({ correo, contrasena }) => login(correo, contrasena),
     onSuccess: ({ usuario, tokens }) => {
-      setSession(usuario, tokens);
+      // El backend puede devolver usuario:null si el perfil RDS no existe aún.
+      // En ese caso lo construimos desde los claims del idToken de Cognito.
+      const usuarioFinal = usuario ?? usuarioFromIdToken(tokens.idToken);
+      setSession(usuarioFinal, tokens);
     },
   });
 }
@@ -104,12 +107,27 @@ export function useAsignarRolMutation() {
     mutationFn: ({ rol, foto_nit, foto_cedula }) => {
       const sub = getCognitoSub(tokens);
       const correo = usuario?.correo_electronico;
-      if (!sub && !correo) {
+
+      if (!correo && !sub) {
         throw new ApiError('No hay sesión activa para asignar el rol', 0);
       }
+
+      // Detecta login Google: el idToken federado de Cognito incluye "identities".
+      const payload = tokens?.idToken ? decodeJwtPayload(tokens.idToken) : {};
+      const isGoogleLogin = Array.isArray(payload.identities);
+
+      // Google → identificar por cognito_sub.
+      // Login tradicional → identificar por correo_electronico.
+      const identificador =
+        isGoogleLogin && sub
+          ? { cognito_sub: sub }
+          : correo
+            ? { correo_electronico: correo }
+            : { cognito_sub: sub }; // fallback si no hay correo (no debería ocurrir)
+
       return asignarRol({
         rol,
-        ...(sub ? { cognito_sub: sub } : { correo_electronico: correo }),
+        ...identificador,
         ...(foto_nit ? { foto_nit } : {}),
         ...(foto_cedula ? { foto_cedula } : {}),
       });

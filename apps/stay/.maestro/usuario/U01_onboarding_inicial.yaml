@@ -1,0 +1,42 @@
+appId: com.memento.stay.preview
+name: U01 Onboarding inicial
+tags: [usuario, smoke]
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
+- extendedWaitUntil:
+    visible: "Explora el.*"
+    timeout: 20000
+- tapOn:
+    id: "onboarding-siguiente"
+- extendedWaitUntil:
+    visible: "Visita.*"
+    timeout: 5000
+- assertVisible: "Siguiente"
+- tapOn:
+    id: "onboarding-siguiente"
+- extendedWaitUntil:
+    visible: "Planifica.*"
+    timeout: 5000
+- assertVisible: "Comenzar"
+- tapOn:
+    id: "onboarding-siguiente"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000
+# Al reabrir ya no se muestra el onboarding.
+- stopApp
+- launchApp:
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 20000
+- assertNotVisible: "Explora el.*"

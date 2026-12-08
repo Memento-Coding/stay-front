@@ -3,7 +3,14 @@ import { Text } from './text';
 import { useColor } from '../../hooks/useColor';
 import { BORDER_RADIUS, CORNERS, FONT_SIZE, HEIGHT } from '../../theme/globals';
 import { LucideProps } from 'lucide-react-native';
-import React, { forwardRef, ReactElement, useState } from 'react';
+import React, {
+  forwardRef,
+  ReactElement,
+  useState,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Pressable,
   TextInput,
@@ -29,7 +36,9 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   rows?: number; // Only used when type="textarea"
 }
 
-export const Input = forwardRef<TextInput, InputProps>(
+export const Input: ForwardRefExoticComponent<
+  InputProps & RefAttributes<ComponentRef<typeof TextInput>>
+> = forwardRef<ComponentRef<typeof TextInput>, InputProps>(
   (
     {
       label,
@@ -133,7 +142,10 @@ export const Input = forwardRef<TextInput, InputProps>(
     const renderInputContent = () => (
       <View style={containerStyle}>
         {/* Input Container */}
+        {/* accessible={false}: en iOS un Pressable accesible agrupa a sus hijos y
+            oculta el TextInput (y su testID) a VoiceOver y a las pruebas E2E. */}
         <Pressable
+          accessible={false}
           style={[getVariantStyle(), disabled && { opacity: 0.6 }]}
           onPress={() => {
             if (!disabled && ref && 'current' in ref && ref.current) {
@@ -393,7 +405,9 @@ export interface GroupedInputItemProps extends Omit<TextInputProps, 'style'> {
   rows?: number; // Only used when type="textarea"
 }
 
-export const GroupedInputItem = forwardRef<TextInput, GroupedInputItemProps>(
+export const GroupedInputItem: ForwardRefExoticComponent<
+  GroupedInputItemProps & RefAttributes<ComponentRef<typeof TextInput>>
+> = forwardRef<ComponentRef<typeof TextInput>, GroupedInputItemProps>(
   (
     {
       label,
@@ -441,6 +455,7 @@ export const GroupedInputItem = forwardRef<TextInput, GroupedInputItemProps>(
 
     const renderItemContent = () => (
       <Pressable
+        accessible={false}
         onPress={() => ref && 'current' in ref && ref.current?.focus()}
         disabled={disabled}
         style={{ opacity: disabled ? 0.6 : 1 }}

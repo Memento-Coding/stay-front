@@ -1,4 +1,11 @@
-import { forwardRef, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import { View, TextInput, Pressable, ViewStyle, TextStyle } from 'react-native';
 import { Text } from './text';
 import { useColor } from '../../hooks/useColor';
@@ -9,10 +16,12 @@ export interface OTPInputProps {
   onChange: (value: string) => void;
 }
 
-export const OTPInput = forwardRef<View, OTPInputProps>(
+export const OTPInput: ForwardRefExoticComponent<
+  OTPInputProps & RefAttributes<ComponentRef<typeof View>>
+> = forwardRef<ComponentRef<typeof View>, OTPInputProps>(
   ({ length = 6, value, onChange }, ref) => {
     const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
     const borderColor = useColor('border');
     const primaryColor = useColor('blue');

@@ -5,7 +5,12 @@ import { useColor } from '../../hooks/useColor';
 import { CORNERS, FONT_SIZE, HEIGHT } from '../../theme/globals';
 import * as Haptics from 'expo-haptics';
 import { LucideProps } from 'lucide-react-native';
-import { forwardRef } from 'react';
+import {
+  forwardRef,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Pressable,
   TextStyle,
@@ -47,7 +52,9 @@ export interface ButtonProps extends Omit<TouchableOpacityProps, 'style'> {
   textStyle?: TextStyle;
 }
 
-export const Button = forwardRef<View, ButtonProps>(
+export const Button: ForwardRefExoticComponent<
+  ButtonProps & RefAttributes<ComponentRef<typeof View>>
+> = forwardRef<ComponentRef<typeof View>, ButtonProps>(
   (
     {
       children,
@@ -330,6 +337,9 @@ export const Button = forwardRef<View, ButtonProps>(
         onPressOut={handlePressOut}
         disabled={disabled || loading}
         style={getPressableStyle()}
+        accessibilityRole="button"
+        accessibilityLabel={typeof children === 'string' ? children : undefined}
+        accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
         {...props}
       >
         <Animated.View style={[animatedStyle, buttonStyle, styleWithoutFlex]}>
@@ -367,6 +377,9 @@ export const Button = forwardRef<View, ButtonProps>(
         onPress={handleTouchablePress}
         disabled={disabled || loading}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={typeof children === 'string' ? children : undefined}
+        accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
         {...props}
       >
         {loading ? (

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { onboardingRolStyles as s, ownerColors as c } from '@stay/styles';
+import { createOnboardingRolStyles, type OnboardingRolStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,31 +21,40 @@ import {
 import { useAuthStore } from '@stay/store';
 import { useAsignarRolMutation, type Rol } from '@stay/auth';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
+import { t } from '@stay/i18n';
 
 export default function SeleccionCuentaScreen() {
   const router = useRouter();
+  const s = useThemedStyles(createOnboardingRolStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const usuario = useAuthStore((st) => st.usuario);
   const hydrated = useAuthStore((st) => st.hydrated);
+  const isAuthenticated = useAuthStore((st) => st.isAuthenticated);
+  const logout = useAuthStore((st) => st.logout);
 
   const [seleccion, setSeleccion] = useState<Rol | null>(null);
   const asignarRol = useAsignarRolMutation();
 
-  // Guard de reentrada gated por hidratación: si el usuario ya tiene rol,
-  // continúa su onboarding según el rol (Usuario -> preferencias;
-  // Propietario -> su panel). Usamos postAuthRoute, no el home directo, para
-  // que el usuario pase por la selección de preferencias.
   useEffect(() => {
-    if (hydrated && usuario?.rol != null) {
+    if (!hydrated) return;
+    // Sin sesión → volver al login
+    if (!isAuthenticated) {
+      router.replace('/auth/login');
+      return;
+    }
+    // Ya tiene rol → continuar según el rol asignado
+    if (usuario?.rol != null) {
       router.replace(postAuthRoute(usuario) as never);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, usuario?.rol]);
+  }, [hydrated, isAuthenticated, usuario?.rol]);
 
-  if (!hydrated) {
+  if (!hydrated || !isAuthenticated) {
     return (
       <SafeAreaView style={s.centerBox}>
         <ActivityIndicator color={c.secondary} />
-        <Text style={s.stateText}>Preparando tu experiencia...</Text>
+        <Text style={s.stateText}>{t('onboarding.preparando')}</Text>
       </SafeAreaView>
     );
   }
@@ -83,20 +93,26 @@ export default function SeleccionCuentaScreen() {
               <ArrowLeft size={22} color={c.onSurface} />
             </Pressable>
             <Text style={s.brand}>Stay</Text>
-            <Text style={s.brandMuted}>· Configuración inicial</Text>
+            <Text style={s.brandMuted}>{t('onboarding.configInicial')}</Text>
           </View>
-          <View style={s.avatar}>
+          <Pressable
+            style={s.avatar}
+            onPress={logout}
+            accessibilityRole="button"
+            accessibilityLabel={t('perfil.cerrarSesion')}
+            hitSlop={10}
+          >
             <User size={18} color={c.onPrimary} />
-          </View>
+          </Pressable>
         </View>
 
         {/* Stepper (paso 1 de 2 del onboarding de usuario) */}
         <View style={s.stepRow}>
           <View style={s.stepPill}>
             <View style={s.stepDot} />
-            <Text style={s.stepText}>Paso 1 de 2 · Tipo de cuenta</Text>
+            <Text style={s.stepText}>{t('onboarding.paso1')}</Text>
           </View>
-          <Text style={s.stepMeta}>Cuenta</Text>
+          <Text style={s.stepMeta}>{t('onboarding.cuenta')}</Text>
         </View>
         <View style={s.segments}>
           <View style={[s.segment, s.segmentCurrent]} />
@@ -104,16 +120,16 @@ export default function SeleccionCuentaScreen() {
         </View>
 
         {/* Título */}
-        <Text style={s.title}>¿Cómo quieres usar Stay?</Text>
+        <Text style={s.title}>{t('cuenta.titulo')}</Text>
         <Text style={s.subtitle}>
-          Elige el tipo de cuenta para personalizar tu experiencia.
+          {t('cuenta.subtitulo')}
         </Text>
 
         {/* Helper pill */}
         <View style={s.helperPill}>
           <Lightbulb size={15} color={c.primary} />
           <Text style={s.helperPillText}>
-            Aparece una sola vez tras el primer acceso
+            {t('cuenta.unaVez')}
           </Text>
         </View>
 
@@ -122,45 +138,47 @@ export default function SeleccionCuentaScreen() {
           <View style={s.errorBanner}>
             <Text style={s.errorBannerText}>
               {asignarRol.error?.message ??
-                'No se pudo asignar tu rol. Inténtalo de nuevo.'}
+                t('cuenta.errRol')}
             </Text>
           </View>
         ) : null}
 
         {/* Role card: Usuario */}
         <RoleCard
+          styles={s}
           selected={seleccion === 'Usuario'}
           onPress={() => setSeleccion('Usuario')}
           icon={<Compass size={24} color={c.primary} />}
-          titulo="Soy usuario"
-          kicker="Turismo"
-          descripcion="Quiero descubrir negocios y lugares, y disfrutar de la plataforma."
+          titulo={t('cuenta.usuarioTitulo')}
+          kicker={t('cuenta.usuarioKicker')}
+          descripcion={t('cuenta.usuarioDesc')}
           tags={[
-            { icon: <Map size={13} color={c.primary} />, label: 'Rutas y spots' },
+            { icon: <Map size={13} color={c.primary} />, label: t('cuenta.rutas') },
             {
               icon: <Ticket size={13} color={c.secondary} />,
-              label: 'Reservas directas',
+              label: t('cuenta.reservas'),
             },
           ]}
         />
 
         {/* Role card: Propietario */}
         <RoleCard
+          styles={s}
           selected={seleccion === 'Propietario'}
           onPress={() => setSeleccion('Propietario')}
           icon={<Store size={24} color={c.primary} />}
-          titulo="Soy propietario"
+          titulo={t('cuenta.propTitulo')}
           kicker="Partner & Host"
           kickerAlt
-          descripcion="Quiero registrar y administrar mi negocio dentro de Stay."
+          descripcion={t('cuenta.propDesc')}
           tags={[
             {
               icon: <BarChart3 size={13} color={c.primary} />,
-              label: 'Panel analítico',
+              label: t('cuenta.panel'),
             },
             {
               icon: <BadgeCheck size={13} color={c.secondary} />,
-              label: 'Perfil verificado',
+              label: t('cuenta.verificado'),
             },
           ]}
         />
@@ -169,8 +187,7 @@ export default function SeleccionCuentaScreen() {
         <View style={s.footnote}>
           <Info size={18} color={c.secondary} />
           <Text style={s.footnoteText}>
-            Podrás solicitar o cambiar tu rol comercial en cualquier momento
-            desde los ajustes de tu perfil.
+            {t('cuenta.nota')}
           </Text>
         </View>
       </ScrollView>
@@ -187,14 +204,19 @@ export default function SeleccionCuentaScreen() {
             <ActivityIndicator color={c.onPrimary} />
           ) : (
             <>
-              <Text style={s.primaryButtonText}>Continuar</Text>
+              <Text style={s.primaryButtonText}>{t('comun.continuar')}</Text>
               <ArrowRight size={20} color={c.onPrimary} />
             </>
           )}
         </Pressable>
-        <Pressable style={s.tertiaryAction} accessibilityRole="button">
+        <Pressable
+          style={s.tertiaryAction}
+          onPress={explicarTiposDeCuenta}
+          accessibilityRole="button"
+          accessibilityHint={t('cuenta.explicaHint')}
+        >
           <Text style={s.tertiaryActionText}>
-            ¿Tienes dudas sobre los tipos de cuenta?
+            {t('cuenta.dudas')}
           </Text>
         </Pressable>
       </View>
@@ -202,9 +224,19 @@ export default function SeleccionCuentaScreen() {
   );
 }
 
+/** Antes el enlace no hacía nada al tocarlo. */
+function explicarTiposDeCuenta() {
+  Alert.alert(
+    t('cuenta.tipos'),
+    t('cuenta.tiposTexto'),
+    [{ text: t('comun.entendido') }],
+  );
+}
+
 type RoleTag = { icon: React.ReactNode; label: string };
 
 function RoleCard({
+  styles: s,
   selected,
   onPress,
   icon,
@@ -214,6 +246,7 @@ function RoleCard({
   descripcion,
   tags,
 }: {
+  styles: OnboardingRolStyles;
   selected: boolean;
   onPress: () => void;
   icon: React.ReactNode;
@@ -227,7 +260,10 @@ function RoleCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      // Sin etiqueta, VoiceOver solo anuncia "radio button" para ambas tarjetas.
+      accessibilityLabel={titulo}
+      accessibilityHint={descripcion}
+      accessibilityState={{ checked: selected }}
       style={[s.roleCard, selected && s.roleCardSelected]}
     >
       <View style={s.roleCardTop}>

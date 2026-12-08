@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 import { typography } from '../tokens/typography';
 import { spacing } from '../tokens/spacing';
 import { borderRadius } from '../tokens/borderRadius';
@@ -7,11 +7,12 @@ import { borderRadius } from '../tokens/borderRadius';
 /**
  * Estilos específicos para la pantalla de Buzón de Soporte
  */
-export const supportStyles = StyleSheet.create({
+export const createSupportStyles = (p: Palette) =>
+  StyleSheet.create({
   // Container principal
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: p.colors.background,
   },
 
   // Header
@@ -26,7 +27,7 @@ export const supportStyles = StyleSheet.create({
   headerTitle: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   headerRight: {
@@ -46,7 +47,7 @@ export const supportStyles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: spacing.xl,
     marginBottom: spacing.xl,
-    backgroundColor: colors.surfaceOpacity,
+    backgroundColor: p.colors.surfaceOpacity,
     borderRadius: borderRadius.lg,
     padding: spacing.xs,
   },
@@ -59,17 +60,17 @@ export const supportStyles = StyleSheet.create({
   },
 
   segmentedButtonActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: p.colors.primary,
   },
 
   segmentedButtonText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
   },
 
   segmentedButtonTextActive: {
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     fontWeight: typography.fontWeight.bold,
   },
 
@@ -84,7 +85,7 @@ export const supportStyles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.lg,
     borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
+    borderBottomColor: p.colors.border,
   },
 
   ticketAvatar: {
@@ -107,7 +108,7 @@ export const supportStyles = StyleSheet.create({
   ticketName: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   ticketBadge: {
@@ -117,43 +118,43 @@ export const supportStyles = StyleSheet.create({
   },
 
   ticketBadgeHigh: {
-    backgroundColor: colors.error,
+    backgroundColor: p.colors.error,
   },
 
   ticketBadgeMedium: {
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
   },
 
   ticketBadgeLow: {
-    backgroundColor: colors.tertiary,
+    backgroundColor: p.colors.tertiary,
   },
 
   ticketBadgeText: {
     fontSize: 10,
     fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
   },
 
   ticketBadgeTextDark: {
-    color: colors.text.secondary,
+    color: p.colors.text.secondary,
   },
 
   ticketTitle: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semiBold,
-    color: colors.text.primary,
+    color: p.colors.text.primary,
     marginBottom: spacing.xs,
   },
 
   ticketExcerpt: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     lineHeight: 18,
   },
 
   ticketTime: {
     fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
+    color: p.colors.text.tertiary,
     marginTop: spacing.sm,
   },
 
@@ -165,13 +166,15 @@ export const supportStyles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.primary,
+    backgroundColor: p.colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 4,
-    shadowColor: colors.primary,
+    shadowColor: p.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
   },
 });
+
+export type SupportStyles = ReturnType<typeof createSupportStyles>;

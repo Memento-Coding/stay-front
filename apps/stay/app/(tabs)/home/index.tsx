@@ -1,157 +1,113 @@
-import { View, ScrollView, Image, ActivityIndicator } from 'react-native';
-import { Text, InputSearch } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
-import { Menu, Calendar } from 'lucide-react-native';
-import { colors } from '@stay/styles';
-import CategoryChip from '../../../components/CategoryChip';
-import EventCard from '../../../components/EventCard';
-import PromoCard from '../../../components/PromoCard';
-import ExperienceCard from '../../../components/ExperienceCard';
-import { CATEGORIES, PROMOS } from '../../../utils/home/mockData';
+import { ScrollView, View, StyleSheet } from 'react-native';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
+import { useCallback, useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import { useAuthStore } from '@stay/store';
+import { HeroPortada } from './components/HeroPortada';
+import { CategoriesSection } from './components/CategoriesSection';
+import { EventsSection } from './components/EventsSection';
+import { PlacesSection } from './components/PlacesSection';
 import { usePropiedadesView } from '../../../hooks/usePropiedadesView';
 import { useEventosView } from '../../../hooks/useEventosView';
+import { useCategoriasOrdenadas } from '../../../utils/preferencias/hooks';
+import { tomarRutaPendiente } from '../../../utils/compartir';
 
+/**
+ * Pantalla principal (Home) — lenguaje "Editorial Inmersivo".
+ *
+ * Abre con una portada fotográfica a sangre (HeroPortada) que integra saludo,
+ * titular y buscador. Debajo: intereses (chips), carrusel de eventos como
+ * tarjetas inmersivas y alojamientos como lista editorial. Todo resiliente sin
+ * foto. Orquesta; cada sección gestiona su estado con los primitivos
+ * compartidos.
+ */
 export default function HomeScreen() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const router = useRouter();
 
+  // Si la persona llegó por un enlace compartido sin sesión, al terminar el
+  // login/registro la llevamos al lugar o evento que le compartieron.
+  useEffect(() => {
+    const ruta = tomarRutaPendiente();
+    if (ruta) router.push(ruta as never);
+  }, [router]);
+  const usuario = useAuthStore((s) => s.usuario);
   const propiedades = usePropiedadesView();
   const eventos = useEventosView();
+  const categorias = useCategoriasOrdenadas(usuario?.id_usuario);
+  const homeStyles = useThemedStyles(createHomeStyles);
+
+  const explorar = useCallback(
+    (params: Record<string, string>) =>
+      router.push({ pathname: '/(tabs)/explore', params }),
+    [router],
+  );
+  const onSearch = useCallback((q: string) => explorar({ q }), [explorar]);
+  const verCategorias = useCallback(() => explorar({}), [explorar]);
+  const seleccionarCategoria = useCallback(
+    (slug: string) => explorar({ categoria: slug }),
+    [explorar],
+  );
+  const verEventos = useCallback(() => explorar({ tipo: 'evento' }), [explorar]);
+  const verLugares = useCallback(() => explorar({ tipo: 'lugar' }), [explorar]);
+  const abrirEvento = useCallback(
+    (id: string) => router.push({ pathname: '/evento/[id]', params: { id } }),
+    [router],
+  );
+  const abrirLugar = useCallback(
+    (id: string) => router.push({ pathname: '/place/[id]', params: { id } }),
+    [router],
+  );
+  const abrirPerfil = useCallback(() => router.push('/(tabs)/profile'), [router]);
+
+  const nombre = usuario?.nombre?.split(' ')[0];
 
   return (
-    <SafeAreaView style={homeStyles.container}>
+    <View style={homeStyles.container}>
       <ScrollView
         style={homeStyles.container}
-        contentContainerStyle={homeStyles.content}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View style={homeStyles.header}>
-          <View style={homeStyles.headerLeft}>
-            <Menu size={24} color={colors.text.primary} />
-            <Text style={homeStyles.headerLogo}>STAY</Text>
-          </View>
-          <Image
-            source={{ uri: 'https://i.pravatar.cc/100' }}
-            style={homeStyles.headerAvatar}
-          />
-        </View>
-
-        {/* Search */}
-        <InputSearch
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Buscar restaurantes, eventos..."
+        <HeroPortada
+          nombre={nombre}
+          onSubmit={onSearch}
+          onAvatarPress={abrirPerfil}
         />
 
-        {/* Greeting */}
-        <Text style={homeStyles.greeting}>
-          Hola, ¿a dónde te gustaría ir hoy?
-        </Text>
-
-        {/* Categories */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionLink}>CATEGORÍAS</Text>
-          <Text style={homeStyles.sectionLink}>Ver todo</Text>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={homeStyles.categoriesRow}
-        >
-          {CATEGORIES.map((category) => (
-            <CategoryChip
-              key={category.id}
-              label={category.label}
-              icon={category.icon}
-              isActive={activeCategory === category.id}
-              onPress={() => setActiveCategory(category.id)}
-            />
-          ))}
-        </ScrollView>
-
-        {/* Events */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Eventos Próximos</Text>
-          <View style={homeStyles.sectionLinkRow}>
-            <Calendar size={14} color={colors.primary} />
-            <Text style={homeStyles.sectionLink}>Calendario</Text>
-          </View>
-        </View>
-
-        {eventos.isLoading ? (
-          <ActivityIndicator color={colors.primary} />
-        ) : eventos.items.length === 0 ? (
-          <Text style={homeStyles.eventCardLocation}>
-            {eventos.isError
-              ? 'No pudimos cargar los eventos.'
-              : 'No hay eventos próximos.'}
-          </Text>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={homeStyles.eventsRow}
-          >
-            {eventos.items.map((event) => (
-              <EventCard
-                key={event.id}
-                id={event.id}
-                title={event.title}
-                location={event.location}
-                image={event.image}
-                badge={event.badge}
-              />
-            ))}
-          </ScrollView>
-        )}
-
-        {/* Promos */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Promociones Exclusivas</Text>
-        </View>
-
-        {PROMOS.map((promo) => (
-          <PromoCard
-            key={promo.id}
-            badge={promo.badge}
-            discount={promo.discount}
-            description={promo.description}
-            image={promo.image}
+        <View style={styles.body}>
+          <CategoriesSection
+            categorias={categorias}
+            onVerTodo={verCategorias}
+            onSelect={seleccionarCategoria}
           />
-        ))}
 
-        {/* Experiences (Alojamientos) */}
-        <View style={homeStyles.sectionHeader}>
-          <Text style={homeStyles.sectionTitle}>Alojamientos Destacados</Text>
-          <Text style={homeStyles.sectionLink}>Ver todas</Text>
+          <EventsSection
+            eventos={eventos}
+            onVerTodos={verEventos}
+            onEmptyAction={verEventos}
+            onSelect={abrirEvento}
+          />
+
+          <PlacesSection
+            propiedades={propiedades}
+            onVerTodas={verLugares}
+            onEmptyAction={verLugares}
+            onSelect={abrirLugar}
+          />
         </View>
-
-        {propiedades.isLoading ? (
-          <ActivityIndicator color={colors.primary} />
-        ) : propiedades.items.length === 0 ? (
-          <Text style={homeStyles.experienceCardSubtitle}>
-            {propiedades.isError
-              ? 'No pudimos cargar los alojamientos.'
-              : 'No hay alojamientos disponibles.'}
-          </Text>
-        ) : (
-          <View style={homeStyles.experiencesRow}>
-            {propiedades.items.slice(0, 2).map((prop) => (
-              <ExperienceCard
-                key={prop.id}
-                id={prop.id}
-                title={prop.title}
-                subtitle={prop.address}
-                image={prop.image}
-              />
-            ))}
-          </View>
-        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    paddingBottom: 120,
+  },
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+  },
+});

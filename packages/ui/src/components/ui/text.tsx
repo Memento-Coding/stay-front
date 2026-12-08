@@ -1,6 +1,11 @@
 import { useColor } from '../../hooks/useColor';
 import { FONT_SIZE } from '../../theme/globals';
-import React, { forwardRef } from 'react';
+import React, {
+  forwardRef,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Text as RNText,
   TextProps as RNTextProps,
@@ -22,7 +27,9 @@ interface TextProps extends RNTextProps {
   children: React.ReactNode;
 }
 
-export const Text = forwardRef<RNText, TextProps>(
+export const Text: ForwardRefExoticComponent<
+  TextProps & RefAttributes<ComponentRef<typeof RNText>>
+> = forwardRef<ComponentRef<typeof RNText>, TextProps>(
   (
     { variant = 'body', lightColor, darkColor, style, children, ...props },
     ref

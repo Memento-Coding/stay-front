@@ -20,14 +20,20 @@
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "*",
     "@stay/auth": "workspace:*",
+    "expo-secure-store": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-secure-store": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@stay/eslint-config": "workspace:*",
     "@types/node": "22.15.3",
-    "@types/react": "~19.2.18",
+    "@types/react": "~19.3.0",
     "eslint": "9.34.0",
     "typescript": "5.9.2"
   }

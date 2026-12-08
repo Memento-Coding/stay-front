@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useMemo, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentRef,
+  type ForwardRefExoticComponent,
+  type RefAttributes,
+} from 'react';
 import {
   Pressable,
   TextInput,
@@ -12,6 +20,7 @@ import SearchIcon from "../../assets/search.svg";
 //@ts-ignore
 import CancelIcon from "../../assets/cancel.svg";
 import { useColor } from '../../hooks/useColor';
+import { t } from '@stay/i18n';
 
 interface InputSearchProps extends Omit<TextInputProps, 'style'> {
   value: string;
@@ -24,14 +33,16 @@ interface InputSearchProps extends Omit<TextInputProps, 'style'> {
   disabled?: boolean;
 }
 
-export const InputSearch = forwardRef<TextInput, InputSearchProps>(
+export const InputSearch: ForwardRefExoticComponent<
+  InputSearchProps & RefAttributes<ComponentRef<typeof TextInput>>
+> = forwardRef<ComponentRef<typeof TextInput>, InputSearchProps>(
   (
     {
       value,
       onChangeText,
       debounce = 400,
       onDebouncedChange,
-      placeholder = 'Buscar...',
+      placeholder = t('ui.buscar'),
       containerStyle,
       inputStyle,
       disabled = false,

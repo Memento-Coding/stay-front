@@ -9,7 +9,11 @@ export {
   asignarRol,
   obtenerUploadUrl,
   subirArchivoS3,
+  actualizarUsuario,
+  subirAvatar,
   getCognitoSub,
+  obtenerPropietario,
+  actualizarDocumentosPropietario,
 } from './api';
 export type {
   Usuario,
@@ -22,8 +26,16 @@ export type {
   UploadUrlInput,
   UploadUrlResult,
   TipoDocumento,
+  TipoUpload,
+  ActualizarUsuarioInput,
+  Propietario,
 } from './api';
-export { loginWithGoogle, GoogleAuthError, decodeJwtPayload } from './google';
+export { loginWithGoogle, cerrarSesionGoogle, GoogleAuthError, decodeJwtPayload } from './google';
+export {
+  solicitarCodigoRecuperacion,
+  confirmarNuevaContrasena,
+  PasswordResetError,
+} from './password';
 export {
   useLoginMutation,
   useRegisterMutation,

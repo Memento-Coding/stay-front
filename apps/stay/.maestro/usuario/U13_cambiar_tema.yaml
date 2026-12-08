@@ -1,0 +1,14 @@
+appId: com.memento.stay.preview
+name: U13 Cambiar tema
+tags: [usuario, regresion]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- assertVisible: "Perfil de usuario"
+- scrollUntilVisible:
+    element: "Apariencia"
+    direction: DOWN
+- tapOn: "Claro"
+- tapOn: "Oscuro"
+- tapOn: "Sistema"

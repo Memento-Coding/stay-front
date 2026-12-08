@@ -1,134 +1,241 @@
-import { View, ScrollView, Image, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Text, Button } from '@stay/ui';
-import { tripsStyles } from '@stay/styles';
+import { createTripsStyles, type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Menu, Plus, Sparkles } from 'lucide-react-native';
-import { colors } from '@stay/styles';
-import { SegmentedTabs } from '@stay/ui';
-import TripCard from '../../../components/TripCard';
 import {
-  TRIP_TABS,
-  getTripsByTab,
-  TripTab,
-} from '../../../utils/trips/mockData';
+  Sparkles,
+  Route,
+  Clock,
+  Footprints,
+  MapPin,
+  ChevronRight,
+} from 'lucide-react-native';
+import { resumirItinerario } from '../../../utils/agente/api';
+import { useUltimoItinerario } from '../../../utils/agente/hooks';
+import { t } from '@stay/i18n';
 
+/**
+ * «Planea tu viaje» es la puerta de entrada al planificador.
+ *
+ * No hay entidad de viajes en el backend ni endpoint donde guardarlos, así
+ * que esta pantalla no lista viajes: muestra el último itinerario generado
+ * (que vive en la caché de React Query) y lleva al agente.
+ *
+ * Limitación: la caché es en memoria, así que el plan se pierde al reiniciar
+ * la app. Persistirlo requeriría un store propio.
+ */
 export default function TripsScreen() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<TripTab>('upcoming');
-  const sections = getTripsByTab(activeTab);
+  const tripsStyles = useThemedStyles(createTripsStyles);
+  const { palette } = useTheme();
+  const c = palette.colors;
+  const { data: ultimo } = useUltimoItinerario();
+  const resumen = ultimo ? resumirItinerario(ultimo) : null;
+
+  const styles = useThemedStyles(crearEstilos);
 
   return (
     <SafeAreaView style={tripsStyles.container}>
       {/* Header */}
       <View style={tripsStyles.header}>
         <View style={tripsStyles.headerLeft}>
-          <Menu size={24} color={colors.text.primary} />
-          <Text style={tripsStyles.headerTitle}>MIS VIAJES</Text>
+          <Text style={tripsStyles.headerTitle}>{t('trips.titulo')}</Text>
         </View>
-        <Image
-          source={{ uri: 'https://i.pravatar.cc/100' }}
-          style={tripsStyles.headerAvatar}
-        />
       </View>
-
-      {/* Sub-nav tabs */}
-      <SegmentedTabs
-        tabs={TRIP_TABS}
-        activeTab={activeTab}
-        onTabPress={(key) => setActiveTab(key as TripTab)}
-        containerStyle={tripsStyles.subNavContainer}
-      />
-
-      {/* Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={tripsStyles.scrollContent}
       >
-        {/* Banner: Planificador con IA */}
-        <Pressable
-          onPress={() => router.push('/agente')}
-          style={{
-            backgroundColor: colors.tertiary,
-            borderRadius: 20,
-            padding: 18,
-            marginBottom: 24,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: colors.background,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Sparkles size={22} color={colors.tertiary} />
+        {/* Banner: entrada al planificador */}
+        <Pressable onPress={() => router.push('/agente')} style={styles.banner}>
+          <View style={styles.bannerIcon}>
+            <Sparkles size={22} color={c.primary} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                color: colors.background,
-                fontWeight: '800',
-                fontSize: 15,
-                marginBottom: 2,
-              }}
-            >
-              Planifica con IA
-            </Text>
-            <Text style={{ color: colors.background, fontSize: 12, opacity: 0.8 }}>
-              Deja que el agente arme tu itinerario ideal
-            </Text>
+          <View style={styles.bannerBody}>
+            <Text style={styles.bannerTitle}>{t('trips.bannerTitulo')}</Text>
+            <Text style={styles.bannerSubtitle}>{t('trips.bannerSub')}</Text>
           </View>
         </Pressable>
-
-        {sections.length === 0 ? (
-          <View style={tripsStyles.sectionHeader}>
-            <Text style={tripsStyles.sectionHeaderText}>
-              No hay viajes en esta categoría
-            </Text>
-          </View>
-        ) : (
-          sections.map((section) => (
-            <View key={section.month}>
-              {/* Month header */}
-              <View style={tripsStyles.sectionHeader}>
-                <Text style={tripsStyles.sectionHeaderText}>{section.month}</Text>
-              </View>
-
-              {/* Trip cards */}
-              {section.trips.map((trip) => (
-                <TripCard
-                  key={trip.id}
-                  title={trip.title}
-                  dateRange={trip.dateRange}
-                  savedPlaces={trip.savedPlaces}
-                  image={trip.image}
-                  companions={trip.companions}
-                  onPressDetails={() => {}}
-                />
-              ))}
+        {ultimo && resumen ? (
+          <>
+            <View style={tripsStyles.sectionHeader}>
+              <Text style={tripsStyles.sectionHeaderText}>{t('trips.ultimoPlan')}</Text>
             </View>
-          ))
+            <Pressable style={styles.planCard} onPress={() => router.push('/agente')}>
+              <View style={styles.planHeader}>
+                <MapPin size={16} color={c.primary} />
+                <Text style={styles.planCity}>{ultimo.ciudad}</Text>
+                <ChevronRight size={18} color={c.text.tertiary} />
+              </View>
+              <View style={styles.planStats}>
+                <View style={styles.planStat}>
+                  <Route size={16} color={c.primary} />
+                  <Text style={styles.planStatValue}>{resumen.total}</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.paradas')}</Text>
+                </View>
+                <View style={styles.planDivider} />
+                <View style={styles.planStat}>
+                  <Clock size={16} color={c.primary} />
+                  <Text style={styles.planStatValue}>{resumen.horaInicio}</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.inicio')}</Text>
+                </View>
+                <View style={styles.planDivider} />
+                <View style={styles.planStat}>
+                  <Footprints size={16} color={c.primary} />
+                  <Text style={styles.planStatValue}>{resumen.distanciaTotal}</Text>
+                  <Text style={styles.planStatLabel}>{t('trips.kmPie')}</Text>
+                </View>
+              </View>
+              {/* Primeras paradas, como vista previa del plan. */}
+              {ultimo.itinerario.slice(0, 3).map((p) => (
+                <View key={`${p.orden}-${p.nombre}`} style={styles.paradaRow}>
+                  <Text style={styles.paradaHora}>{p.hora}</Text>
+                  <Text style={styles.paradaNombre} numberOfLines={1}>
+                    {p.nombre}
+                  </Text>
+                </View>
+              ))}
+              {ultimo.itinerario.length > 3 ? (
+                <Text style={styles.paradaMas}>
+                  {t('trips.paradasMas', { n: ultimo.itinerario.length - 3 })}
+                </Text>
+              ) : null}
+            </Pressable>
+          </>
+        ) : (
+          <View style={styles.emptyBox}>
+            <View style={styles.emptyIcon}>
+              <Route size={28} color={c.primary} />
+            </View>
+            <Text style={styles.emptyTitle}>{t('trips.vacioTitulo')}</Text>
+            <Text style={styles.emptyText}>{t('trips.vacioTexto')}</Text>
+          </View>
         )}
       </ScrollView>
-
-      {/* FAB - Planificar con IA */}
+      {/* FAB - Crear un plan */}
       <View style={tripsStyles.fabContainer}>
-        <Button
-          onPress={() => router.push('/agente')}
-          icon={Sparkles}
-          variant="success"
-        >
-          PLANIFICAR CON IA
+        <Button onPress={() => router.push('/agente')} icon={Sparkles} variant="success">
+          {ultimo ? t('trips.crearNuevo') : t('trips.crear')}
         </Button>
       </View>
     </SafeAreaView>
   );
 }
+
+// Estilos locales derivados de la paleta activa (modo claro/oscuro).
+const crearEstilos = (p: Palette) => {
+  const c = p.colors;
+  return StyleSheet.create({
+    banner: {
+      backgroundColor: c.primary,
+      borderRadius: 20,
+      padding: 18,
+      marginBottom: 24,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+    },
+    bannerIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: c.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    bannerBody: {
+      flex: 1,
+    },
+    bannerTitle: {
+      color: c.text.secondary,
+      fontWeight: '800',
+      fontSize: 15,
+      marginBottom: 2,
+    },
+    bannerSubtitle: {
+      color: c.text.secondary,
+      fontSize: 12,
+      opacity: 0.85,
+    },
+    planCard: {
+      backgroundColor: c.surfaceTint,
+      borderRadius: 18,
+      padding: 16,
+      gap: 14,
+    },
+    planHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    planCity: {
+      flex: 1,
+      color: c.text.primary,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+    planStats: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    planStat: { flex: 1, alignItems: 'center', gap: 2 },
+    planStatValue: {
+      color: c.text.primary,
+      fontSize: 17,
+      fontWeight: '800',
+      fontVariant: ['tabular-nums'],
+    },
+    planStatLabel: { color: c.text.tertiary, fontSize: 11 },
+    planDivider: { width: 1, height: 32, backgroundColor: c.borderTint },
+    paradaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    paradaHora: {
+      color: c.primary,
+      fontSize: 12,
+      fontWeight: '700',
+      width: 44,
+      fontVariant: ['tabular-nums'],
+    },
+    paradaNombre: {
+      flex: 1,
+      color: c.text.primary,
+      fontSize: 13,
+    },
+    paradaMas: {
+      color: c.text.tertiary,
+      fontSize: 12,
+      textAlign: 'center',
+    },
+    emptyBox: {
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 48,
+      paddingHorizontal: 12,
+    },
+    emptyIcon: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: c.surfaceTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyTitle: {
+      color: c.text.primary,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+    emptyText: {
+      color: c.text.tertiary,
+      fontSize: 13,
+      textAlign: 'center',
+      lineHeight: 19,
+    },
+  });
+};

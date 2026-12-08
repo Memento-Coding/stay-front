@@ -1,0 +1,25 @@
+# Sesión limpia + login con la cuenta de rol Usuario. Termina en Inicio.
+appId: com.memento.stay.preview
+env:
+  USER_EMAIL: ${USER_EMAIL}
+  USER_PASSWORD: ${USER_PASSWORD}
+---
+- runFlow: iniciar_limpio.yaml
+- runFlow:
+    file: login.yaml
+    env:
+      EMAIL: ${USER_EMAIL}
+      PASSWORD: ${USER_PASSWORD}
+# Si la cuenta aún no tenía preferencias, elige la primera categoría.
+- runFlow:
+    when:
+      visible: "¿Qué te gusta?"
+    commands:
+      - tapOn:
+          id: "pref-.*"
+          index: 0
+      - tapOn: "Empezar a viajar con Stay"
+- extendedWaitUntil:
+    visible:
+      id: "tab-inicio"
+    timeout: 30000

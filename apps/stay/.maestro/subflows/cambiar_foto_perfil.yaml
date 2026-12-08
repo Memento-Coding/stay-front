@@ -1,0 +1,72 @@
+# Cambia la foto de perfil eligiendo la primera imagen de la galería, comprueba
+# que quedó guardada y la elimina para dejar la cuenta como estaba.
+# Requiere una foto en la galería del dispositivo (ver README: "Foto de prueba").
+# Empieza y termina en la pantalla de perfil (usuario o propietario).
+appId: com.memento.stay.preview
+---
+- tapOn: "Cambiar foto de perfil"
+- tapOn: ".*Elegir de la galería.*"
+
+# Selector de fotos del sistema + recorte (allowsEditing).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "Photo taken on.*"
+          timeout: 15000
+      - tapOn:
+          text: "Photo taken on.*"
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: "crop_image_menu_crop"
+          timeout: 15000
+      - tapOn:
+          id: "crop_image_menu_crop"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # La fecha más reciente va primero: es la foto de prueba que se cargó.
+      - extendedWaitUntil:
+          visible:
+            id: "PXGGridLayout-Info"
+          timeout: 15000
+      - tapOn:
+          id: "PXGGridLayout-Info"
+          index: 0
+      # Pantalla de recorte: "Usar" ("Choose"/"Done" según el idioma).
+      - extendedWaitUntil:
+          visible:
+            id: "Done"
+          timeout: 15000
+      - tapOn:
+          id: "Done"
+
+# Subida a S3 + PUT /usuarios: la hoja vuelve con "Procesando tu foto…" y se cierra.
+- extendedWaitUntil:
+    visible: "Procesando tu foto.*"
+    timeout: 10000
+    optional: true
+- extendedWaitUntil:
+    notVisible: "Procesando tu foto.*"
+    timeout: 45000
+- extendedWaitUntil:
+    notVisible: ".*Elegir de la galería.*"
+    timeout: 10000
+
+# "Eliminar foto" solo aparece cuando el usuario tiene una foto guardada.
+- tapOn: "Cambiar foto de perfil"
+- assertVisible: ".*Eliminar foto.*"
+- tapOn: ".*Eliminar foto.*"
+- extendedWaitUntil:
+    notVisible: "Procesando tu foto.*"
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: ".*Eliminar foto.*"
+    timeout: 20000
+- tapOn: "Cambiar foto de perfil"
+- assertVisible: ".*Elegir de la galería.*"
+- assertNotVisible: ".*Eliminar foto.*"
+- tapOn: "Cerrar"

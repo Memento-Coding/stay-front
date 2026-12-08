@@ -1,14 +1,33 @@
 // Contratos del módulo Eventos (/evento).
 
-import type { UUID, ISODateString, SoftDeletable } from '../common.types';
+import type {
+  UUID,
+  ISODateString,
+  SoftDeletable,
+  ConCalificacionAgregada,
+} from '../common.types';
+
+/** Propiedad a la que está vinculado un evento (tabla propiedad_evento). */
+export interface PropiedadVinculada {
+  id_propiedad: UUID;
+  nombre: string;
+}
 
 /** Entidad Evento tal como la devuelve el backend. */
-export interface Evento extends SoftDeletable {
+export interface Evento extends SoftDeletable, ConCalificacionAgregada {
   id_evento: UUID;
   nombre: string;
   fecha_hora_inicio: ISODateString;
   /** Debe ser posterior a `fecha_hora_inicio`. */
   fecha_hora_fin: ISODateString;
+  /** URL pública de la foto del evento, o null si no tiene. */
+  foto?: string | null;
+  /**
+   * Solo en GET /eventos/propietario/{id}, y solo cuando el backend ya
+   * incluye la relación. Si no viene, la app no sabe a qué propiedad
+   * pertenece el evento y oculta esa sección.
+   */
+  propiedades?: PropiedadVinculada[] | null;
 }
 
 /**

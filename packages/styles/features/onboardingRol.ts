@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { ownerColors as c } from '../colors';
+import type { Palette } from '../colors';
 
 /**
  * Onboarding de ROL post-login (selección de cuenta + verificación de
@@ -7,11 +7,12 @@ import { ownerColors as c } from '../colors';
  * tonales (sin bordes de 1px) y acento neón. Sin gradientes: el "glow" del
  * mock se emula con colores sólidos, igual que las pantallas de propietario.
  */
-export const onboardingRolStyles = StyleSheet.create({
+export const createOnboardingRolStyles = (p: Palette) =>
+  StyleSheet.create({
   // ---------- Shell ----------
   screen: {
     flex: 1,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -33,12 +34,12 @@ export const onboardingRolStyles = StyleSheet.create({
     gap: 8,
   },
   brand: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 18,
     fontWeight: '800',
   },
   brandMuted: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 13,
     fontWeight: '500',
   },
@@ -46,7 +47,7 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -65,23 +66,23 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   stepDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   stepText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   stepMeta: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -93,25 +94,25 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 24,
     height: 5,
     borderRadius: 3,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
   },
   segmentActive: {
-    backgroundColor: c.secondary,
+    backgroundColor: p.ownerColors.secondary,
   },
   segmentCurrent: {
-    backgroundColor: c.primary,
+    backgroundColor: p.ownerColors.primary,
   },
 
   // ---------- Títulos ----------
   title: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 30,
     fontWeight: '800',
     letterSpacing: -0.5,
     lineHeight: 34,
   },
   subtitle: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 15,
     lineHeight: 21,
     fontWeight: '500',
@@ -126,10 +127,10 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 12,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   helperPillText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 11,
     fontWeight: '500',
   },
@@ -139,11 +140,11 @@ export const onboardingRolStyles = StyleSheet.create({
     width: '100%',
     padding: 16,
     borderRadius: 20,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     gap: 10,
   },
   roleCardSelected: {
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
   },
   roleCardTop: {
     flexDirection: 'row',
@@ -160,18 +161,18 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 16,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   roleTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 17,
     fontWeight: '700',
     lineHeight: 20,
   },
   roleKicker: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -179,10 +180,10 @@ export const onboardingRolStyles = StyleSheet.create({
     marginTop: 2,
   },
   roleKickerAlt: {
-    color: c.primary,
+    color: p.ownerColors.primary,
   },
   roleDescription: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13.5,
     lineHeight: 18,
   },
@@ -199,10 +200,10 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 8,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   roleTagText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 11,
     fontWeight: '500',
   },
@@ -212,12 +213,12 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioIndicatorSelected: {
-    backgroundColor: c.primaryContainer,
+    backgroundColor: p.ownerColors.primaryContainer,
   },
   radioDot: {
     width: 8,
@@ -229,7 +230,7 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: c.onPrimary,
+    backgroundColor: p.ownerColors.onPrimary,
   },
 
   // ---------- Footnote callout ----------
@@ -239,11 +240,11 @@ export const onboardingRolStyles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   footnoteText: {
     flex: 1,
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     lineHeight: 17,
   },
@@ -252,7 +253,7 @@ export const onboardingRolStyles = StyleSheet.create({
   documentCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
     gap: 12,
     overflow: 'hidden',
   },
@@ -272,17 +273,17 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   docTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 16,
     fontWeight: '700',
   },
   docSubtitle: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     lineHeight: 15,
   },
@@ -294,7 +295,7 @@ export const onboardingRolStyles = StyleSheet.create({
   },
   docHelperText: {
     flex: 1,
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -304,7 +305,7 @@ export const onboardingRolStyles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 20,
     paddingHorizontal: 16,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
@@ -313,18 +314,18 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dropzoneTitle: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 12,
     fontWeight: '700',
     textAlign: 'center',
   },
   dropzoneHint: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 11,
     textAlign: 'center',
   },
@@ -337,7 +338,7 @@ export const onboardingRolStyles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   previewLead: {
     flexDirection: 'row',
@@ -349,17 +350,17 @@ export const onboardingRolStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: c.surfaceBright,
+    backgroundColor: p.ownerColors.surfaceBright,
     alignItems: 'center',
     justifyContent: 'center',
   },
   previewName: {
-    color: c.onSurface,
+    color: p.ownerColors.onSurface,
     fontSize: 12,
     fontWeight: '600',
   },
   previewMeta: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 11,
     marginTop: 2,
   },
@@ -369,12 +370,12 @@ export const onboardingRolStyles = StyleSheet.create({
     borderRadius: 8,
   },
   previewActionText: {
-    color: c.primary,
+    color: p.ownerColors.primary,
     fontSize: 12,
     fontWeight: '700',
   },
   previewActionDanger: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
   },
   uploadingRow: {
     flexDirection: 'row',
@@ -382,10 +383,10 @@ export const onboardingRolStyles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   uploadingText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -398,10 +399,10 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
   },
   badgePendienteText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -415,7 +416,7 @@ export const onboardingRolStyles = StyleSheet.create({
     backgroundColor: 'rgba(0, 165, 116, 0.3)',
   },
   badgeCargadoText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -429,10 +430,10 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 10,
     borderRadius: 9999,
-    backgroundColor: c.surfaceContainer,
+    backgroundColor: p.ownerColors.surfaceContainer,
   },
   badgePillText: {
-    color: c.secondary,
+    color: p.ownerColors.secondary,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -447,19 +448,19 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: c.surfaceContainerLow,
+    backgroundColor: p.ownerColors.surfaceContainerLow,
   },
   securityIcon: {
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: c.surfaceContainerHighest,
+    backgroundColor: p.ownerColors.surfaceContainerHighest,
     alignItems: 'center',
     justifyContent: 'center',
   },
   securityText: {
     flex: 1,
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -470,14 +471,14 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 24,
     gap: 10,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   primaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: c.primaryContainer,
+    backgroundColor: p.ownerColors.primaryContainer,
     borderRadius: 9999,
     paddingVertical: 17,
   },
@@ -485,7 +486,7 @@ export const onboardingRolStyles = StyleSheet.create({
     opacity: 0.5,
   },
   primaryButtonText: {
-    color: c.onPrimary,
+    color: p.ownerColors.onPrimary,
     fontSize: 16,
     fontWeight: '800',
   },
@@ -497,7 +498,7 @@ export const onboardingRolStyles = StyleSheet.create({
     paddingVertical: 10,
   },
   tertiaryActionText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -509,12 +510,12 @@ export const onboardingRolStyles = StyleSheet.create({
     padding: 12,
   },
   errorBannerText: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 13,
     textAlign: 'center',
   },
   fieldError: {
-    color: c.dangerSoft,
+    color: p.ownerColors.dangerSoft,
     fontSize: 12,
     marginTop: 2,
   },
@@ -538,12 +539,14 @@ export const onboardingRolStyles = StyleSheet.create({
     justifyContent: 'center',
     padding: 32,
     gap: 16,
-    backgroundColor: c.surface,
+    backgroundColor: p.ownerColors.surface,
   },
   stateText: {
-    color: c.onSurfaceVariant,
+    color: p.ownerColors.onSurfaceVariant,
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
   },
 });
+
+export type OnboardingRolStyles = ReturnType<typeof createOnboardingRolStyles>;

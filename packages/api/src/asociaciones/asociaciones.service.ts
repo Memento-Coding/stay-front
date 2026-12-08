@@ -12,7 +12,10 @@ import type {
 
 // --- Evento ↔ Calificación -------------------------------------------------
 
-/** POST /evento-calificacion — Asocia una calificación a un evento. */
+/**
+ * POST /evento-calificacion — Crea una reseña ya asociada al evento
+ * (calificación + asociación en una llamada; ver asociaciones.types.ts).
+ */
 export function createEventoCalificacion(
   body: CreateEventoCalificacionRequest,
 ): Promise<AsociacionRegistro> {
@@ -50,7 +53,10 @@ export function deleteEventoCalificacion(
 
 // --- Propiedad ↔ Calificación ----------------------------------------------
 
-/** POST /propiedad-calificacion — Asocia una calificación a una propiedad. */
+/**
+ * POST /propiedad-calificacion — Crea una reseña ya asociada a la propiedad
+ * (calificación + asociación en una llamada; ver asociaciones.types.ts).
+ */
 export function createPropiedadCalificacion(
   body: CreatePropiedadCalificacionRequest,
 ): Promise<AsociacionRegistro> {

@@ -1,0 +1,15 @@
+appId: com.memento.stay.preview
+name: U14 Ayuda y soporte
+tags: [usuario, regresion]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- scrollUntilVisible:
+    element: "Ayuda y soporte"
+    direction: DOWN
+- tapOn: "Ayuda y soporte"
+- extendedWaitUntil:
+    visible: "Buzón de Soporte"
+    timeout: 10000
+- assertVisible: "Buscar usuarios o propietarios"

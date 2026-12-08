@@ -1,0 +1,53 @@
+appId: com.memento.stay.preview
+name: U11+U12 Generar itinerario con IA y ver el último plan
+tags: [usuario, regresion, lento]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- setLocation:
+    latitude: 4.0847
+    longitude: -76.1954
+- tapOn:
+    id: "tab-viajes"
+- assertVisible: "Planea tu viaje"
+- tapOn: "(CREAR MI PLAN|CREAR UN NUEVO PLAN)"
+- extendedWaitUntil:
+    visible: "TU PLAN CON STAY"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "(Crear mi plan|Ver otro plan)"
+    timeout: 20000   # espera a resolver la ubicación
+- tapOn: "(Crear mi plan|Ver otro plan)"
+- extendedWaitUntil:
+    # En iOS cada parada se lee completa ("Parada 1, 9:00: ...") y "Ver lugar" no aparece aparte.
+    visible: "(Ver lugar|Parada \\d+, .*)"
+    timeout: 120000  # Bedrock puede tardar
+# Las paradas se revelan una a una; el botón aparece al terminar (fase "listo").
+- extendedWaitUntil:
+    visible: "Ver otro plan"
+    timeout: 45000
+- assertVisible: "Parada 1.*"
+# U12: "Planea tu viaje" muestra el resumen del plan recién generado.
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "TU ÚLTIMO PLAN"
+    timeout: 10000
+# En iOS la tarjeta del plan se lee como un solo texto ("TULUA, 10, paradas, ...").
+- assertVisible: ".*paradas.*"
+- assertVisible: ".*km a pie.*"
+- assertVisible: "CREAR UN NUEVO PLAN"
+# El último plan se guarda en el dispositivo: sigue ahí al cerrar y reabrir la app.
+- stopApp
+- launchApp:
+    arguments:
+      AppleLanguages: "(es_CO)"
+      AppleLocale: es_CO
+- extendedWaitUntil:
+    visible:
+      id: "tab-viajes"
+    timeout: 20000
+- tapOn:
+    id: "tab-viajes"
+- extendedWaitUntil:
+    visible: "TU ÚLTIMO PLAN"
+    timeout: 10000
+- assertVisible: ".*paradas.*"

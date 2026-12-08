@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   View,
   ScrollView,
@@ -6,197 +6,240 @@ import {
   StyleSheet,
   Animated,
   Easing,
+  ActivityIndicator,
+  Linking,
+  Share,
+  useWindowDimensions,
+  type ScrollViewInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Text, Button } from '@stay/ui';
-import { colors } from '@stay/styles';
+import * as Haptics from 'expo-haptics';
+import * as Location from 'expo-location';
+import { Text } from '@stay/ui';
+import { type Palette } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Sparkles,
   ChevronLeft,
+  ChevronRight,
   Clock,
   MapPin,
-  Navigation,
   Star,
   Route,
   Footprints,
+  RotateCcw,
+  Navigation,
+  Share2,
+  Maximize2,
+  Minimize2,
+  Check,
+  Heart,
+  Search,
+  PenLine,
 } from 'lucide-react-native';
+import { useAuthStore } from '@stay/store';
 import {
-  generarItinerario,
   AgentError,
+  resumirItinerario,
   type ItinerarioResult,
   type Parada,
 } from '../../utils/agente/api';
+import { useGenerarItinerario } from '../../utils/agente/hooks';
 import { useCurrentLocation } from '../../utils/location/useCurrentLocation';
-import MapaRuta from '../../components/MapaRuta';
+import { usePreferencias } from '../../utils/preferencias/hooks';
+import {
+  usePropiedadesView,
+  normalizarNombre,
+} from '../../hooks/usePropiedadesView';
+import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
+import MapaItinerario, { puntosDeParadas } from '../../components/MapaItinerario';
+import { t } from '@stay/i18n';
 
-// Resumen calculado a partir del JSON del agente (nada de texto crudo).
-function resumirItinerario(res: ItinerarioResult) {
-  const paradas = res.itinerario;
-  const total = paradas.length;
-  const horaInicio = paradas[0]?.hora ?? '10:00';
-  const horaFin = paradas[total - 1]?.hora ?? horaInicio;
-  const distanciaTotal = paradas.reduce(
-    (acc, p) => acc + (p.distancia_desde_anterior_km ?? 0),
-    0
-  );
-  // Tipos de actividad únicos, para un chip-resumen.
-  const actividades = Array.from(
-    new Set(paradas.map((p) => p.actividad).filter(Boolean))
-  );
-  return {
-    total,
-    horaInicio,
-    horaFin,
-    distanciaTotal: Math.round(distanciaTotal * 10) / 10,
-    actividades,
-  };
+// Todo el catálogo del backend de dev es de Tuluá; el agente usa la ciudad
+// para acotar la búsqueda.
+const CIUDAD = 'TULUA';
+
+// Tiempo disponible que se le pasa al agente (hoy solo afecta el texto).
+const HORAS_DISPONIBLES = 5;
+
+// Ritmo de la animación de la ruta: una parada cada PASO_MS, empezando
+// cuando el mapa termina de encuadrar.
+const RETARDO_INICIAL_MS = 700;
+const PASO_MS = 750;
+
+// Velocidad a pie para estimar minutos entre paradas.
+const KM_POR_HORA_A_PIE = 4.5;
+
+// Lo que va contando la pantalla mientras el agente trabaja.
+const PASOS_CARGA = [
+  'agente.paso1',
+  'agente.paso2',
+  'agente.paso3',
+  'agente.paso4',
+  'agente.paso5',
+] as const;
+
+const CHIPS_VISIBLES = 8;
+
+type Fase = 'inicio' | 'buscando' | 'revelando' | 'listo';
+
+/** Quita el marcado markdown básico que a veces devuelve el modelo. */
+function limpiarTexto(texto: string): string {
+  return texto
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^#+\s*/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
-const PREFERENCIAS_SUGERIDAS = [
-  'comida italiana',
-  'café',
-  'panadería',
-  'bar',
-  'farmacia',
-  'peluquería',
-  'ropa',
-  'libros',
-];
+function minutosAPie(km: number): number {
+  return Math.max(1, Math.round((km / KM_POR_HORA_A_PIE) * 60));
+}
 
-const CANTIDADES = [2, 3, 4, 5];
-
-// Mensajes que van rotando mientras el agente trabaja.
-const MENSAJES_CARGA = [
-  'Analizando tus gustos...',
-  'Buscando los mejores lugares cerca de ti...',
-  'Calculando distancias y rutas...',
-  'Ordenando tu itinerario perfecto...',
-  'Redactando tu plan con IA...',
-];
+/** Ruta a pie en Google Maps con las paradas como waypoints. */
+function urlGoogleMaps(
+  inicio: { lat: number; lon: number } | null,
+  paradas: Parada[]
+): string | null {
+  const pts = puntosDeParadas(paradas);
+  if (pts.length === 0) return null;
+  const fmt = (p: { lat: number; lon: number }) => `${p.lat},${p.lon}`;
+  const destino = pts[pts.length - 1]!;
+  const intermedios = pts.slice(0, -1).map(fmt).join('|');
+  const params = [
+    'api=1',
+    'travelmode=walking',
+    `destination=${encodeURIComponent(fmt(destino))}`,
+    inicio ? `origin=${encodeURIComponent(fmt(inicio))}` : '',
+    intermedios ? `waypoints=${encodeURIComponent(intermedios)}` : '',
+  ].filter(Boolean);
+  return `https://www.google.com/maps/dir/?${params.join('&')}`;
+}
 
 // ---------------------------------------------------------------------
-// Loader animado: 3 puntos pulsantes + mensaje que rota.
+// Pasos de carga: cada paso se marca como hecho y el último queda girando
+// hasta que llega la respuesta.
 // ---------------------------------------------------------------------
-function LoaderAnimado() {
-  const d1 = useRef(new Animated.Value(0)).current;
-  const d2 = useRef(new Animated.Value(0)).current;
-  const d3 = useRef(new Animated.Value(0)).current;
-  const [msgIndex, setMsgIndex] = useState(0);
-  const msgOpacity = useRef(new Animated.Value(1)).current;
+function ProgresoAgente({ styles, colors }: { styles: AgenteStyles; colors: Palette['colors'] }) {
+  const [paso, setPaso] = useState(0);
+  const pulso = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const pulso = (val: Animated.Value, delay: number) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(delay),
-          Animated.timing(val, {
-            toValue: 1,
-            duration: 400,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(val, {
-            toValue: 0,
-            duration: 400,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ])
-      );
-
-    const anims = [pulso(d1, 0), pulso(d2, 150), pulso(d3, 300)];
-    anims.forEach((a) => a.start());
-    return () => anims.forEach((a) => a.stop());
-  }, [d1, d2, d3]);
-
-  // Rotar el mensaje cada 1.8s con fade.
-  useEffect(() => {
-    const id = setInterval(() => {
-      Animated.timing(msgOpacity, {
-        toValue: 0,
-        duration: 250,
-        useNativeDriver: true,
-      }).start(() => {
-        setMsgIndex((i) => (i + 1) % MENSAJES_CARGA.length);
-        Animated.timing(msgOpacity, {
-          toValue: 1,
-          duration: 250,
-          useNativeDriver: true,
-        }).start();
-      });
-    }, 1800);
+    const id = setInterval(
+      () => setPaso((p) => Math.min(p + 1, PASOS_CARGA.length - 1)),
+      1800
+    );
     return () => clearInterval(id);
-  }, [msgOpacity]);
+  }, []);
 
-  const dotStyle = (val: Animated.Value) => ({
-    transform: [
-      { scale: val.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.3] }) },
-    ],
-    opacity: val.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }),
-  });
+  useEffect(() => {
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulso, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulso, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ])
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [pulso]);
 
   return (
-    <View style={styles.loadingBox}>
-      <View style={styles.pulseCircle}>
-        <Sparkles size={30} color={colors.tertiary} />
+    <View
+      style={styles.progreso}
+      accessibilityRole="progressbar"
+      accessibilityLabel={t('agente.progresoA11y', { paso: t(PASOS_CARGA[paso] ?? 'agente.paso1') })}
+      accessibilityLiveRegion="polite"
+    >
+      {PASOS_CARGA.map((clave, i) => {
+        const texto = t(clave);
+        const hecho = i < paso;
+        const actual = i === paso;
+        return (
+          <View key={texto} style={[styles.pasoFila, i > paso && styles.pasoPendiente]}>
+            <View style={[styles.pasoIcono, hecho && styles.pasoIconoHecho]}>
+              {hecho ? (
+                <Check size={13} color={colors.text.secondary} strokeWidth={3} />
+              ) : actual ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : null}
+            </View>
+            <Text style={[styles.pasoTexto, actual && styles.pasoTextoActual]}>{texto}</Text>
+          </View>
+        );
+      })}
+
+      {/* Esqueleto de las tarjetas que vienen */}
+      <View style={styles.esqueletos}>
+        {[0, 1, 2].map((i) => (
+          <Animated.View
+            key={i}
+            style={[
+              styles.esqueleto,
+              { opacity: pulso.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }) },
+            ]}
+          >
+            <View style={styles.esqThumb} />
+            <View style={styles.esqLineas}>
+              <View style={[styles.esqLinea, styles.esqLineaCorta]} />
+              <View style={[styles.esqLinea, styles.esqLineaLarga]} />
+              <View style={[styles.esqLinea, styles.esqLineaMedia]} />
+            </View>
+          </Animated.View>
+        ))}
       </View>
-      <View style={styles.dotsRow}>
-        <Animated.View style={[styles.dotPulse, dotStyle(d1)]} />
-        <Animated.View style={[styles.dotPulse, dotStyle(d2)]} />
-        <Animated.View style={[styles.dotPulse, dotStyle(d3)]} />
-      </View>
-      <Animated.Text style={[styles.loadingText, { opacity: msgOpacity }]}>
-        {MENSAJES_CARGA[msgIndex]}
-      </Animated.Text>
     </View>
   );
 }
 
 // ---------------------------------------------------------------------
-// Tarjeta de parada con animación de aparición escalonada.
+// Tarjeta de parada: entra deslizándose cuando el mapa la "dibuja".
 // ---------------------------------------------------------------------
 function ParadaCard({
   parada,
-  index,
   ultima,
   activa,
+  propiedad,
   onPress,
+  onVerDetalle,
+  styles,
+  colors,
 }: {
   parada: Parada;
-  index: number;
   ultima: boolean;
   activa: boolean;
+  /** Propiedad de la BD si el nombre de la parada se pudo resolver. */
+  propiedad?: { id: string; foto: string | null };
   onPress: () => void;
+  onVerDetalle: (id: string) => void;
+  styles: AgenteStyles;
+  colors: Palette['colors'];
 }) {
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(anim, {
+    Animated.spring(anim, {
       toValue: 1,
-      duration: 400,
-      delay: index * 140, // stagger
-      easing: Easing.out(Easing.cubic),
+      damping: 16,
+      stiffness: 140,
       useNativeDriver: true,
     }).start();
-  }, [anim, index]);
+  }, [anim]);
 
   const p = parada;
+
   return (
     <Animated.View
       style={{
         opacity: anim,
         transform: [
-          {
-            translateY: anim.interpolate({
-              inputRange: [0, 1],
-              outputRange: [24, 0],
-            }),
-          },
+          { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) },
+          { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
         ],
       }}
     >
-      <Pressable onPress={onPress} style={styles.stepRow}>
+      <View style={styles.stepRow}>
+        {/* Línea de tiempo */}
         <View style={styles.timeline}>
           <View style={[styles.dot, activa && styles.dotActive]}>
             <Text style={styles.dotText}>{p.orden}</Text>
@@ -204,506 +247,861 @@ function ParadaCard({
           {!ultima ? <View style={styles.line} /> : null}
         </View>
 
-        <View style={[styles.stepCard, activa && styles.stepCardActive]}>
-          <View style={styles.stepTop}>
-            <View style={styles.horaPill}>
-              <Clock size={12} color={colors.primary} />
-              <Text style={styles.horaText}>{p.hora}</Text>
+        <Pressable
+          onPress={onPress}
+          style={[styles.stepCard, activa && styles.stepCardActive]}
+          accessibilityRole="button"
+          accessibilityState={{ selected: activa }}
+          accessibilityLabel={t('agente.parada', {
+            orden: p.orden,
+            hora: p.hora,
+            nombre: p.nombre,
+            cat: p.categoria ? `, ${p.categoria}` : '',
+            cal: p.calificacion ? t('agente.calificacion', { n: p.calificacion }) : '',
+          })}
+          accessibilityHint={t('agente.resaltaHint')}
+        >
+          <ImagenConRespaldo
+            uri={propiedad?.foto}
+            id={propiedad?.id ?? p.nombre}
+            tipo="lugar"
+            style={styles.thumb}
+          />
+          <View style={styles.stepBody}>
+            <View style={styles.stepTop}>
+              <View style={styles.horaPill}>
+                <Clock size={11} color={colors.primary} />
+                <Text style={styles.horaText}>{p.hora}</Text>
+              </View>
+              {p.calificacion ? (
+                <View style={styles.rating}>
+                  <Star size={11} color={colors.tertiary} fill={colors.tertiary} />
+                  <Text style={styles.ratingText}>{p.calificacion}</Text>
+                </View>
+              ) : null}
             </View>
-            {p.actividad ? (
-              <Text style={styles.actividad}>{p.actividad}</Text>
+
+            <Text style={styles.lugarNombre} numberOfLines={2}>
+              {p.nombre}
+            </Text>
+            <Text style={styles.metaText} numberOfLines={1}>
+              {[p.actividad, p.categoria].filter(Boolean).join(' · ')}
+            </Text>
+
+            {propiedad ? (
+              <Pressable
+                style={styles.verDetalle}
+                onPress={() => onVerDetalle(propiedad.id)}
+                hitSlop={8}
+                accessibilityRole="link"
+                accessibilityLabel={t('agente.verDetalleDe', { nombre: p.nombre })}
+              >
+                <Text style={styles.verDetalleText}>{t('agente.verLugar')}</Text>
+                <ChevronRight size={14} color={colors.primary} />
+              </Pressable>
             ) : null}
           </View>
-
-          <Text style={styles.lugarNombre}>{p.nombre}</Text>
-
-          <View style={styles.metaRow}>
-            {p.categoria ? (
-              <View style={styles.metaItem}>
-                <MapPin size={12} color={colors.text.tertiary} />
-                <Text style={styles.metaText}>{p.categoria}</Text>
-              </View>
-            ) : null}
-            {typeof p.distancia_desde_anterior_km === 'number' ? (
-              <View style={styles.metaItem}>
-                <Navigation size={12} color={colors.text.tertiary} />
-                <Text style={styles.metaText}>
-                  {p.distancia_desde_anterior_km} km
-                </Text>
-              </View>
-            ) : null}
-            {p.calificacion ? (
-              <View style={styles.metaItem}>
-                <Star size={12} color={colors.tertiary} />
-                <Text style={styles.metaText}>{p.calificacion}</Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
-      </Pressable>
+        </Pressable>
+      </View>
     </Animated.View>
+  );
+}
+
+/** Indicador "a pie" entre dos paradas, sobre la línea de tiempo. */
+function Tramo({ km, styles, colors }: { km: number; styles: AgenteStyles; colors: Palette['colors'] }) {
+  return (
+    <View style={styles.tramo} accessibilityLabel={t('agente.tramoA11y', { min: minutosAPie(km), km })}>
+      <View style={styles.tramoLinea} />
+      <Footprints size={12} color={colors.text.tertiary} />
+      <Text style={styles.tramoText}>
+        {minutosAPie(km)} min · {km} km
+      </Text>
+    </View>
   );
 }
 
 export default function AgenteScreen() {
   const router = useRouter();
-  // Pide permiso y obtiene la ubicación actual al entrar al módulo.
+  const insets = useSafeAreaInsets();
+  const { height: altoPantalla } = useWindowDimensions();
+  const userId = useAuthStore((st) => st.usuario?.id_usuario);
+  const styles = useThemedStyles(createAgenteStyles);
+  const { palette } = useTheme();
+  const colors = palette.colors;
+
   const { coords, status: locStatus, error: locError, retry: retryLocation } =
     useCurrentLocation();
-  const [seleccionadas, setSeleccionadas] = useState<string[]>([
-    'comida italiana',
-    'café',
-  ]);
-  const [cantidad, setCantidad] = useState(3);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-  const [resultado, setResultado] = useState<ItinerarioResult | null>(null);
-  const [paradaActiva, setParadaActiva] = useState<number | null>(null);
+  const prefsQuery = usePreferencias(userId);
+  const gustos = useMemo(() => prefsQuery.data ?? [], [prefsQuery.data]);
 
-  // Animación de aparición del bloque de resultado (fade in).
-  const resultAnim = useRef(new Animated.Value(0)).current;
+  const generar = useGenerarItinerario();
+  const resultado: ItinerarioResult | null = generar.data ?? null;
 
-  const togglePref = (p: string) => {
-    setSeleccionadas((prev) =>
-      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
-    );
-  };
+  const [revelados, setRevelados] = useState(0);
+  const [activa, setActiva] = useState<number | null>(null);
+  const [mapaGrande, setMapaGrande] = useState(false);
+  const [notaAbierta, setNotaAbierta] = useState(false);
+  const [lugar, setLugar] = useState<string | null>(null);
 
-  const handleGenerar = async () => {
-    if (seleccionadas.length === 0) {
-      setError('Elige al menos una preferencia');
-      return;
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const listaY = useRef(0);
+  const cardsY = useRef<Record<number, number>>({});
+
+  const total = resultado?.itinerario.length ?? 0;
+  const fase: Fase = generar.isPending
+    ? 'buscando'
+    : resultado && revelados < total
+      ? 'revelando'
+      : resultado
+        ? 'listo'
+        : 'inicio';
+  const sinUbicacion = locStatus === 'denied' || locStatus === 'error';
+
+  // --- Nombre legible de la ubicación (en vez de coordenadas) ---
+  useEffect(() => {
+    if (!coords) return;
+    let vivo = true;
+    Location.reverseGeocodeAsync({ latitude: coords.lat, longitude: coords.lon })
+      .then(([r]) => {
+        if (!vivo || !r) return;
+        const ciudad = r.city || r.subregion;
+        let zona = r.district || r.street || r.name;
+        // iOS a veces devuelve la ciudad también como zona ("Tulua, Tuluá").
+        const plano = (t?: string | null) =>
+          (t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+        if (zona && plano(zona) === plano(ciudad)) zona = null;
+        setLugar([zona, ciudad].filter(Boolean).join(', ') || null);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [coords]);
+
+  // --- Revelado sincronizado: mapa y listado avanzan juntos ---
+  useEffect(() => {
+    if (!resultado) return;
+    setRevelados(0);
+    setActiva(null);
+    setNotaAbierta(false);
+    cardsY.current = {};
+    const n = resultado.itinerario.length;
+    let i = 0;
+    let intervalo: ReturnType<typeof setInterval> | undefined;
+    const arranque = setTimeout(() => {
+      intervalo = setInterval(() => {
+        i += 1;
+        setRevelados(i);
+        void Haptics.selectionAsync().catch(() => {});
+        if (i >= n) {
+          clearInterval(intervalo);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        }
+      }, PASO_MS);
+    }, RETARDO_INICIAL_MS);
+    return () => {
+      clearTimeout(arranque);
+      if (intervalo) clearInterval(intervalo);
+    };
+  }, [resultado]);
+
+  // --- Alto del mapa: protagonista, con opción de ampliarlo ---
+  const altoMapa = useRef(new Animated.Value(altoPantalla * 0.46)).current;
+  useEffect(() => {
+    Animated.timing(altoMapa, {
+      toValue: altoPantalla * (mapaGrande ? 0.72 : 0.46),
+      duration: 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [mapaGrande, altoPantalla, altoMapa]);
+
+  // Índice nombre -> propiedad para foto y navegación al detalle.
+  const { raw: todasPropiedades } = usePropiedadesView();
+  const indicePorNombre = useMemo(() => {
+    const m = new Map<string, { id: string; foto: string | null }>();
+    for (const p of todasPropiedades) {
+      m.set(normalizarNombre(p.nombre), {
+        id: p.id_propiedad,
+        foto: p.foto?.trim() ? p.foto.trim() : null,
+      });
     }
-    if (!coords) {
-      setError('Necesitamos tu ubicación para generar el itinerario.');
-      return;
-    }
-    setError(undefined);
-    setLoading(true);
-    setResultado(null);
-    setParadaActiva(null);
-    resultAnim.setValue(0);
-    console.log('[Itinerario] Coordenadas actuales:', {
+    return m;
+  }, [todasPropiedades]);
+
+  const puntos = useMemo(
+    () => (resultado ? puntosDeParadas(resultado.itinerario) : []),
+    [resultado]
+  );
+
+  const puedeGenerar = Boolean(coords) && gustos.length > 0 && !generar.isPending;
+
+  const handleGenerar = () => {
+    if (!coords || gustos.length === 0) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    setMapaGrande(false);
+    setActiva(null);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    generar.mutate({
       lat: coords.lat,
       lon: coords.lon,
+      ciudad: CIUDAD,
+      // El agente usa `preferencias` para la búsqueda vectorial y
+      // `categorias` como filtro estricto por nombre canónico. Ambos salen de
+      // los gustos que el usuario ya guardó.
+      preferencias: gustos,
+      categorias: gustos,
+      tiempo_disponible_horas: HORAS_DISPONIBLES,
     });
-    try {
-      const res = await generarItinerario({
-        lat: coords.lat,
-        lon: coords.lon,
-        preferencias: seleccionadas,
-        cantidad_lugares: cantidad,
-        tiempo_disponible_horas: 5,
-      });
-      setResultado(res);
-      Animated.timing(resultAnim, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
-    } catch (e) {
-      const msg =
-        e instanceof AgentError
-          ? e.message
-          : 'No se pudo generar el itinerario. Inténtalo de nuevo.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <ChevronLeft size={26} color={colors.text.primary} />
-        </Pressable>
-        <View style={styles.headerTitleRow}>
-          <Sparkles size={18} color={colors.tertiary} />
-          <Text style={styles.headerTitle}>Planificador IA</Text>
+  // Al tocar un pin, resaltar y llevar el listado a esa tarjeta.
+  const seleccionarDesdeMapa = useCallback((i: number) => {
+    setActiva(i);
+    const y = cardsY.current[i];
+    if (typeof y === 'number') {
+      scrollRef.current?.scrollTo({ y: Math.max(0, listaY.current + y - 12), animated: true });
+    }
+  }, []);
+
+  const abrirEnMaps = () => {
+    if (!resultado) return;
+    const url = urlGoogleMaps(coords, resultado.itinerario);
+    if (url) void Linking.openURL(url);
+  };
+
+  const compartir = () => {
+    if (!resultado) return;
+    const lineas = resultado.itinerario.map(
+      (p) => `${p.orden}. ${p.hora} · ${p.nombre}${p.categoria ? ` (${p.categoria})` : ''}`
+    );
+    const url = urlGoogleMaps(coords, resultado.itinerario);
+    void Share.share({
+      message: [t('agente.miPlan'), '', ...lineas, ...(url ? ['', t('agente.ruta', { url })] : [])].join('\n'),
+    });
+  };
+
+  const mensajeError = generar.isError
+    ? generar.error instanceof AgentError
+      ? generar.error.message
+      : t('agente.error')
+    : undefined;
+
+  const resumen = resultado ? resumirItinerario(resultado) : null;
+  const nota = resultado?.texto ? limpiarTexto(resultado.texto) : '';
+
+  const etiquetaUbicacion =
+    locStatus === 'granted' && coords
+      ? lugar ?? t('agente.tuUbicacion')
+      : sinUbicacion
+        ? t('agente.sinUbicacion')
+        : t('agente.ubicando');
+
+  // ------------------------------------------------------------------
+  // Contenido del panel según la fase
+  // ------------------------------------------------------------------
+  const contenidoInicio = (
+    <>
+      <Text style={styles.eyebrow}>{t('agente.eyebrow')}</Text>
+      <Text style={styles.titulo} accessibilityRole="header">
+        {t('agente.titulo')}
+      </Text>
+      <Text style={styles.subtitulo}>
+        {t('agente.subtitulo')}
+      </Text>
+
+      {/* Gustos guardados (solo lectura: se eligieron antes) */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Heart size={16} color={colors.primary} />
+          <Text style={styles.cardTitle}>{t('agente.basado')}</Text>
         </View>
-        <View style={{ width: 26 }} />
+        {prefsQuery.isLoading ? (
+          <View style={styles.inline}>
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.metaText}>{t('agente.cargandoGustos')}</Text>
+          </View>
+        ) : gustos.length > 0 ? (
+          <View style={styles.chipsWrap}>
+            {gustos.slice(0, CHIPS_VISIBLES).map((g) => (
+              <View key={g} style={styles.chip}>
+                <Text style={styles.chipText}>{g}</Text>
+              </View>
+            ))}
+            {gustos.length > CHIPS_VISIBLES ? (
+              <View style={[styles.chip, styles.chipMas]}>
+                <Text style={styles.chipMasText}>+{gustos.length - CHIPS_VISIBLES}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <>
+            <Text style={styles.metaText}>
+              {t('agente.sinGustos')}
+            </Text>
+            <Pressable
+              style={styles.linkRow}
+              onPress={() => router.push('/preferencias' as never)}
+              accessibilityRole="link"
+            >
+              <PenLine size={14} color={colors.primary} />
+              <Text style={styles.linkText}>{t('agente.elegirGustos')}</Text>
+            </Pressable>
+          </>
+        )}
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
-      >
-        <Text style={styles.subtitle}>
-          Cuéntanos qué te gusta y nuestro agente te arma un itinerario cerca de ti.
+      {/* Cómo funciona */}
+      <View style={styles.comoRow}>
+        {[
+          { Icono: Search, texto: t('agente.como1') },
+          { Icono: Route, texto: t('agente.como2') },
+          { Icono: Sparkles, texto: t('agente.como3') },
+        ].map(({ Icono, texto }) => (
+          <View key={texto} style={styles.comoItem}>
+            <View style={styles.comoIcono}>
+              <Icono size={18} color={colors.primary} />
+            </View>
+            <Text style={styles.comoTexto}>{texto}</Text>
+          </View>
+        ))}
+      </View>
+
+      {sinUbicacion ? (
+        <View style={styles.errorCard} accessibilityRole="alert">
+          <Text style={styles.errorText}>
+            {locError ?? t('agente.errUbicacion')}
+          </Text>
+          <Pressable onPress={retryLocation} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.linkText}>{t('comun.reintentar')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {mensajeError ? (
+        <View style={styles.errorCard} accessibilityRole="alert">
+          <Text style={styles.errorText}>{mensajeError}</Text>
+        </View>
+      ) : null}
+    </>
+  );
+
+  const contenidoResultado =
+    resultado && resumen ? (
+      <>
+        <Text style={styles.eyebrow}>
+          {fase === 'revelando' ? t('agente.armandoRuta') : t('agente.itinerario')}
+        </Text>
+        <Text style={styles.titulo} accessibilityRole="header">
+          {t('agente.paradasHoy', { n: resumen.total })}
         </Text>
 
-        {/* Estado de ubicación */}
-        <View style={styles.locBanner}>
-          <MapPin
-            size={16}
-            color={
-              locStatus === 'granted'
-                ? colors.tertiary
-                : locStatus === 'denied' || locStatus === 'error'
-                  ? '#ff8a8a'
-                  : colors.text.tertiary
-            }
-          />
-          {locStatus === 'requesting' || locStatus === 'idle' ? (
-            <Text style={styles.locText}>Obteniendo tu ubicación...</Text>
-          ) : locStatus === 'granted' && coords ? (
-            <Text style={styles.locText}>
-              Ubicación detectada ({coords.lat.toFixed(4)}, {coords.lon.toFixed(4)})
+        <View style={styles.statsRow}>
+          <View style={styles.stat}>
+            <Clock size={14} color={colors.primary} />
+            <Text style={styles.statText}>
+              {resumen.horaInicio} – {resumen.horaFin}
             </Text>
-          ) : (
-            <View style={styles.locDeniedRow}>
-              <Text style={[styles.locText, { color: '#ff8a8a', flex: 1 }]}>
-                {locError ?? 'No pudimos acceder a tu ubicación.'}
-              </Text>
-              <Pressable onPress={retryLocation} hitSlop={8}>
-                <Text style={styles.locRetry}>Reintentar</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
-
-        {/* Preferencias */}
-        <Text style={styles.sectionLabel}>¿Qué te apetece?</Text>
-        <View style={styles.chipsWrap}>
-          {PREFERENCIAS_SUGERIDAS.map((p) => {
-            const activo = seleccionadas.includes(p);
-            return (
-              <Pressable
-                key={p}
-                onPress={() => togglePref(p)}
-                disabled={loading}
-                style={[styles.chip, activo && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, activo && styles.chipTextActive]}>
-                  {p}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* Cantidad */}
-        <Text style={styles.sectionLabel}>¿Cuántos lugares?</Text>
-        <View style={styles.countRow}>
-          {CANTIDADES.map((n) => {
-            const activo = cantidad === n;
-            return (
-              <Pressable
-                key={n}
-                onPress={() => setCantidad(n)}
-                disabled={loading}
-                style={[styles.countChip, activo && styles.countChipActive]}
-              >
-                <Text
-                  style={[styles.countText, activo && styles.countTextActive]}
-                >
-                  {n}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-
-        {/* Botón */}
-        {!loading ? (
-          <View style={{ marginTop: 24 }}>
-            <Button
-              onPress={handleGenerar}
-              icon={Sparkles}
-              variant="success"
-              disabled={!coords}
-            >
-              {coords ? 'Generar itinerario' : 'Esperando ubicación...'}
-            </Button>
           </View>
-        ) : null}
+          <View style={styles.stat}>
+            <Footprints size={14} color={colors.primary} />
+            <Text style={styles.statText}>{t('agente.kmRecorrido', { km: resumen.distanciaTotal })}</Text>
+          </View>
+        </View>
 
-        {/* Loader animado */}
-        {loading ? <LoaderAnimado /> : null}
-
-        {/* Resultado */}
-        {resultado && !loading ? (
-          (() => {
-            const resumen = resumirItinerario(resultado);
-            const conCoords = resultado.itinerario.some(
-              (p) => typeof p.lat === 'number' && typeof p.lon === 'number'
-            );
+        <View
+          onLayout={(e) => {
+            listaY.current = e.nativeEvent.layout.y;
+          }}
+        >
+          {resultado.itinerario.slice(0, revelados).map((p, i) => {
+            const siguiente = resultado.itinerario[i + 1];
+            const kmSiguiente = siguiente?.distancia_desde_anterior_km;
             return (
-              <Animated.View
-                style={{
-                  marginTop: 28,
-                  opacity: resultAnim,
-                  transform: [
-                    {
-                      translateY: resultAnim.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [20, 0],
-                      }),
-                    },
-                  ],
+              <View
+                key={`${p.orden}-${p.nombre}`}
+                onLayout={(e) => {
+                  cardsY.current[i] = e.nativeEvent.layout.y;
                 }}
               >
-                {/* Tarjeta-resumen construida desde el JSON (no texto crudo) */}
-                <View style={styles.resumenCard}>
-                  <View style={styles.resumenHeader}>
-                    <Sparkles size={16} color={colors.background} />
-                    <Text style={styles.resumenHeaderText}>
-                      Tu plan en {resultado.ciudad}
-                    </Text>
-                  </View>
-                  <View style={styles.resumenStats}>
-                    <View style={styles.resumenStat}>
-                      <Route size={18} color={colors.background} />
-                      <Text style={styles.resumenNum}>{resumen.total}</Text>
-                      <Text style={styles.resumenLabel}>paradas</Text>
-                    </View>
-                    <View style={styles.resumenDivider} />
-                    <View style={styles.resumenStat}>
-                      <Clock size={18} color={colors.background} />
-                      <Text style={styles.resumenNum}>{resumen.horaInicio}</Text>
-                      <Text style={styles.resumenLabel}>inicio</Text>
-                    </View>
-                    <View style={styles.resumenDivider} />
-                    <View style={styles.resumenStat}>
-                      <Footprints size={18} color={colors.background} />
-                      <Text style={styles.resumenNum}>
-                        {resumen.distanciaTotal}
-                      </Text>
-                      <Text style={styles.resumenLabel}>km a pie</Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Mapa de la ruta */}
-                {conCoords && coords ? (
-                  <MapaRuta
-                    paradas={resultado.itinerario}
-                    inicio={{ lat: coords.lat, lon: coords.lon }}
-                    activa={paradaActiva}
-                    onSelectParada={(i) => setParadaActiva(i)}
-                  />
+                <ParadaCard
+                  parada={p}
+                  ultima={i === total - 1}
+                  activa={activa === i}
+                  propiedad={indicePorNombre.get(normalizarNombre(p.nombre))}
+                  onPress={() => setActiva((prev) => (prev === i ? null : i))}
+                  onVerDetalle={(id) => router.push(`/place/${id}`)}
+                  styles={styles}
+                  colors={colors}
+                />
+                {i + 1 < revelados && typeof kmSiguiente === 'number' ? (
+                  <Tramo km={kmSiguiente} styles={styles} colors={colors} />
+                ) : i < total - 1 ? (
+                  <View style={styles.tramoVacio} />
                 ) : null}
-
-                <Text style={styles.rutaTitle}>Itinerario paso a paso</Text>
-
-                {resultado.itinerario.map((p, i) => (
-                  <ParadaCard
-                    key={`${p.orden}-${p.nombre}`}
-                    parada={p}
-                    index={i}
-                    ultima={i === resultado.itinerario.length - 1}
-                    activa={paradaActiva === i}
-                    onPress={() =>
-                      setParadaActiva((prev) => (prev === i ? null : i))
-                    }
-                  />
-                ))}
-
-                {/* Botón para volver a generar */}
-                <View style={{ marginTop: 12 }}>
-                  <Button
-                    onPress={handleGenerar}
-                    icon={Sparkles}
-                    variant="success"
-                  >
-                    Generar otro itinerario
-                  </Button>
-                </View>
-              </Animated.View>
+              </View>
             );
-          })()
+          })}
+        </View>
+
+        {fase === 'listo' ? (
+          <>
+            {nota ? (
+              <Pressable
+                style={styles.nota}
+                onPress={() => setNotaAbierta((v) => !v)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: notaAbierta }}
+                accessibilityHint={notaAbierta ? t('agente.contraeNota') : t('agente.muestraNota')}
+              >
+                <View style={styles.cardHeader}>
+                  <Sparkles size={16} color={colors.primary} />
+                  <Text style={styles.cardTitle}>{t('agente.consejo')}</Text>
+                </View>
+                <Text style={styles.notaTexto} numberOfLines={notaAbierta ? undefined : 4}>
+                  {nota}
+                </Text>
+                <Text style={styles.linkText}>{notaAbierta ? t('agente.verMenos') : t('agente.leerMas')}</Text>
+              </Pressable>
+            ) : null}
+
+            <View style={styles.accionesRow}>
+              {puntos.length > 0 ? (
+                <Pressable style={styles.accion} onPress={abrirEnMaps} accessibilityRole="button">
+                  <Navigation size={16} color={colors.primary} />
+                  <Text style={styles.accionText}>{t('agente.abrirMaps')}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable style={styles.accion} onPress={compartir} accessibilityRole="button">
+                <Share2 size={16} color={colors.primary} />
+                <Text style={styles.accionText}>{t('comun.compartir')}</Text>
+              </Pressable>
+            </View>
+          </>
         ) : null}
-      </ScrollView>
-    </SafeAreaView>
+      </>
+    ) : null;
+
+  return (
+    <View style={styles.container}>
+      {/* ---------- Mapa protagonista ---------- */}
+      <Animated.View style={{ height: altoMapa }}>
+        <MapaItinerario
+          inicio={coords}
+          puntos={puntos}
+          revelados={fase === 'buscando' ? 0 : revelados}
+          buscando={fase === 'buscando'}
+          activa={activa}
+          onSelectParada={seleccionarDesdeMapa}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Barra flotante */}
+        <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.botonFlotante}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('comun.volver')}
+          >
+            <ChevronLeft size={22} color={colors.text.primary} />
+          </Pressable>
+
+          <Pressable
+            style={styles.ubicacionPill}
+            onPress={sinUbicacion ? retryLocation : undefined}
+            disabled={!sinUbicacion}
+            accessibilityRole={sinUbicacion ? 'button' : 'text'}
+            accessibilityLabel={t('agente.ubicacionA11y', { lugar: etiquetaUbicacion })}
+          >
+            <MapPin size={14} color={sinUbicacion ? colors.dangerSoft : colors.primary} />
+            <Text style={styles.ubicacionText} numberOfLines={1}>
+              {etiquetaUbicacion}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setMapaGrande((v) => !v)}
+            style={styles.botonFlotante}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={mapaGrande ? t('agente.reducirMapa') : t('agente.ampliarMapa')}
+          >
+            {mapaGrande ? (
+              <Minimize2 size={18} color={colors.text.primary} />
+            ) : (
+              <Maximize2 size={18} color={colors.text.primary} />
+            )}
+          </Pressable>
+        </View>
+      </Animated.View>
+
+      {/* ---------- Panel inferior ---------- */}
+      <View style={styles.panel}>
+        <View style={styles.handle} />
+        <ScrollView
+          ref={scrollRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 110 }]}
+          onContentSizeChange={() => {
+            // Mientras se arma la ruta, el listado sigue a la última parada.
+            if (fase === 'revelando' && revelados > 2) {
+              scrollRef.current?.scrollToEnd({ animated: true });
+            }
+          }}
+        >
+          {fase === 'buscando' ? (
+            <>
+              <Text style={styles.eyebrow}>{t('agente.eyebrow')}</Text>
+              <Text style={styles.titulo} accessibilityRole="header">
+                {t('agente.armando')}
+              </Text>
+              <ProgresoAgente styles={styles} colors={colors} />
+            </>
+          ) : fase === 'inicio' ? (
+            contenidoInicio
+          ) : (
+            contenidoResultado
+          )}
+        </ScrollView>
+
+        {/* CTA fijo */}
+        {fase === 'inicio' || fase === 'listo' ? (
+          <View style={[styles.ctaWrap, { paddingBottom: insets.bottom + 12 }]}>
+            <Pressable
+              onPress={handleGenerar}
+              disabled={!puedeGenerar}
+              style={({ pressed }) => [
+                fase === 'listo' ? styles.ctaSecundario : styles.cta,
+                !puedeGenerar && styles.ctaDisabled,
+                pressed && styles.ctaPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !puedeGenerar }}
+            >
+              {fase === 'listo' ? (
+                <RotateCcw size={18} color={colors.primary} />
+              ) : (
+                <Sparkles size={18} color={colors.text.secondary} />
+              )}
+              <Text style={fase === 'listo' ? styles.ctaSecundarioText : styles.ctaText}>
+                {fase === 'listo'
+                  ? t('agente.verOtro')
+                  : !coords
+                    ? t('agente.esperandoUbicacion')
+                    : t('agente.crear')}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: colors.text.primary },
-  scroll: { paddingHorizontal: 20, paddingBottom: 120 },
-  subtitle: {
-    color: colors.surfaceOpacity,
-    fontSize: 14,
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  locBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#ffffff10',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-  },
-  locText: { color: colors.text.primary, fontSize: 13 },
-  locDeniedRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  locRetry: { color: colors.tertiary, fontSize: 13, fontWeight: '700' },
-  sectionLabel: {
-    color: colors.text.primary,
-    fontSize: 15,
-    fontWeight: '600',
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
-  },
-  chipActive: { backgroundColor: colors.tertiary, borderColor: colors.tertiary },
-  chipText: { color: colors.text.primary, fontSize: 13 },
-  chipTextActive: { color: colors.background, fontWeight: '700' },
-  countRow: { flexDirection: 'row', gap: 12 },
-  countChip: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#ffffff33',
-    backgroundColor: '#ffffff10',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  countChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  countText: { color: colors.text.primary, fontSize: 16, fontWeight: '600' },
-  countTextActive: { color: colors.text.primary },
-  error: { color: '#ff8a8a', marginTop: 16, textAlign: 'center' },
-  // Loader
-  loadingBox: { marginTop: 40, alignItems: 'center', gap: 18 },
-  pulseCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#ffffff12',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dotsRow: { flexDirection: 'row', gap: 10 },
-  dotPulse: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.tertiary,
-  },
-  loadingText: {
-    color: colors.text.primary,
-    fontSize: 14,
-    textAlign: 'center',
-    paddingHorizontal: 20,
-    minHeight: 20,
-  },
-  // Tarjeta-resumen (construida desde el JSON)
-  resumenCard: {
-    backgroundColor: colors.tertiary,
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 20,
-  },
-  resumenHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 14,
-  },
-  resumenHeaderText: {
-    color: colors.background,
-    fontWeight: '800',
-    fontSize: 15,
-  },
-  resumenStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  resumenStat: { flex: 1, alignItems: 'center', gap: 2 },
-  resumenNum: { color: colors.background, fontSize: 18, fontWeight: '800' },
-  resumenLabel: { color: colors.background, fontSize: 11, opacity: 0.75 },
-  resumenDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: '#03113D33',
-  },
-  rutaTitle: {
-    color: colors.text.primary,
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 18,
-  },
-  // Timeline
-  stepRow: { flexDirection: 'row', gap: 14 },
-  timeline: { alignItems: 'center', width: 30 },
-  dot: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dotActive: { backgroundColor: '#FFB300' },
-  dotText: { color: colors.text.primary, fontWeight: '700', fontSize: 13 },
-  line: { width: 2, flex: 1, backgroundColor: '#ffffff33', marginVertical: 4 },
-  stepCard: {
-    flex: 1,
-    backgroundColor: '#ffffff12',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 16,
-  },
-  stepCardActive: {
-    backgroundColor: '#ffffff22',
-    borderWidth: 1,
-    borderColor: '#FFB300',
-  },
-  stepTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 6,
-  },
-  horaPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  horaText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
-  actividad: { color: colors.tertiary, fontSize: 12, fontWeight: '600' },
-  lugarNombre: {
-    color: colors.text.primary,
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { color: colors.text.tertiary, fontSize: 12 },
-});
+const createAgenteStyles = (p: Palette) => {
+  const c = p.colors;
+  const sombra = {
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  } as const;
+
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: c.background },
+
+    // Barra flotante sobre el mapa
+    topBar: {
+      position: 'absolute',
+      left: 16,
+      right: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    botonFlotante: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: c.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...sombra,
+    },
+    ubicacionPill: {
+      flex: 1,
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingHorizontal: 14,
+      borderRadius: 22,
+      backgroundColor: c.surface,
+      ...sombra,
+    },
+    ubicacionText: { color: c.text.primary, fontSize: 13, fontWeight: '600', flexShrink: 1 },
+
+    // Panel inferior que se monta sobre el mapa
+    panel: {
+      flex: 1,
+      marginTop: -24,
+      backgroundColor: c.background,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      shadowColor: '#000',
+      shadowOpacity: 0.12,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: -4 },
+      elevation: 8,
+    },
+    handle: {
+      alignSelf: 'center',
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: c.borderTint,
+      marginTop: 10,
+      marginBottom: 6,
+    },
+    scroll: { paddingHorizontal: 20, paddingTop: 12 },
+
+    eyebrow: {
+      color: c.primary,
+      fontSize: 11,
+      fontWeight: '800',
+      letterSpacing: 1.2,
+      marginBottom: 6,
+    },
+    titulo: { color: c.text.primary, fontSize: 22, fontWeight: '800', lineHeight: 28 },
+    subtitulo: {
+      color: c.text.tertiary,
+      fontSize: 14,
+      lineHeight: 20,
+      marginTop: 6,
+      marginBottom: 18,
+    },
+
+    // Tarjetas genéricas
+    card: {
+      backgroundColor: c.cardTint,
+      borderWidth: 1,
+      borderColor: c.cardBorder,
+      borderRadius: 20,
+      padding: 16,
+      marginBottom: 18,
+    },
+    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+    cardTitle: { color: c.text.primary, fontSize: 15, fontWeight: '700' },
+    inline: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+
+    chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: {
+      paddingVertical: 7,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      backgroundColor: c.surfaceTintActive,
+    },
+    chipText: { color: c.primary, fontSize: 13, fontWeight: '600' },
+    chipMas: { backgroundColor: c.surfaceTintStrong },
+    chipMasText: { color: c.text.tertiary, fontSize: 13, fontWeight: '700' },
+
+    linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, minHeight: 32 },
+    linkText: { color: c.primary, fontSize: 13, fontWeight: '700', marginTop: 4 },
+
+    comoRow: { flexDirection: 'row', gap: 10, marginBottom: 18 },
+    comoItem: { flex: 1, alignItems: 'center', gap: 8 },
+    comoIcono: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: c.iconBoxTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    comoTexto: { color: c.text.tertiary, fontSize: 12, textAlign: 'center' },
+
+    errorCard: {
+      backgroundColor: c.dangerTint,
+      borderWidth: 1,
+      borderColor: c.dangerBorder,
+      borderRadius: 16,
+      padding: 14,
+      gap: 4,
+      marginBottom: 16,
+    },
+    errorText: { color: c.dangerSoft, fontSize: 13, lineHeight: 18 },
+
+    // Progreso
+    progreso: { marginTop: 18, gap: 12 },
+    pasoFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    pasoPendiente: { opacity: 0.4 },
+    pasoIcono: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderColor: c.borderTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pasoIconoHecho: { backgroundColor: c.primary, borderColor: c.primary },
+    pasoTexto: { color: c.text.tertiary, fontSize: 14 },
+    pasoTextoActual: { color: c.text.primary, fontWeight: '700' },
+    esqueletos: { marginTop: 14, gap: 12 },
+    esqueleto: {
+      flexDirection: 'row',
+      gap: 12,
+      padding: 12,
+      borderRadius: 18,
+      backgroundColor: c.surfaceTint,
+    },
+    esqThumb: { width: 64, height: 64, borderRadius: 14, backgroundColor: c.surfaceTintStrong },
+    esqLineas: { flex: 1, gap: 8, justifyContent: 'center' },
+    esqLinea: { height: 10, borderRadius: 5, backgroundColor: c.surfaceTintStrong },
+    esqLineaCorta: { width: '40%' },
+    esqLineaLarga: { width: '75%' },
+    esqLineaMedia: { width: '55%' },
+
+    // Resumen
+    statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 18 },
+    stat: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingVertical: 6,
+      paddingHorizontal: 10,
+      borderRadius: 999,
+      backgroundColor: c.surfaceTintActive,
+    },
+    statText: { color: c.text.primary, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
+
+    // Línea de tiempo
+    stepRow: { flexDirection: 'row', gap: 12 },
+    timeline: { alignItems: 'center', width: 30 },
+    dot: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: c.primary,
+      borderWidth: 3,
+      borderColor: c.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 14,
+    },
+    dotActive: { backgroundColor: c.secondary, transform: [{ scale: 1.12 }] },
+    dotText: { color: c.text.secondary, fontWeight: '800', fontSize: 12 },
+    line: { width: 2, flex: 1, backgroundColor: c.borderTint, marginTop: 2 },
+    stepCard: {
+      flex: 1,
+      flexDirection: 'row',
+      gap: 12,
+      backgroundColor: c.cardTint,
+      borderWidth: 1,
+      borderColor: c.cardBorder,
+      borderRadius: 18,
+      padding: 10,
+    },
+    stepCardActive: {
+      backgroundColor: c.surfaceTintActive,
+      borderColor: c.secondary,
+    },
+    thumb: { width: 76, height: 76, borderRadius: 14 },
+    stepBody: { flex: 1, gap: 3 },
+    stepTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    horaPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: c.surfaceTintActive,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 999,
+    },
+    horaText: { color: c.primary, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
+    rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+    ratingText: { color: c.text.primary, fontSize: 12, fontWeight: '700' },
+    lugarNombre: { color: c.text.primary, fontSize: 15, fontWeight: '700', lineHeight: 20 },
+    metaText: { color: c.text.tertiary, fontSize: 12, lineHeight: 17 },
+    verDetalle: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 2, alignSelf: 'flex-start' },
+    verDetalleText: { color: c.primary, fontSize: 13, fontWeight: '700' },
+
+    // Tramo a pie entre paradas (continúa la línea de tiempo)
+    tramo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34 },
+    tramoLinea: {
+      width: 2,
+      alignSelf: 'stretch',
+      backgroundColor: c.borderTint,
+      marginLeft: 14,
+      marginRight: 20,
+    },
+    tramoText: { color: c.text.tertiary, fontSize: 11, fontVariant: ['tabular-nums'] },
+    tramoVacio: { height: 12 },
+
+    // Nota del agente y acciones
+    nota: {
+      marginTop: 18,
+      backgroundColor: c.iconBoxTint,
+      borderRadius: 20,
+      padding: 16,
+    },
+    notaTexto: { color: c.text.primary, fontSize: 14, lineHeight: 21 },
+    accionesRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+    accion: {
+      flex: 1,
+      minHeight: 48,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: c.borderTint,
+      backgroundColor: c.surface,
+    },
+    accionText: { color: c.text.primary, fontSize: 14, fontWeight: '700' },
+
+    // CTA fijo
+    ctaWrap: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      backgroundColor: c.background,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.borderTint,
+    },
+    cta: {
+      minHeight: 54,
+      borderRadius: 18,
+      backgroundColor: c.primary,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
+    ctaText: { color: c.text.secondary, fontSize: 16, fontWeight: '800' },
+    ctaSecundario: {
+      minHeight: 54,
+      borderRadius: 18,
+      borderWidth: 1.5,
+      borderColor: c.primary,
+      backgroundColor: c.background,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
+    ctaSecundarioText: { color: c.primary, fontSize: 16, fontWeight: '800' },
+    ctaDisabled: { opacity: 0.45 },
+    ctaPressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  });
+};
+
+type AgenteStyles = ReturnType<typeof createAgenteStyles>;

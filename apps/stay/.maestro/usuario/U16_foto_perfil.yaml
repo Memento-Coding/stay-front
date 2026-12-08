@@ -1,0 +1,11 @@
+appId: com.memento.stay.preview
+name: U16 Cambiar y eliminar la foto de perfil
+tags: [usuario, regresion, crea-datos]
+---
+- runFlow: ../subflows/login_usuario.yaml
+- tapOn:
+    id: "tab-perfil"
+- extendedWaitUntil:
+    visible: "Perfil de usuario"
+    timeout: 15000
+- runFlow: ../subflows/cambiar_foto_perfil.yaml

@@ -1,4 +1,12 @@
-import { View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+  ScrollView,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   RegisterForm,
   useRegisterMutation,
@@ -7,14 +15,17 @@ import {
   GoogleAuthError,
 } from '@stay/auth';
 import { useRouter } from 'expo-router';
-import { authStyles } from '@stay/styles';
+import { createAuthStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { postAuthRoute } from '../../utils/auth/redirectByRole';
 import type { LoginResult } from '@stay/auth';
+import { t } from '@stay/i18n';
 
 const googleIcon = require('../../assets/images/google.png');
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const authStyles = useThemedStyles(createAuthStyles);
   const registerMutation = useRegisterMutation();
   const googleMutation = useGoogleLoginMutation();
 
@@ -47,20 +58,42 @@ export default function RegisterScreen() {
   const errorMessage = activeError
     ? activeError instanceof ApiError || activeError instanceof GoogleAuthError
       ? activeError.message
-      : 'No se pudo completar el registro. Inténtalo de nuevo.'
+      : t('auth.errRegistro')
     : undefined;
 
   return (
-    <View style={authStyles.container}>
-      <RegisterForm
-        googleIcon={googleIcon}
-        onSubmit={handleRegister}
-        onGooglePress={handleGoogle}
-        loading={registerMutation.isPending}
-        googleLoading={googleMutation.isPending}
-        errorMessage={errorMessage}
-        onLoginPress={() => router.push('/auth/login')}
-      />
-    </View>
+    <SafeAreaView style={authStyles.scrollContainer}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 24,
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View style={{ flex: 1, justifyContent: 'center' }}>
+              <RegisterForm
+                googleIcon={googleIcon}
+                onSubmit={handleRegister}
+                onGooglePress={handleGoogle}
+                loading={registerMutation.isPending}
+                googleLoading={googleMutation.isPending}
+                errorMessage={errorMessage}
+                onLoginPress={() => router.push('/auth/login')}
+              />
+            </View>
+          </TouchableWithoutFeedback>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
+

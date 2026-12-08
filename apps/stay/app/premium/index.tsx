@@ -1,7 +1,7 @@
 import { View, ScrollView, Image, Pressable } from 'react-native';
 import { Text, Button } from '@stay/ui';
-import { premiumStyles } from '@stay/styles';
-import { colors } from '@stay/styles';
+import { createPremiumStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { X, ArrowRight } from 'lucide-react-native';
@@ -17,6 +17,8 @@ import {
 export default function PremiumScreen() {
   const router = useRouter();
   const [selectedPlan, setSelectedPlan] = useState('plan-annual');
+  const premiumStyles = useThemedStyles(createPremiumStyles);
+  const { palette } = useTheme();
 
   return (
     <SafeAreaView style={premiumStyles.container}>
@@ -26,8 +28,8 @@ export default function PremiumScreen() {
       >
         {/* Header */}
         <View style={premiumStyles.header}>
-          <Pressable style={premiumStyles.headerButton} onPress={() => router.back()}>
-            <X size={22} color={colors.text.primary} />
+          <Pressable style={premiumStyles.headerButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Cerrar">
+            <X size={22} color={palette.colors.text.primary} />
           </Pressable>
           <Pressable>
             <Text style={premiumStyles.headerRestoreText}>Restaurar</Text>

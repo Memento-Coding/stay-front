@@ -16,6 +16,7 @@ import type {
   Usuario,
   CreateUsuarioRequest,
   UpdateUsuarioRequest,
+  UsuarioMessageResponse,
 } from './usuarios.types';
 
 /** Lista de usuarios no eliminados. */
@@ -55,7 +56,7 @@ interface UpdateUsuarioVariables {
 /** Actualiza un usuario e invalida lista + detalle. */
 export function useUpdateUsuario() {
   const qc = useQueryClient();
-  return useMutation<Usuario, Error, UpdateUsuarioVariables>({
+  return useMutation<UsuarioMessageResponse, Error, UpdateUsuarioVariables>({
     mutationKey: [...queryKeys.usuarios.all, 'update'],
     mutationFn: ({ id, body }) => updateUsuario(id, body),
     onSuccess: (_data, { id }) => {

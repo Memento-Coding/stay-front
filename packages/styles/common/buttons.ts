@@ -1,15 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors';
+import type { Palette } from '../colors';
 
-export const buttonStyles = StyleSheet.create({
+export const createButtonStyles = (p: Palette) =>
+  StyleSheet.create({
   // Botón base
   base: {
-    backgroundColor: colors.button,
+    backgroundColor: p.colors.button,
   },
   
   // Botón de login
   login: {
-    backgroundColor: colors.secondary,
+    backgroundColor: p.colors.secondary,
   },
   
   // Botón de Google (circular)
@@ -17,10 +18,12 @@ export const buttonStyles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.surface,
+    backgroundColor: p.colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: p.colors.border,
   },
 });
+
+export type ButtonStyles = ReturnType<typeof createButtonStyles>;

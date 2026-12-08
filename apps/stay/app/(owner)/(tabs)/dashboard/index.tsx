@@ -1,59 +1,97 @@
-import { View, ScrollView, Image, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   Building2,
   CalendarPlus,
   CalendarClock,
   Star,
-  TrendingUp,
-  MapPin,
-  Eye,
-  Pencil,
   ChevronRight,
-  Zap,
-  Flame,
-  BadgeCheck,
-  MoreVertical,
   Calendar,
-  Users,
+  Clock,
+  RotateCcw,
 } from 'lucide-react-native';
 import { OwnerHeader } from '../../../../components/owner/OwnerHeader';
-import { ownerPerfil, propiedades, proximosEventos } from '../../../../utils/owner/mockData';
+import FilaEditorial from '../../../../components/FilaEditorial';
+import { useOwnerDashboardView } from '../../../../hooks/owner/useOwnerDashboardView';
+import { t } from '@stay/i18n';
 
 export default function OwnerDashboard() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
+  const {
+    nombre,
+    propiedades,
+    totalPropiedades,
+    totalEventos,
+    totalResenas,
+    ratingPromedio,
+    proximos,
+    proximosEstaSemana,
+    isLoading,
+    isError,
+    refetch,
+  } = useOwnerDashboardView();
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        <OwnerHeader title={t('owner.tabDashboard')} />
+        <View style={s.centerBoxFill}>
+          <ActivityIndicator color={c.secondary} />
+          <Text style={s.stateText}>{t('dash.cargando')}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isError) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        <OwnerHeader title={t('owner.tabDashboard')} />
+        <View style={s.centerBoxFill}>
+          <Text style={s.stateTitle}>{t('dash.error')}</Text>
+          <Text style={s.stateText}>{t('comun.revisaConexion')}</Text>
+          <Pressable style={s.retryButton} onPress={refetch}>
+            <RotateCcw size={16} color={c.secondary} />
+            <Text style={s.retryText}>{t('comun.reintentar')}</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const destacadas = propiedades.items.slice(0, 2);
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        <OwnerHeader title="Dashboard" />
+        <OwnerHeader title={t('owner.tabDashboard')} />
 
-        {/* Hero */}
+        {/* Hero. El porcentaje de rendimiento es decorativo: el backend no
+            expone métricas comparativas. */}
         <View style={s.heroBanner}>
           <View style={s.badgeSuccess}>
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-            <Text style={s.badgeSuccessText}>PANEL DE CONTROL</Text>
+            <Text style={s.badgeSuccessText}>{t('dash.panel')}</Text>
           </View>
-          <Text style={[s.displayTitle, { fontSize: 26 }]}>¡Hola de nuevo, {ownerPerfil.nombre}!</Text>
-          <Text style={s.subtitle}>
-            Tu portafolio está rindiendo un{' '}
-            <Text style={{ color: c.secondary, fontWeight: '700' }}>{ownerPerfil.rendimiento}</Text> sobre
-            la media local.
-          </Text>
+          <Text style={s.displayTitle}>{t('dash.hola', { nombre })}</Text>
         </View>
 
         {/* CTAs */}
         <View style={s.ctaRow}>
           <Pressable style={[s.primaryButton, { flex: 1 }]} onPress={() => router.push('/(owner)/propiedades/crear')}>
             <Building2 size={18} color={c.onPrimary} />
-            <Text style={s.primaryButtonText}>Nueva Propiedad</Text>
+            <Text style={s.primaryButtonText}>{t('dash.nuevaPropiedad')}</Text>
           </Pressable>
           <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push('/(owner)/eventos/crear')}>
             <CalendarPlus size={18} color={c.secondary} />
-            <Text style={[s.ghostButtonText, { color: c.secondary }]}>Nuevo Evento</Text>
+            <Text style={[s.ghostButtonText, { color: c.secondary }]}>{t('dash.nuevoEvento')}</Text>
           </Pressable>
         </View>
 
@@ -65,25 +103,25 @@ export default function OwnerDashboard() {
                 <Building2 size={18} color={c.secondary} />
               </View>
               <View style={s.badgeSuccess}>
-                <Text style={s.badgeSuccessText}>+{ownerPerfil.nuevasEsteMes} este mes</Text>
+                <Text style={s.badgeSuccessText}>{t('dash.activas')}</Text>
               </View>
             </View>
-            <Text style={s.metricLabel}>Total Propiedades</Text>
-            <Text style={s.metricValue}>{ownerPerfil.totalPropiedades}</Text>
+            <Text style={s.metricLabel}>{t('dash.totalPropiedades')}</Text>
+            <Text style={s.metricValue}>{totalPropiedades}</Text>
           </View>
 
           <View style={s.metricCard}>
             <View style={s.metricTopRow}>
               <View style={s.metricIconBox}>
-                <CalendarDaysIcon />
+                <CalendarPlus size={18} color={c.secondary} />
               </View>
               <View style={s.badgeSuccess}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-                <Text style={s.badgeSuccessText}>Activo</Text>
+                <Text style={s.badgeSuccessText}>{t('dash.activo')}</Text>
               </View>
             </View>
-            <Text style={s.metricLabel}>Total Eventos</Text>
-            <Text style={s.metricValue}>{ownerPerfil.totalEventos}</Text>
+            <Text style={s.metricLabel}>{t('dash.totalEventos')}</Text>
+            <Text style={s.metricValue}>{totalEventos}</Text>
           </View>
 
           <View style={s.metricCard}>
@@ -91,11 +129,11 @@ export default function OwnerDashboard() {
               <View style={s.metricIconBox}>
                 <CalendarClock size={18} color={c.secondary} />
               </View>
-              <Text style={[s.link, { fontSize: 12 }]}>Pronto</Text>
+              <Text style={[s.link, { fontSize: 12 }]}>{t('dash.pronto')}</Text>
             </View>
-            <Text style={s.metricLabel}>Próximos</Text>
-            <Text style={s.metricValue}>{ownerPerfil.proximos}</Text>
-            <Text style={s.metricLabel}>esta semana</Text>
+            <Text style={s.metricLabel}>{t('dash.proximos')}</Text>
+            <Text style={s.metricValue}>{proximosEstaSemana}</Text>
+            <Text style={s.metricLabel}>{t('dash.estaSemana')}</Text>
           </View>
 
           <View style={s.metricCard}>
@@ -110,139 +148,113 @@ export default function OwnerDashboard() {
               </View>
             </View>
             <Text style={s.metricValue}>
-              {ownerPerfil.ratingPromedio} <Text style={s.metricLabel}>/ 5.0</Text>
+              {ratingPromedio > 0 ? ratingPromedio.toFixed(1) : '—'}{' '}
+              <Text style={s.metricLabel}>/ 5.0</Text>
             </Text>
-            <Text style={s.metricLabel}>{ownerPerfil.totalResenas} reseñas totales</Text>
+            <Text style={s.metricLabel}>{t('dash.resenasTotales', { n: totalResenas })}</Text>
           </View>
         </View>
 
         {/* Próximos eventos */}
         <View style={s.sectionHeaderRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={s.sectionTitle}>Próximos Eventos</Text>
+          <View style={[s.sectionHeaderTitle, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+            <Text style={s.sectionTitle} numberOfLines={1}>{t('dash.proximosEventos')}</Text>
             <View style={s.chip}>
-              <Text style={s.chipText}>{proximosEventos.length}</Text>
+              <Text style={s.chipText}>{proximos.length}</Text>
             </View>
           </View>
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} onPress={() => router.push('/(owner)/(tabs)/eventos')}>
-            <Text style={s.link}>Ver todos</Text>
+          <Pressable style={s.sectionHeaderAction} onPress={() => router.push('/(owner)/(tabs)/eventos')}>
+            <Text style={s.link}>{t('comun.verTodos')}</Text>
             <ChevronRight size={16} color={c.secondary} />
           </Pressable>
         </View>
 
-        {proximosEventos.map((e) => (
-          <Pressable
-            key={e.id}
-            style={s.card}
-            onPress={() => router.push({ pathname: '/(owner)/eventos/[id]', params: { id: e.id } })}
-          >
-            <View style={s.sectionHeaderRow}>
-              <Text style={s.eyebrow}>{e.categoria}</Text>
-              <View style={e.estado === 'Confirmado' ? s.badgeSuccess : s.chip}>
-                {e.estado === 'Confirmado' && (
+        {proximos.length === 0 ? (
+          <View style={s.centerBox}>
+            <CalendarClock size={32} color={c.onSurfaceVariant} />
+            <Text style={s.stateText}>{t('dash.sinProximos')}</Text>
+          </View>
+        ) : (
+          <View style={{ gap: 12 }}>
+            {proximos.slice(0, 3).map((e) => (
+              <Pressable
+                key={e.id}
+                style={s.card}
+                onPress={() => router.push({ pathname: '/(owner)/eventos/[id]', params: { id: e.id } })}
+              >
+                <View style={s.sectionHeaderRow}>
+                  {/* Categoría y estado son decorativos: no existen en el backend. */}
+                  <Text style={s.eyebrow}>{t('evento.etiqueta')}</Text>
+                <View style={s.badgeSuccess}>
                   <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.secondary }} />
-                )}
-                <Text style={e.estado === 'Confirmado' ? s.badgeSuccessText : s.chipText}>{e.estado}</Text>
-              </View>
-            </View>
-            <Text style={s.propertyTitle}>{e.nombre}</Text>
-            <View style={{ flexDirection: 'row', gap: 20 }}>
-              <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
-                <Calendar size={16} color={c.onSurfaceVariant} />
-                <View>
-                  <Text style={s.metaText}>Fecha & Hora</Text>
-                  <Text style={{ color: c.onSurface, fontSize: 13, fontWeight: '600' }}>{e.fecha}</Text>
+                  <Text style={s.badgeSuccessText}>{t('dash.programado')}</Text>
                 </View>
               </View>
-              <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
-                <MapPin size={16} color={c.onSurfaceVariant} />
-                <View>
-                  <Text style={s.metaText}>Propiedad</Text>
-                  <Text style={{ color: c.onSurface, fontSize: 13, fontWeight: '600' }}>{e.propiedad}</Text>
+              <Text style={s.propertyTitle}>{e.nombre}</Text>
+              <View style={{ flexDirection: 'row', gap: 20 }}>
+                <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+                  <Calendar size={16} color={c.onSurfaceVariant} />
+                  <View>
+                    <Text style={s.metaText}>{t('evento.fecha')}</Text>
+                    <Text style={{ color: c.onSurface, fontSize: 13, fontWeight: '600' }}>{e.fecha}</Text>
+                  </View>
+                </View>
+                <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+                  <Clock size={16} color={c.onSurfaceVariant} />
+                  <View>
+                    <Text style={s.metaText}>{t('evento.horario')}</Text>
+                    <Text style={{ color: c.onSurface, fontSize: 13, fontWeight: '600' }}>{e.horario}</Text>
+                  </View>
                 </View>
               </View>
-            </View>
-            <View style={s.sectionHeaderRow}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {e.asistentes ? (
-                  <>
-                    <Users size={16} color={c.secondary} />
-                    <Text style={s.metaText}>{e.asistentes} Asistentes confirmados</Text>
-                  </>
-                ) : (
-                  <>
-                    <CalendarClock size={16} color={c.onSurfaceVariant} />
-                    <Text style={s.metaText}>Aprobación de aforo pendiente</Text>
-                  </>
-                )}
+              <View style={s.sectionHeaderRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Star size={16} color={c.secondary} />
+                  <Text style={s.metaText}>
+                    {e.reviews > 0
+                      ? t('dash.deResenas', { prom: e.rating.toFixed(1), n: e.reviews })
+                      : t('dash.aunSinResenas')}
+                  </Text>
+                </View>
               </View>
-              <MoreVertical size={18} color={c.onSurfaceVariant} />
-            </View>
-          </Pressable>
-        ))}
+            </Pressable>
+            ))}
+          </View>
+        )}
 
         {/* Mis propiedades principales */}
         <View style={s.sectionHeaderRow}>
-          <Text style={s.sectionTitle}>Mis Propiedades Principales</Text>
-          <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} onPress={() => router.push('/(owner)/(tabs)/propiedades')}>
-            <Text style={s.link}>Ver todas</Text>
+          <Text style={[s.sectionTitle, s.sectionHeaderTitle]} numberOfLines={2}>{t('dash.principales')}</Text>
+          <Pressable style={s.sectionHeaderAction} onPress={() => router.push('/(owner)/(tabs)/propiedades')}>
+            <Text style={s.link}>{t('comun.verTodas')}</Text>
             <ChevronRight size={16} color={c.secondary} />
           </Pressable>
         </View>
 
-        {propiedades.slice(0, 2).map((p) => (
-          <View key={p.id} style={s.listCard}>
-            <View>
-              <Image source={{ uri: p.imagen }} style={s.listImage} />
-              {(p.destacada || p.altaDemanda) && (
-                <View style={[s.listImageTag, { backgroundColor: 'rgba(2,15,59,0.7)' }]}>
-                  {p.destacada ? (
-                    <BadgeCheck size={14} color={c.secondary} />
-                  ) : (
-                    <Flame size={14} color={c.secondary} />
-                  )}
-                  <Text style={s.listImageTagText}>{p.destacada ? 'Destacada' : 'Alta Demanda'}</Text>
-                </View>
-              )}
-              <View style={[s.listImageTag, { left: undefined, right: 12, backgroundColor: 'rgba(10,215,234,0.2)' }]}>
-                <Zap size={14} color={c.secondary} />
-                <Text style={s.listImageTagText}>{p.eventosProgramados} eventos activos</Text>
-              </View>
-            </View>
-            <View style={s.listBody}>
-              <View style={s.sectionHeaderRow}>
-                <Text style={s.propertyTitle}>{p.nombre}</Text>
-                <View style={s.ratingPill}>
-                  <Star size={13} color={c.secondary} />
-                  <Text style={s.ratingText}>{p.rating} ({p.reviews})</Text>
-                </View>
-              </View>
-              <View style={s.metaRow}>
-                <MapPin size={14} color={c.onSurfaceVariant} />
-                <Text style={s.metaText}>{p.direccion}</Text>
-              </View>
-              <View style={s.ctaRow}>
-                <Pressable
-                  style={[s.ghostButton, { flex: 1 }]}
-                  onPress={() => router.push({ pathname: '/(owner)/propiedades/[id]', params: { id: p.id } })}
-                >
-                  <Eye size={16} color={c.onSurface} />
-                  <Text style={s.ghostButtonText}>Ver detalles</Text>
-                </Pressable>
-                <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push('/(owner)/propiedades/crear')}>
-                  <Pencil size={16} color={c.onSurface} />
-                  <Text style={s.ghostButtonText}>Editar</Text>
-                </Pressable>
-              </View>
-            </View>
+        {destacadas.length === 0 ? (
+          <View style={s.centerBox}>
+            <Building2 size={32} color={c.onSurfaceVariant} />
+            <Text style={s.stateText}>{t('dash.sinPropiedades')}</Text>
           </View>
-        ))}
+        ) : (
+          <View style={{ gap: 12 }}>
+            {destacadas.map((p) => (
+              <FilaEditorial
+                key={p.id}
+                titulo={p.nombre}
+                subtitulo={p.direccion}
+                foto={p.imagen}
+                rating={p.rating}
+                reviews={p.reviews}
+                icono={Building2}
+                recyclingKey={p.id}
+                onPress={() => router.push({ pathname: '/(owner)/propiedades/[id]', params: { id: p.id } })}
+                accessibilityHint={t('owner.hintPropiedad')}
+              />
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-// Pequeño wrapper para el icono de eventos en la métrica.
-function CalendarDaysIcon() {
-  return <CalendarPlus size={18} color={c.secondary} />;
 }

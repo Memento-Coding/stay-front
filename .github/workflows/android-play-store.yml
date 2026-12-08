@@ -1,0 +1,78 @@
+name: Android · Play Store (prueba interna)
+
+# Cada merge a develop compila la app con el perfil `production` de EAS
+# (.aab, versionCode con autoincremento) y la envía a la prueba interna de
+# Google Play como borrador (ver `submit.production` en apps/stay/eas.json).
+#
+# La compilación y el envío corren en los servidores de EAS (--no-wait): el
+# job solo los dispara, así que termina en un par de minutos. El progreso se
+# sigue en expo.dev (proyecto @stayteam/stay).
+#
+# Secretos requeridos:
+#   EXPO_TOKEN  token de acceso de Expo con permiso sobre @stayteam/stay
+#               (expo.dev → Account settings → Access tokens).
+# La llave de la cuenta de servicio de Google Play debe estar guardada en EAS
+# (npx eas-cli@27.5.0 credentials -p android → Google Service Account).
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'apps/stay/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/android-play-store.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: android-play-store
+  cancel-in-progress: false
+
+jobs:
+  build-and-submit:
+    name: Compilar y enviar a Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Revisar el token de Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Falta el secreto EXPO_TOKEN en el repositorio."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+        env:
+          HUSKY: '0'
+
+      - name: Revisar tipos
+        working-directory: apps/stay
+        run: npx tsc --noEmit -p .
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: 27.5.0
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Compilar (production) y enviar a la prueba interna
+        working-directory: apps/stay
+        run: >
+          eas build
+          --platform android
+          --profile production
+          --auto-submit
+          --non-interactive
+          --no-wait
+          --message "develop ${GITHUB_SHA::7}"

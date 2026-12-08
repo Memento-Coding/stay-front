@@ -1,0 +1,17 @@
+# Abre un deep link. Parámetro URL.
+# En iOS el sistema pregunta "¿Abrir en "Stay (Preview)"?" y, si nadie responde,
+# el diálogo queda encima de la app incluso en los flujos siguientes.
+appId: com.memento.stay.preview
+---
+- openLink: ${URL}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "(Abrir|Open)"
+          timeout: 5000
+          optional: true
+      - tapOn:
+          text: "(Abrir|Open)"
+          optional: true

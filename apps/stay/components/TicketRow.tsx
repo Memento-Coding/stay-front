@@ -1,6 +1,7 @@
 import { View, Image, ImageSourcePropType } from 'react-native';
 import { Text } from '@stay/ui';
-import { supportStyles } from '@stay/styles';
+import { createSupportStyles, type SupportStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 import { TicketSeverity } from '../utils/support/mockData';
 
 type TicketRowProps = {
@@ -18,7 +19,7 @@ const SEVERITY_LABELS: Record<TicketSeverity, string> = {
   low: 'BAJA',
 };
 
-function getBadgeStyle(severity: TicketSeverity) {
+function getBadgeStyle(supportStyles: SupportStyles, severity: TicketSeverity) {
   switch (severity) {
     case 'high':
       return supportStyles.ticketBadgeHigh;
@@ -29,7 +30,7 @@ function getBadgeStyle(severity: TicketSeverity) {
   }
 }
 
-function getBadgeTextStyle(severity: TicketSeverity) {
+function getBadgeTextStyle(supportStyles: SupportStyles, severity: TicketSeverity) {
   // Medium and low badges have dark text
   if (severity === 'medium' || severity === 'low') {
     return supportStyles.ticketBadgeTextDark;
@@ -38,14 +39,15 @@ function getBadgeTextStyle(severity: TicketSeverity) {
 }
 
 export default function TicketRow({ name, avatar, severity, title, excerpt, time }: TicketRowProps) {
+  const supportStyles = useThemedStyles(createSupportStyles);
   return (
     <View style={supportStyles.ticketRow}>
       <Image source={avatar} style={supportStyles.ticketAvatar} />
       <View style={supportStyles.ticketContent}>
         <View style={supportStyles.ticketHeader}>
           <Text style={supportStyles.ticketName}>{name}</Text>
-          <View style={[supportStyles.ticketBadge, getBadgeStyle(severity)]}>
-            <Text style={[supportStyles.ticketBadgeText, getBadgeTextStyle(severity)]}>
+          <View style={[supportStyles.ticketBadge, getBadgeStyle(supportStyles, severity)]}>
+            <Text style={[supportStyles.ticketBadgeText, getBadgeTextStyle(supportStyles, severity)]}>
               {SEVERITY_LABELS[severity]}
             </Text>
           </View>

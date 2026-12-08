@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import { apiFetch, ApiError } from '@stay/query';
 import { decodeJwtPayload } from './google';
+import { t } from '@stay/i18n';
 
 // Re-exportamos ApiError para que los consumidores de @stay/auth
 // puedan seguir importándolo desde aquí.
@@ -19,6 +20,8 @@ export interface Usuario {
   nombre: string;
   correo_electronico: string;
   rol: Rol | null;
+  /** URL de la foto de perfil, o null si no tiene. */
+  foto_perfil?: string | null;
 }
 
 export interface AuthTokens {
@@ -43,6 +46,9 @@ export interface RegisterInput {
 }
 
 export type TipoDocumento = 'nit' | 'cedula';
+
+/** Tipos de archivo que acepta POST /auth/upload-url. */
+export type TipoUpload = TipoDocumento | 'avatar';
 
 /** Cuerpo de POST /auth/rol. Requiere al menos un identificador. */
 export interface AsignarRolInput {
@@ -70,10 +76,19 @@ export interface AsignarRolResult {
 
 /** Cuerpo de POST /auth/upload-url. `correo` se omite a propósito (ver design). */
 export interface UploadUrlInput {
-  tipo: TipoDocumento;
+  tipo: TipoUpload;
   contentType: string; // 'application/pdf' | 'image/jpeg' | 'image/png'
   cognito_sub?: string;
   filename?: string;
+}
+
+/** Cuerpo de PUT /usuarios/{id}. Todos los campos son opcionales. */
+export interface ActualizarUsuarioInput {
+  nombre?: string;
+  correo_electronico?: string;
+  edad?: number | null;
+  /** Key de S3 o URL para establecer la foto, o null para eliminarla. */
+  foto_perfil?: string | null;
 }
 
 export interface UploadUrlResult {
@@ -147,6 +162,70 @@ export function obtenerUploadUrl(input: UploadUrlInput): Promise<UploadUrlResult
 }
 
 /**
+ * Actualiza los datos del usuario (PUT /usuarios/{id}). Se usa, entre otros,
+ * para gestionar la foto de perfil: pasar `foto_perfil` con la key de S3 para
+ * establecerla, o `null` para eliminarla. El backend devuelve el usuario con
+ * `foto_perfil` ya resuelta a una URL lista para pintar (firmada o directa).
+ */
+export function actualizarUsuario(
+  id: string,
+  input: ActualizarUsuarioInput,
+): Promise<Usuario> {
+  return apiFetch<Usuario>(`/usuarios/${id}`, {
+    method: 'PUT',
+    body: input,
+  });
+}
+
+/** Registro de propietario (GET/PUT /propietarios/{id}): keys S3 de sus documentos. */
+export interface Propietario {
+  id_usuario: string;
+  foto_nit: string | null;
+  foto_cedula: string | null;
+}
+
+/** Datos del propietario, entre ellos si ya subió el NIT y la cédula. */
+export function obtenerPropietario(idUsuario: string): Promise<Propietario> {
+  return apiFetch<Propietario>(`/propietarios/${idUsuario}`);
+}
+
+/** Guarda la key S3 del NIT o de la cédula ya subidos. */
+export function actualizarDocumentosPropietario(
+  idUsuario: string,
+  input: { foto_nit?: string | null; foto_cedula?: string | null },
+): Promise<Propietario> {
+  return apiFetch<Propietario>(`/propietarios/${idUsuario}`, {
+    method: 'PUT',
+    body: input,
+  });
+}
+
+/**
+ * Sube una imagen de avatar a S3 y devuelve la *key* del objeto (no la URL).
+ * Flujo: pide una upload-url tipo 'avatar', sube el binario con PUT y retorna
+ * la key, que luego se guarda vía `actualizarUsuario({ foto_perfil: key })`.
+ *
+ * @param fileUri URI local de la imagen (file://…) devuelta por el picker.
+ * @param contentType 'image/jpeg' | 'image/png'.
+ * @param cognitoSub sub de Cognito, para organizar la ruta en el bucket.
+ * @param webFile Blob del picker en web (en nativo se ignora).
+ */
+export async function subirAvatar(
+  fileUri: string,
+  contentType: string,
+  cognitoSub?: string,
+  webFile?: Blob,
+): Promise<string> {
+  const { uploadUrl, key } = await obtenerUploadUrl({
+    tipo: 'avatar',
+    contentType,
+    cognito_sub: cognitoSub,
+  });
+  await subirArchivoS3(uploadUrl, fileUri, contentType, webFile);
+  return key;
+}
+
+/**
  * Sube el archivo a S3 con PUT. NO usa apiFetch/axios (baseURL distinto y sin
  * headers JSON ni Authorization). En nativo usa expo-file-system (bytes crudos,
  * Content-Type EXACTO acordado); en web usa fetch PUT con el File/Blob del picker.
@@ -163,13 +242,13 @@ export async function subirArchivoS3(
     const res = await fetch(uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Type': contentType },
-      body: webFile as BodyInit,
+      body: webFile as Blob,
     });
     if (!res.ok) {
       throw new ApiError(
         res.status === 403
-          ? 'La subida fue rechazada (Content-Type no coincide). Intenta de nuevo.'
-          : `No se pudo subir el documento (HTTP ${res.status}).`,
+          ? t('docs.rechazada')
+          : t('docs.errSubir', { status: res.status }),
         res.status,
       );
     }
@@ -187,8 +266,8 @@ export async function subirArchivoS3(
   if (res.status < 200 || res.status >= 300) {
     throw new ApiError(
       res.status === 403
-        ? 'La subida fue rechazada (Content-Type no coincide). Intenta de nuevo.'
-        : `No se pudo subir el documento (HTTP ${res.status}).`,
+        ? t('docs.rechazada')
+        : t('docs.errSubir', { status: res.status }),
       res.status,
     );
   }

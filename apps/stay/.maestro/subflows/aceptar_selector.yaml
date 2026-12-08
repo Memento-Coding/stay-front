@@ -1,0 +1,19 @@
+# Parámetro: CAMPO (regex del accessibilityLabel, p. ej. "Fecha de inicio.*").
+appId: com.memento.stay.preview
+---
+- tapOn:
+    text: ${CAMPO}
+- runFlow:
+    when:
+      platform: iOS
+    # En iOS abrir el selector ya aplica la sugerencia, y el botón "Listo" queda
+    # debajo del calendario en línea (fuera de pantalla). Tocar el campo otra vez
+    # lo cierra.
+    commands:
+      - tapOn:
+          text: ${CAMPO}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "(OK|Aceptar|ACEPTAR)"

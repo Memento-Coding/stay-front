@@ -1,186 +1,386 @@
-import { useState } from 'react';
-import { View, ScrollView, Image, Pressable, TextInput } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  ScrollView,
+  Pressable,
+  TextInput,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import type { TextInputInstance } from 'react-native';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
+import { useCreatePropiedad, useUpdatePropiedad } from '@stay/api';
+import type { Propiedad, UpdatePropiedadRequest } from '@stay/api';
+import { useAuthStore } from '@stay/store';
 import {
   ArrowLeft,
-  User,
-  Camera,
-  Pencil,
-  CheckCircle2,
   Building2,
   Receipt,
   MapPin,
-  Info,
-  AlignLeft,
-  Waves,
-  Wifi,
-  ParkingCircle,
-  ShieldCheck,
   Check,
-  Star,
+  RotateCcw,
 } from 'lucide-react-native';
-import { amenidades } from '../../../utils/owner/mockData';
+import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
+import { GaleriaImagenes } from '../../../components/owner/GaleriaImagenes';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
+import { anunciarErrores, decorativo, etiquetaCampo } from '../../../utils/owner/a11y';
+import { t } from '@stay/i18n';
 
-export default function CrearPropiedad() {
+const MAX_DESCRIPCION = 800;
+
+interface Valores {
+  nombre: string;
+  nit: string;
+  direccion: string;
+  descripcion: string;
+  foto: string;
+}
+
+const VACIO: Valores = { nombre: '', nit: '', direccion: '', descripcion: '', foto: '' };
+
+function desdePropiedad(p: Propiedad): Valores {
+  return {
+    nombre: p.nombre,
+    nit: p.nit ?? '',
+    direccion: p.direccion,
+    descripcion: p.descripcion ?? '',
+    foto: p.foto ?? '',
+  };
+}
+
+/** Solo los campos que cambiaron: el PUT es parcial. */
+function diferencias(original: Valores, actual: Valores): UpdatePropiedadRequest {
+  const cambios: UpdatePropiedadRequest = {};
+  (Object.keys(actual) as (keyof Valores)[]).forEach((k) => {
+    const valor = actual[k].trim();
+    if (valor !== original[k].trim()) cambios[k] = valor;
+  });
+  return cambios;
+}
+
+export default function FormularioPropiedad() {
   const router = useRouter();
-  const [nombre, setNombre] = useState('Villa Serenade Luxury');
-  const [nit, setNit] = useState('901.452.883-1');
-  const [direccion, setDireccion] = useState('Calle 93 # 14-20, Zona Rosa, Bogotá');
-  const [descripcion, setDescripcion] = useState(
-    'Santuario contemporáneo de 4 niveles con alberca climatizada, vistas panorámicas de la ciudad y diseño bioclimático. Equipado para estancias de alto estándar y eventos privados.',
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const editando = Boolean(id);
+
+  const idUsuario = useAuthStore((st) => st.usuario?.id_usuario);
+  const { raw: original, isLoading, isError, refetch } = useOwnerPropiedadView(id);
+  const crear = useCreatePropiedad();
+  const actualizar = useUpdatePropiedad();
+  const mutacion = editando ? actualizar : crear;
+
+  const [valores, setValores] = useState<Valores>(VACIO);
+  // Solo visual: no forman parte del PUT/POST (ver GaleriaImagenes).
+  const [imagenes, setImagenes] = useState<string[]>([]);
+  const [intentado, setIntentado] = useState(false);
+  const [precargado, setPrecargado] = useState(false);
+
+  // Precarga una sola vez: un refetch de la lista no debe pisar lo que el
+  // propietario ya está escribiendo.
+  useEffect(() => {
+    if (editando && original && !precargado) {
+      setValores(desdePropiedad(original));
+      setPrecargado(true);
+    }
+  }, [editando, original, precargado]);
+
+  const set = (campo: keyof Valores) => (texto: string) =>
+    setValores((prev) => ({ ...prev, [campo]: texto }));
+
+  const errores = {
+    nombre: valores.nombre.trim() ? undefined : t('pform.nombreObligatorio'),
+    direccion: valores.direccion.trim() ? undefined : t('pform.direccionObligatoria'),
+  };
+  const hayErrores = Boolean(errores.nombre || errores.direccion);
+
+  const nombreRef = useRef<TextInputInstance>(null);
+  const direccionRef = useRef<TextInputInstance>(null);
+  const nitRef = useRef<TextInputInstance>(null);
+  const descripcionRef = useRef<TextInputInstance>(null);
+  const sinCambios =
+    editando && original
+      ? Object.keys(diferencias(desdePropiedad(original), valores)).length === 0
+      : false;
+
+  const guardar = () => {
+    setIntentado(true);
+    if (mutacion.isPending) return;
+    if (hayErrores) {
+      anunciarErrores([errores.nombre, errores.direccion].filter((m): m is string => Boolean(m)));
+      (errores.nombre ? nombreRef : direccionRef).current?.focus();
+      return;
+    }
+
+    if (editando && id && original) {
+      const cambios = diferencias(desdePropiedad(original), valores);
+      if (Object.keys(cambios).length === 0) return router.back();
+      actualizar.mutate(
+        { idPropiedad: id, body: cambios },
+        { onSuccess: () => router.back() },
+      );
+      return;
+    }
+
+    if (!idUsuario) return;
+    const v = {
+      nombre: valores.nombre.trim(),
+      direccion: valores.direccion.trim(),
+      nit: valores.nit.trim(),
+      descripcion: valores.descripcion.trim(),
+      foto: valores.foto.trim(),
+    };
+    crear.mutate(
+      {
+        nombre: v.nombre,
+        direccion: v.direccion,
+        id_propietario: idUsuario,
+        // Opcionales: se omiten vacíos en vez de mandar "".
+        ...(v.nit ? { nit: v.nit } : {}),
+        ...(v.descripcion ? { descripcion: v.descripcion } : {}),
+        ...(v.foto ? { foto: v.foto } : {}),
+      },
+      {
+        onSuccess: (creada) =>
+          router.replace({
+            pathname: '/(owner)/propiedades/[id]',
+            params: { id: creada.id_propiedad },
+          }),
+      },
+    );
+  };
+
+  const header = (
+    <View style={[s.header, { paddingHorizontal: 20 }]}>
+      <View style={s.headerLeft}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('comun.volver')}
+        >
+          <ArrowLeft size={24} color={c.onSurface} />
+        </Pressable>
+        <Text style={[s.headerTitle, { fontSize: 18 }]} accessibilityRole="header">
+          {editando ? t('pform.editar') : t('pform.nueva')}
+        </Text>
+      </View>
+    </View>
   );
 
-  const amenityIcons = [Waves, Wifi, ParkingCircle, ShieldCheck];
+  if (editando && (isLoading || isError || !original)) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        {header}
+        <View style={s.centerBox}>
+          {isLoading ? (
+            <>
+              <ActivityIndicator color={c.secondary} />
+              <Text style={s.stateText}>{t('opd.cargando')}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={s.stateTitle}>{t('opd.noDisponible')}</Text>
+              <Text style={s.stateText}>
+                {isError
+                  ? t('opd.errCargar')
+                  : t('pform.noEncontrada')}
+              </Text>
+              <Pressable style={s.retryButton} onPress={() => refetch()} accessibilityRole="button">
+                <RotateCcw size={16} color={c.secondary} />
+                <Text style={s.retryText}>{t('comun.reintentar')}</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const mostrar = (campo: keyof typeof errores) => (intentado ? errores[campo] : undefined);
+  const deshabilitado = mutacion.isPending || (intentado && hayErrores) || sinCambios;
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      {/* Top bar */}
-      <View style={[s.header, { paddingHorizontal: 20 }]}>
-        <View style={s.headerLeft}>
-          <Pressable onPress={() => router.back()}>
-            <ArrowLeft size={24} color={c.onSurface} />
-          </Pressable>
-          <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
-        </View>
-        <View style={s.avatar}>
-          <User size={20} color={c.onPrimary} />
-        </View>
-      </View>
+      {header}
 
-      <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={s.sectionHeaderRow}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={s.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
           <View style={{ gap: 4 }}>
-            <Text style={s.eyebrow}>Registro de anfitrión</Text>
-            <Text style={[s.displayTitle, { fontSize: 26 }]}>Detalles de la{'\n'}Residencia</Text>
+            <Text style={s.eyebrow}>{t('pform.registro')}</Text>
+            <Text style={s.displayTitle} accessibilityRole="header">
+              {editando ? t('pform.actualiza') : t('pform.detalles')}
+            </Text>
           </View>
-          <View style={s.chip}>
-            <CheckCircle2 size={14} color={c.secondary} />
-            <Text style={s.chipText}>Modo Creación</Text>
-          </View>
-        </View>
 
-        {/* 1. Portada */}
-        <View style={{ gap: 10 }}>
-          <View style={s.sectionHeaderRow}>
-            <Text style={s.inputLabel}>1. Portada arquitectónica</Text>
-            <Text style={s.metaText}>Principal</Text>
-          </View>
-          <View style={s.listCard}>
-            <View>
-              <Image
-                source={{ uri: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80' }}
-                style={{ width: '100%', height: 190 }}
+          {mutacion.isError ? (
+            <View style={s.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+              <Text style={s.errorBannerText}>
+                {mutacion.error?.message ?? t('pform.errGuardar')}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* Nombre */}
+          <View>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.nombreLabel')}</Text>
+            <View style={[s.input, mostrar('nombre') ? s.inputInvalid : null]}>
+              <Building2 size={18} color={c.secondary} />
+              <TextInput
+                ref={nombreRef}
+                style={s.inputText}
+                value={valores.nombre}
+                onChangeText={set('nombre')}
+                placeholder={t('pform.nombrePh')}
+                placeholderTextColor={c.onSurfaceVariant}
+                textContentType="organizationName"
+                autoComplete="off"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => direccionRef.current?.focus()}
+                accessibilityLabel={etiquetaCampo(t('pform.nombreA11y'), {
+                  obligatorio: true,
+                  error: mostrar('nombre'),
+                })}
               />
-              <View style={[s.badgeSuccess, { position: 'absolute', top: 12, right: 12 }]}>
-                <CheckCircle2 size={13} color={c.secondary} />
-                <Text style={s.badgeSuccessText}>Cargada</Text>
-              </View>
-              <View style={[s.listImageTag, { top: undefined, bottom: 12, backgroundColor: 'rgba(2,15,59,0.75)' }]}>
-                <Camera size={14} color={c.onSurface} />
-                <Text style={{ color: c.onSurface, fontSize: 13 }}>villa_serenade_hero.jpg</Text>
-              </View>
-              <Pressable style={[s.chip, { position: 'absolute', bottom: 12, right: 12, backgroundColor: c.surfaceContainerHighest }]}>
-                <Pencil size={13} color={c.secondary} />
-                <Text style={[s.chipText, { color: c.secondary }]}>Cambiar</Text>
-              </Pressable>
             </View>
-            <View style={[s.listBody, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
-              <Info size={14} color={c.onSurfaceVariant} />
-              <Text style={[s.metaText, { flex: 1 }]}>JPG o PNG hasta 10MB (Ratio 16:9 sugerido)</Text>
-              <Text style={[s.metaText, { color: c.secondary }]}>Galería (+4)</Text>
+            {mostrar('nombre') ? (
+              <Text style={s.fieldError} accessibilityLiveRegion="polite">
+                {mostrar('nombre')}
+              </Text>
+            ) : null}
+          </View>
+
+          {/* Dirección */}
+          <View>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.direccionLabel')}</Text>
+            <View style={[s.input, mostrar('direccion') ? s.inputInvalid : null]}>
+              <MapPin size={18} color={c.secondary} />
+              <TextInput
+                ref={direccionRef}
+                style={s.inputText}
+                value={valores.direccion}
+                onChangeText={set('direccion')}
+                placeholder={t('pform.direccionPh')}
+                placeholderTextColor={c.onSurfaceVariant}
+                textContentType="fullStreetAddress"
+                autoComplete="street-address"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => nitRef.current?.focus()}
+                accessibilityLabel={etiquetaCampo(t('pform.direccionA11y'), {
+                  obligatorio: true,
+                  error: mostrar('direccion'),
+                })}
+              />
             </View>
+            {mostrar('direccion') ? (
+              <Text style={s.fieldError} accessibilityLiveRegion="polite">
+                {mostrar('direccion')}
+              </Text>
+            ) : null}
           </View>
-        </View>
 
-        {/* 2. Nombre */}
-        <View>
-          <Text style={s.inputLabel}>2. Nombre de la propiedad</Text>
-          <View style={s.input}>
-            <Building2 size={18} color={c.secondary} />
-            <TextInput style={s.inputText} value={nombre} onChangeText={setNombre} placeholderTextColor={c.onSurfaceVariant} />
-            <Star size={18} color={c.onSurfaceVariant} />
-          </View>
-        </View>
-
-        {/* 3. NIT */}
-        <View>
-          <Text style={s.inputLabel}>3. NIT / Identificación fiscal</Text>
-          <View style={s.input}>
-            <Receipt size={18} color={c.secondary} />
-            <TextInput style={s.inputText} value={nit} onChangeText={setNit} placeholderTextColor={c.onSurfaceVariant} />
-            <ShieldCheck size={18} color={c.secondary} />
-          </View>
-          <Text style={[s.metaText, { marginTop: 6 }]}>
-            Requerido para la facturación automática de reservas y comisiones legales.
-          </Text>
-        </View>
-
-        {/* 4. Dirección */}
-        <View>
-          <View style={s.sectionHeaderRow}>
-            <Text style={s.inputLabel}>4. Dirección completa</Text>
-            <Text style={[s.link, { fontSize: 12 }]}>Ubicar en el mapa</Text>
-          </View>
-          <View style={s.input}>
-            <MapPin size={18} color={c.secondary} />
-            <TextInput style={s.inputText} value={direccion} onChangeText={setDireccion} placeholderTextColor={c.onSurfaceVariant} />
-          </View>
-          <View style={[s.cardLow, { marginTop: 10, height: 150, justifyContent: 'flex-end' }]}>
-            <View style={s.sectionHeaderRow}>
-              <Text style={[s.metaText, { color: c.onSurface }]}>Coordenadas fijadas (4.6782° N, 74.0536° W)</Text>
-              <View style={s.chip}>
-                <Text style={[s.chipText, { color: c.secondary }]}>GPS OK</Text>
-              </View>
+          {/* NIT */}
+          <View>
+            <Text style={s.inputLabel} {...decorativo}>{t('pform.nitLabel')}</Text>
+            <View style={s.input}>
+              <Receipt size={18} color={c.secondary} />
+              <TextInput
+                ref={nitRef}
+                style={s.inputText}
+                value={valores.nit}
+                onChangeText={set('nit')}
+                placeholder={t('pform.nitPh')}
+                // `number-pad` en iOS no tiene tecla de retorno; este sí.
+                keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'number-pad'}
+                placeholderTextColor={c.onSurfaceVariant}
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => descripcionRef.current?.focus()}
+                accessibilityLabel={t('pform.nitA11y')}
+              />
             </View>
+            <Text style={s.fieldHint} {...decorativo}>{t('pform.opcional')}</Text>
           </View>
-        </View>
 
-        {/* 5. Descripción */}
-        <View>
-          <View style={s.sectionHeaderRow}>
-            <Text style={s.inputLabel}>5. Descripción de la propiedad</Text>
-            <Text style={s.metaText}>{descripcion.length} / 800</Text>
+          {/* Descripción */}
+          <View>
+            <View style={s.sectionHeaderRow} {...decorativo}>
+              <Text style={s.inputLabel}>{t('pform.descripcion')}</Text>
+              <Text style={s.metaText}>
+                {valores.descripcion.length} / {MAX_DESCRIPCION}
+              </Text>
+            </View>
+            <TextInput
+              ref={descripcionRef}
+              style={s.textArea}
+              value={valores.descripcion}
+              onChangeText={set('descripcion')}
+              maxLength={MAX_DESCRIPCION}
+              multiline
+              placeholder={t('pform.descripcionPh')}
+              placeholderTextColor={c.onSurfaceVariant}
+              accessibilityLabel={t('pform.descripcionA11y', { n: valores.descripcion.length, max: MAX_DESCRIPCION })}
+            />
           </View>
-          <TextInput
-            style={s.textArea}
-            value={descripcion}
-            onChangeText={setDescripcion}
-            multiline
-            placeholderTextColor={c.onSurfaceVariant}
-          />
-        </View>
 
-        {/* Comodidades */}
-        <View style={{ gap: 10 }}>
-          <Text style={[s.eyebrow, { color: c.secondary }]}>Comodidades destacadas</Text>
-          <View style={s.selectedChipRow}>
-            {amenidades.map((a, i) => {
-              const Icon = amenityIcons[i] ?? Check;
-              const active = i < 2;
-              return (
-                <View key={a} style={active ? s.selectedChip : s.chip}>
-                  <Icon size={13} color={active ? c.onSecondaryContainer : c.onSurfaceVariant} />
-                  <Text style={active ? s.selectedChipText : s.chipText}>{a}</Text>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      </ScrollView>
+          <GaleriaImagenes imagenes={imagenes} onChange={setImagenes} />
 
-      {/* Footer sticky */}
+        </ScrollView>
+      </KeyboardAvoidingView>
+
       <View style={s.footerBar}>
-        <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.back()}>
-          <Text style={s.ghostButtonText}>Cancelar</Text>
+        <Pressable
+          style={[s.ghostButton, { flex: 1 }]}
+          onPress={() => router.back()}
+          accessibilityRole="button">
+          <Text style={s.ghostButtonText}>{t('comun.cancelar')}</Text>
         </Pressable>
-        <Pressable style={[s.primaryButton, { flex: 2 }]} onPress={() => router.back()}>
-          <Check size={18} color={c.onPrimary} />
-          <Text style={s.primaryButtonText}>Guardar Propiedad</Text>
+        <Pressable
+          style={[s.primaryButton, { flex: 2 }, deshabilitado ? s.buttonDisabled : null]}
+          onPress={guardar}
+          disabled={deshabilitado}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: deshabilitado, busy: mutacion.isPending }}
+          accessibilityHint={
+            sinCambios
+              ? t('pform.sinCambios')
+              : intentado && hayErrores
+                ? t('comun.corrige')
+                : undefined
+          }
+        >
+          {mutacion.isPending ? (
+            <ActivityIndicator color={c.onPrimary} />
+          ) : (
+            <Check size={18} color={c.onPrimary} />
+          )}
+          <Text style={s.primaryButtonText}>
+            {editando ? t('comun.guardarCambios') : t('pform.crear')}
+          </Text>
         </Pressable>
       </View>
+
+      <CargandoOverlay
+        visible={mutacion.isPending}
+        mensaje={editando ? t('comun.guardando') : t('pform.creando')}
+      />
     </SafeAreaView>
   );
 }

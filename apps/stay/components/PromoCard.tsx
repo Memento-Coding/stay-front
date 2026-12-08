@@ -1,6 +1,7 @@
 import { View, Image, ImageSourcePropType } from 'react-native';
 import { Text } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles } from '@stay/theme';
 
 type PromoCardProps = {
   badge: string;
@@ -10,6 +11,7 @@ type PromoCardProps = {
 };
 
 export default function PromoCard({ badge, discount, description, image }: PromoCardProps) {
+  const homeStyles = useThemedStyles(createHomeStyles);
   return (
     <View style={homeStyles.promoCard}>
       <Image source={image} style={homeStyles.promoCardImage} resizeMode="cover" />

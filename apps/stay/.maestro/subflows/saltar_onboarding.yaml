@@ -1,0 +1,9 @@
+# Salta el onboarding con "Saltar" hasta llegar al login.
+appId: com.memento.stay.preview
+---
+- tapOn:
+    id: "onboarding-saltar"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000

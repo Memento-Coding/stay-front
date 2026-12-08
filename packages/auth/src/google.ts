@@ -3,10 +3,12 @@
 // del User Pool (idToken/accessToken/refreshToken), el mismo formato que el
 // login con usuario/contraseña.
 
+import { Platform } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { googleAuth } from './api';
 import type { AuthTokens, LoginResult, Rol, Usuario } from './api';
+import { t } from '@stay/i18n';
 
 // Necesario en web/Expo para cerrar la pestaña del navegador al volver.
 WebBrowser.maybeCompleteAuthSession();
@@ -35,6 +37,27 @@ function getDiscovery(): AuthSession.DiscoveryDocument {
   };
 }
 
+/**
+ * Cierra la sesión de la Hosted UI de Cognito en el navegador del sistema.
+ *
+ * En Android los Custom Tabs comparten las cookies de Chrome: sin esto, el
+ * siguiente "Continuar con Google" entra solo con la cuenta anterior y no deja
+ * elegir otra. En iOS no hace falta (el login usa una sesión efímera).
+ * No lanza: si falla, el cierre de sesión local sigue adelante.
+ */
+export async function cerrarSesionGoogle(): Promise<void> {
+  if (Platform.OS !== 'android' || !COGNITO_DOMAIN || !COGNITO_CLIENT_ID) return;
+  const logoutUri = AuthSession.makeRedirectUri({ scheme: 'stay', path: 'logout' });
+  const url =
+    `${COGNITO_DOMAIN}/logout?client_id=${encodeURIComponent(COGNITO_CLIENT_ID)}` +
+    `&logout_uri=${encodeURIComponent(logoutUri)}`;
+  try {
+    await WebBrowser.openAuthSessionAsync(url, logoutUri);
+  } catch {
+    // Sin red o navegador no disponible: no bloquea el cierre de sesión.
+  }
+}
+
 /** Decodifica el payload de un JWT sin verificar firma (solo para leer claims). */
 export function decodeJwtPayload(token: string): Record<string, unknown> {
   try {
@@ -54,8 +77,20 @@ export function decodeJwtPayload(token: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Foto de la cuenta de Google (claim `picture` del idToken de Cognito), o null.
+ * Requiere que el User Pool mapee `picture` desde Google (ver infra-stay).
+ * Google la entrega a 96px (sufijo `=s96-c`); se pide a 256px para que se vea
+ * nítida en el perfil.
+ */
+export function fotoGoogleFromIdToken(idToken: string): string | null {
+  const picture = decodeJwtPayload(idToken).picture;
+  if (typeof picture !== 'string' || picture.trim() === '') return null;
+  return picture.trim().replace(/=s\d+(-c)?$/, '=s256-c');
+}
+
 /** Construye un Usuario mínimo a partir de los claims del idToken de Cognito. */
-function usuarioFromIdToken(idToken: string): Usuario | null {
+export function usuarioFromIdToken(idToken: string): Usuario | null {
   const claims = decodeJwtPayload(idToken);
   const correo = typeof claims.email === 'string' ? claims.email : '';
   if (!correo) return null;
@@ -66,6 +101,7 @@ function usuarioFromIdToken(idToken: string): Usuario | null {
     correo_electronico: correo,
     // El rol se resuelve con el perfil del backend; de momento null.
     rol: null,
+    foto_perfil: fotoGoogleFromIdToken(idToken),
   };
 }
 
@@ -96,15 +132,18 @@ export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
     extraParams: { identity_provider: 'Google' },
   });
 
-  const result = await request.promptAsync(discovery);
+  // Sesión efímera (iOS): el navegador no reutiliza la cookie de Cognito ni la
+  // de Google de un inicio anterior, así que siempre se puede elegir otra
+  // cuenta. Además evita el aviso "Stay quiere usar amazoncognito.com".
+  const result = await request.promptAsync(discovery, { preferEphemeralSession: true });
 
   if (result.type === 'cancel' || result.type === 'dismiss') {
-    throw new GoogleAuthError('Inicio de sesión cancelado.');
+    throw new GoogleAuthError(t('auth.googleCancelado'));
   }
   if (result.type !== 'success' || !result.params.code) {
     const err =
       (result.type === 'error' && result.error?.message) ||
-      'No se pudo completar el inicio de sesión con Google.';
+      t('auth.googleError');
     throw new GoogleAuthError(err);
   }
 
@@ -143,9 +182,17 @@ export async function loginWithGoogle(rol?: Rol): Promise<LoginResult> {
   //    error se propaga (no enmascaramos con un usuario de rol:null).
   const { mensaje, usuario } = await googleAuth({ idToken, rol });
 
+  // Si el perfil aún no tiene foto (cuenta creada antes de mapear `picture`
+  // o backend sin actualizar), usamos la de la cuenta de Google.
+  const fotoGoogle = fotoGoogleFromIdToken(idToken);
+  const usuarioConFoto =
+    usuario && !usuario.foto_perfil && fotoGoogle
+      ? { ...usuario, foto_perfil: fotoGoogle }
+      : usuario;
+
   return {
     mensaje: mensaje ?? 'Inicio de sesión con Google exitoso',
     tokens,
-    usuario,
+    usuario: usuarioConFoto,
   };
 }

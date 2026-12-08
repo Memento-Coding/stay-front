@@ -1,67 +1,119 @@
-import { View, ScrollView, Image, Pressable } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Text } from '@stay/ui';
-import { ownerStyles as s, ownerColors as c } from '@stay/styles';
+import { Text, FotoFondo } from '@stay/ui';
+import { createOwnerStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
 import {
   ArrowLeft,
-  User,
-  MoreVertical,
-  Camera,
-  CheckCircle2,
   Star,
+  Calendar,
+  ChevronRight,
   MapPin,
-  Users,
-  Waves,
-  Volume2,
+  Building2,
+  MessageSquareText,
   CalendarPlus,
   Pencil,
   Trash2,
-  Calendar,
-  Clock,
-  ChevronRight,
+  RotateCcw,
 } from 'lucide-react-native';
-import { getPropiedad, reviews, proximosEventos } from '../../../utils/owner/mockData';
+import { useDeletePropiedad } from '@stay/api';
+import { useOwnerPropiedadView } from '../../../hooks/owner/useMisPropiedadesView';
+import { useMisEventosView } from '../../../hooks/owner/useMisEventosView';
+import { CargandoOverlay } from '../../../components/owner/CargandoOverlay';
+import { t } from '@stay/i18n';
 
 export default function DetallePropiedad() {
   const router = useRouter();
+  const s = useThemedStyles(createOwnerStyles);
+  const { palette } = useTheme();
+  const c = palette.ownerColors;
   const { id } = useLocalSearchParams<{ id: string }>();
-  const p = getPropiedad(id);
 
-  const eventosAsociados = [
-    { mes: 'OCT', dia: '24', nombre: 'Noche de Jazz & Degustación', horario: '19:00 - 23:00', estado: 'Confirmado' },
-    { mes: 'NOV', dia: '02', nombre: 'Workshop Fotografía Urbana', horario: '10:00 - 15:00', estado: 'Confirmado' },
-    { mes: 'NOV', dia: '15', nombre: 'Lanzamiento de Marca Terra', horario: '18:00 - 22:00', estado: 'En Planificación' },
-  ];
+  const { propiedad: p, isLoading, isError, refetch } = useOwnerPropiedadView(id);
+  const eliminar = useDeletePropiedad();
+  const misEventos = useMisEventosView();
+  // `null` si el backend aún no informa la relación propiedad-evento.
+  const informaRelacion = misEventos.items.some((ev) => ev.propiedades !== null);
+  const eventosAqui = misEventos.items.filter((ev) =>
+    ev.propiedades?.some((prop) => prop.id === id),
+  );
+
+  const header = (
+    <View style={[s.header, { paddingHorizontal: 20 }]}>
+      <View style={s.headerLeft}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('comun.volver')}
+        >
+          <ArrowLeft size={24} color={c.onSurface} />
+        </Pressable>
+        <Text style={[s.headerTitle, { fontSize: 18 }]}>{t('opd.titulo')}</Text>
+      </View>
+    </View>
+  );
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        {header}
+        <View style={s.centerBox}>
+          <ActivityIndicator color={c.secondary} />
+          <Text style={s.stateText}>{t('opd.cargando')}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Sin fallback silencioso: antes un id inválido mostraba otra propiedad.
+  if (isError || !p) {
+    return (
+      <SafeAreaView style={s.screen} edges={['top']}>
+        {header}
+        <View style={s.centerBox}>
+          <Text style={s.stateTitle}>{t('opd.noDisponible')}</Text>
+          <Text style={s.stateText}>
+            {isError
+              ? t('opd.errCargar')
+              : t('opd.noEncontrada')}
+          </Text>
+          <Pressable style={s.retryButton} onPress={() => refetch()}>
+            <RotateCcw size={16} color={c.secondary} />
+            <Text style={s.retryText}>{t('comun.reintentar')}</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const confirmarBorrado = () => {
+    Alert.alert(
+      t('oprop.eliminarTitulo'),
+      t('comun.seguroEliminar', { nombre: p.nombre }),
+      [
+        { text: t('comun.cancelar'), style: 'cancel' },
+        {
+          text: t('comun.eliminar'),
+          style: 'destructive',
+          onPress: () =>
+            eliminar.mutate(p.id, { onSuccess: () => router.back() }),
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
-      <View style={[s.header, { paddingHorizontal: 20 }]}>
-        <View style={s.headerLeft}>
-          <Pressable onPress={() => router.back()}>
-            <ArrowLeft size={24} color={c.onSurface} />
-          </Pressable>
-          <Text style={[s.headerTitle, { fontSize: 18 }]}>Detalle Propiedad</Text>
-        </View>
-        <View style={s.avatar}>
-          <User size={20} color={c.onPrimary} />
-        </View>
-      </View>
+      {header}
 
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Hero */}
+        {/* Hero. Antes llevaba los badges "Activa y Verificada" y "1/1" fotos,
+            pero eran decorativos: el backend no guarda estado de verificación
+            y solo admite una `foto`. Se quitaron para no mostrar datos falsos. */}
         <View style={s.detailHero}>
-          <Image source={{ uri: p.imagen }} style={s.detailHeroImage} />
-          <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <View style={s.badgeSuccess}>
-              <CheckCircle2 size={14} color={c.secondary} />
-              <Text style={s.badgeSuccessText}>Activa y Verificada</Text>
-            </View>
-            <View style={[s.chip, { backgroundColor: 'rgba(2,15,59,0.7)' }]}>
-              <Camera size={13} color={c.onSurface} />
-              <Text style={s.chipText}>1/18</Text>
-            </View>
-          </View>
+          <FotoFondo uri={p.imagen} icono={Building2} style={s.detailHeroImage} scrimVariant="full" />
         </View>
 
         {/* Info */}
@@ -71,124 +123,129 @@ export default function DetallePropiedad() {
             <Text style={{ color: c.onSurface, fontWeight: '600' }}>NIT: {p.nit}</Text>
             <Text style={{ color: c.onSurfaceVariant }}>•</Text>
             <Star size={14} color={c.secondary} />
-            <Text style={s.ratingText}>{p.rating} ({p.reviews} reseñas)</Text>
+            <Text style={s.ratingText}>
+              {p.reviews > 0
+                ? t('opd.conResenas', { prom: p.rating.toFixed(1), n: p.reviews })
+                : t('owner.sinResenas')}
+            </Text>
           </View>
           <View style={s.metaRow}>
             <MapPin size={14} color={c.secondary} />
-            <Text style={[s.metaText, { color: c.secondary }]}>{p.direccion}, Bogotá</Text>
+            <Text style={[s.metaText, { color: c.secondary }]}>{p.direccion}</Text>
           </View>
-          <Text style={s.bodyText}>
-            Espectacular residencia con jardines privados, piscina climatizada, salón audiovisual y capacidad para
-            cócteles de hasta 120 personas.
-          </Text>
+          <Text style={s.bodyText}>{p.descripcion}</Text>
         </View>
 
-        {/* Stats */}
+        {/* Stats reales: calificación y número de reseñas. */}
         <View style={s.statRow}>
           <View style={s.statCard}>
-            <Users size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Capacidad</Text>
-            <Text style={s.statCardValue}>{p.capacidad}</Text>
+            <Star size={18} color={c.secondary} />
+            <Text style={s.statCardValue}>{p.reviews > 0 ? p.rating.toFixed(1) : '—'}</Text>
+            <Text style={s.statCardLabel}>{t('operfil.calificacion')}</Text>
           </View>
           <View style={s.statCard}>
-            <Waves size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Piscina</Text>
-            <Text style={s.statCardValue}>Climatizada</Text>
-          </View>
-          <View style={s.statCard}>
-            <Volume2 size={18} color={c.secondary} />
-            <Text style={s.statCardLabel}>Acústica</Text>
-            <Text style={s.statCardValue}>Pro Audio</Text>
+            <MessageSquareText size={18} color={c.secondary} />
+            <Text style={s.statCardValue}>{p.reviews}</Text>
+            <Text style={s.statCardLabel}>{t('lugar.resenas')}</Text>
           </View>
         </View>
+
+        {eliminar.isError ? (
+          <View style={s.errorBanner}>
+            <Text style={s.errorBannerText}>
+              {eliminar.error?.message ?? t('oprop.errEliminar')}
+            </Text>
+          </View>
+        ) : null}
 
         {/* CTAs */}
-        <Pressable style={s.primaryButton} onPress={() => router.push('/(owner)/eventos/crear')}>
+        <Pressable
+          style={s.primaryButton}
+          onPress={() => router.push({ pathname: '/(owner)/eventos/crear', params: { id_propiedad: p.id } })}
+        >
           <CalendarPlus size={18} color={c.onPrimary} />
-          <Text style={s.primaryButtonText}>+ Crear Evento aquí</Text>
+          <Text style={s.primaryButtonText}>{t('opd.crearEvento')}</Text>
         </Pressable>
         <View style={s.ctaRow}>
-          <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push('/(owner)/propiedades/crear')}>
+          <Pressable style={[s.ghostButton, { flex: 1 }]} onPress={() => router.push({ pathname: '/(owner)/propiedades/crear', params: { id: p.id } })}>
             <Pencil size={16} color={c.onSurface} />
-            <Text style={s.ghostButtonText}>Editar</Text>
+            <Text style={s.ghostButtonText}>{t('comun.editar')}</Text>
           </Pressable>
-          <Pressable style={[s.dangerButton, { flex: 1 }]}>
+          <Pressable
+            style={[s.dangerButton, { flex: 1 }]}
+            onPress={confirmarBorrado}
+            disabled={eliminar.isPending}
+          >
             <Trash2 size={16} color={c.onSurface} />
-            <Text style={s.dangerButtonText}>Eliminar</Text>
+            <Text style={s.dangerButtonText}>{t('comun.eliminar')}</Text>
           </Pressable>
         </View>
 
-        {/* Eventos asociados */}
-        <View style={s.sectionHeaderRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Calendar size={18} color={c.secondary} />
-            <Text style={s.sectionTitle}>Eventos Asociados</Text>
-          </View>
-          <View style={s.badgeSuccess}>
-            <Text style={s.badgeSuccessText}>3 activos</Text>
-          </View>
-        </View>
-
-        {eventosAsociados.map((e) => (
-          <Pressable key={e.nombre} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
-            <View style={s.dateBox}>
-              <Text style={s.dateMonth}>{e.mes}</Text>
-              <Text style={s.dateDay}>{e.dia}</Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ color: c.onSurface, fontSize: 15, fontWeight: '700' }}>{e.nombre}</Text>
-              <View style={s.metaRow}>
-                <Clock size={13} color={c.onSurfaceVariant} />
-                <Text style={s.metaText}>{e.horario}</Text>
+        {/* Eventos de esta propiedad (vía GET /eventos/propietario/{id}). */}
+        {informaRelacion ? (
+          <View style={{ gap: 10 }}>
+            <View style={s.sectionHeaderRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Calendar size={18} color={c.secondary} />
+                <Text style={s.sectionTitle}>{t('opd.eventos')}</Text>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: e.estado === 'Confirmado' ? c.secondary : c.warning,
-                  }}
-                />
-                <Text style={[s.metaText, { color: e.estado === 'Confirmado' ? c.secondary : c.warning }]}>
-                  {e.estado}
-                </Text>
-              </View>
+              <Text style={[s.metaText, s.sectionHeaderCount]}>{eventosAqui.length}</Text>
             </View>
-            <ChevronRight size={20} color={c.onSurfaceVariant} />
-          </Pressable>
-        ))}
+            {eventosAqui.length === 0 ? (
+              <View style={s.reviewCard}>
+                <Text style={s.reviewMeta}>{t('opd.sinEventos')}</Text>
+              </View>
+            ) : (
+              eventosAqui.map((ev) => (
+                <Pressable
+                  key={ev.id}
+                  style={[s.card, s.eventRow]}
+                  onPress={() => router.push(`/(owner)/eventos/${ev.id}` as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ev.nombre}, ${ev.fecha}`}
+                >
+                  <View style={s.dateBox}>
+                    <Text style={s.dateMonth}>{ev.mes}</Text>
+                    <Text style={s.dateDay}>{ev.dia}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.propertyTitle} numberOfLines={2}>{ev.nombre}</Text>
+                    <Text style={s.metaText}>{ev.horario}</Text>
+                  </View>
+                  <ChevronRight size={18} color={c.onSurfaceVariant} />
+                </Pressable>
+              ))
+            )}
+          </View>
+        ) : null}
 
         {/* Reseñas */}
         <View style={s.sectionHeaderRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Star size={18} color={c.secondary} />
-            <Text style={s.sectionTitle}>Calificaciones y Reseñas</Text>
+            <Text style={s.sectionTitle}>{t('opd.calificaciones')}</Text>
           </View>
-          <Text style={[s.ratingText, { color: c.secondary }]}>★ {p.rating} promedio</Text>
+          <Text style={[s.ratingText, { color: c.secondary }]}>
+            {p.reviews > 0 ? t('opd.promedio', { prom: p.rating.toFixed(1) }) : t('comun.sinDatos')}
+          </Text>
         </View>
 
-        {reviews.map((r) => (
-          <View key={r.id} style={s.reviewCard}>
-            <View style={s.reviewHeader}>
-              <View style={s.reviewUser}>
-                <View style={s.reviewAvatar}>
-                  <Text style={s.reviewAvatarText}>{r.iniciales}</Text>
-                </View>
-                <View>
-                  <Text style={s.reviewName}>{r.nombre}</Text>
-                  <Text style={s.reviewMeta}>{r.hace}</Text>
-                </View>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: c.secondary, fontSize: 15, fontWeight: '700' }}>{r.rating.toFixed(1)}</Text>
-                <Star size={15} color={c.secondary} />
-              </View>
-            </View>
-            <Text style={s.reviewQuote}>&ldquo;{r.comentario}&rdquo;</Text>
-          </View>
-        ))}
+        {/*
+          El promedio y el total de arriba son reales (vienen embebidos en la
+          propiedad). El backend aún no tiene endpoint para listar las
+          calificaciones de una propiedad, así que no se inventan reseñas:
+          antes aquí salían datos de ejemplo incluso con 0 reseñas.
+        */}
+        <View style={s.reviewCard}>
+          <Text style={s.reviewMeta}>
+            {p.reviews > 0
+              ? t('comun.prontoDetalle')
+              : t('opd.sinResenas')}
+          </Text>
+        </View>
       </ScrollView>
+
+      <CargandoOverlay visible={eliminar.isPending} mensaje={t('opd.eliminando')} />
     </SafeAreaView>
   );
 }

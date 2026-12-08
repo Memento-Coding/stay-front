@@ -1,45 +1,41 @@
 import { Pressable } from 'react-native';
+import { memo } from 'react';
 import { Text } from '@stay/ui';
-import { homeStyles } from '@stay/styles';
-import {
-  UtensilsCrossed,
-  ShoppingBag,
-  Wine,
-  Landmark,
-  TreePine,
-} from 'lucide-react-native';
-import { colors } from '@stay/styles';
+import { createHomeStyles } from '@stay/styles';
+import { useThemedStyles, useTheme } from '@stay/theme';
+import { t } from '@stay/i18n';
 
 type CategoryChipProps = {
   label: string;
-  icon: string;
   isActive?: boolean;
   onPress?: () => void;
+  /** Texto extra para el lector, p. ej. «en tus preferencias». */
+  hint?: string;
 };
 
-const ICON_MAP: Record<string, React.ComponentType<any>> = {
-  UtensilsCrossed,
-  ShoppingBag,
-  Wine,
-  Landmark,
-  TreePine,
-};
-
-export default function CategoryChip({ label, icon, isActive = false, onPress }: CategoryChipProps) {
-  const IconComponent = ICON_MAP[icon];
-
+function CategoryChip({ label, isActive = false, onPress, hint }: CategoryChipProps) {
+  const homeStyles = useThemedStyles(createHomeStyles);
+  const { palette } = useTheme();
   return (
     <Pressable
       style={[homeStyles.categoryChip, isActive && homeStyles.categoryChipActive]}
       onPress={onPress}
+      hitSlop={{ top: 6, bottom: 6 }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      accessibilityLabel={t('comun.categoria', { nombre: label })}
+      accessibilityHint={hint}
     >
-      {IconComponent && (
-        <IconComponent
-          size={16}
-          color={isActive ? colors.text.secondary : colors.text.primary}
-        />
-      )}
-      <Text style={homeStyles.categoryChipText}>{label}</Text>
+      <Text
+        style={[
+          homeStyles.categoryChipText,
+          isActive && { color: palette.colors.text.secondary },
+        ]}
+      >
+        {label.charAt(0).toUpperCase() + label.slice(1)}
+      </Text>
     </Pressable>
   );
 }
+
+export default memo(CategoryChip);

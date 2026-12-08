@@ -1,0 +1,18 @@
+appId: com.memento.stay.preview
+name: U10 Detalle de evento
+tags: [usuario, regresion]
+env:
+  EVENT_ID: ${EVENT_ID}
+---
+- runFlow: ../subflows/login_usuario.yaml
+- runFlow:
+    file: ../subflows/abrir_enlace.yaml
+    env:
+      URL: "stay://evento/${EVENT_ID}"
+- extendedWaitUntil:
+    visible: "EVENTO"
+    timeout: 20000
+# En iOS la etiqueta y el valor se leen juntos ("Fecha: jueves, 17 de...").
+- assertVisible: "Fecha.*"
+- assertVisible: "Horario.*"
+- tapOn: "Volver"
