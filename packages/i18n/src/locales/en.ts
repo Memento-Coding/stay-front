@@ -183,6 +183,7 @@ export const en: Diccionario = {
     errResenas: "We couldn't load the reviews. Tap to try again.",
     error: "Error",
     fotoDe: "Photo of {{nombre}}",
+    fotoReferencia: "Reference photo",
     fotoPerfil: "Profile photo",
     guardando: "Saving changes…",
     guardarCambios: "Save changes",

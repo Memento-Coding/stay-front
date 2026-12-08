@@ -28,6 +28,14 @@ function hash(texto: string): number {
   return Math.abs(h);
 }
 
+/**
+ * True si la URL es una foto de banco de imágenes (CC0) asignada por categoría
+ * y no una foto del propio negocio. La app lo indica con "Foto de referencia".
+ */
+export function esFotoReferencia(uri?: string | null): boolean {
+  return !!uri && uri.includes('/stock/');
+}
+
 /** Imagen genérica estable para un id. */
 export function imagenRespaldo(tipo: Tipo, id: string): string {
   const lista = RESPALDOS[tipo];

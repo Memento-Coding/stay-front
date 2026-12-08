@@ -53,6 +53,23 @@ export const createPlaceDetailStyles = (p: Palette) =>
     alignItems: 'center',
   },
 
+  // Aviso sobre fotos de banco de imágenes (no son del local)
+  heroAviso: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
+
+  heroAvisoTexto: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
   heroButton: {
     width: 40,
     height: 40,

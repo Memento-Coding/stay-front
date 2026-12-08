@@ -182,6 +182,7 @@ export const es = {
     errResenas: "No pudimos cargar las reseñas. Toca para reintentar.",
     error: "Error",
     fotoDe: "Foto de {{nombre}}",
+    fotoReferencia: "Foto de referencia",
     fotoPerfil: "Foto de perfil",
     guardando: "Guardando los cambios…",
     guardarCambios: "Guardar cambios",

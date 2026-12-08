@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Star, MessageSquare, Share2 } from 'lucide-react-native';
 import MapPreview from '../../components/MapPreview';
-import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
+import { ImagenConRespaldo, esFotoReferencia } from '../../components/ImagenConRespaldo';
 import { FormularioCalificacion, ListaResenas } from '../../components/Resenas';
 import { usePlaceDetailView } from '../../hooks/usePlaceDetailView';
 import { compartirEnStay } from '../../utils/compartir';
@@ -104,6 +104,11 @@ export default function PlaceDetailScreen() {
             style={placeDetailStyles.heroImage}
             accessibilityLabel={t('comun.fotoDe', { nombre: propiedad.nombre })}
           />
+          {esFotoReferencia(propiedad.foto) ? (
+            <View style={placeDetailStyles.heroAviso} testID="foto-referencia">
+              <Text style={placeDetailStyles.heroAvisoTexto}>{t('comun.fotoReferencia')}</Text>
+            </View>
+          ) : null}
           <SafeAreaView style={placeDetailStyles.heroOverlay} edges={['top']}>
             <Pressable
               style={placeDetailStyles.heroButton}
