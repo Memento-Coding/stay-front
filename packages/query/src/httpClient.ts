@@ -12,10 +12,81 @@ declare module 'axios' {
   export interface AxiosRequestConfig {
     /** Si es true, no adjunta el token de autenticación. Default: false. */
     skipAuth?: boolean;
+    /** Marca interna: la petición ya se reintentó tras renovar el token. */
+    _reintento?: boolean;
   }
 }
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+const COGNITO_CLIENT_ID = process.env.EXPO_PUBLIC_COGNITO_CLIENT_ID ?? '';
+const COGNITO_REGION = process.env.EXPO_PUBLIC_COGNITO_REGION ?? 'us-east-2';
+
+/** Segundos de margen: el token se renueva si vence antes de este plazo. */
+const MARGEN_RENOVACION = 60;
+
+/** Fecha de vencimiento (exp, en segundos) de un JWT, o null si no se puede leer. */
+function vencimientoJwt(token: string): number | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const json = JSON.parse(atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')));
+    return typeof json.exp === 'number' ? json.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+let renovacionEnCurso: Promise<string | null> | null = null;
+
+/**
+ * Pide a Cognito un accessToken nuevo con el refreshToken guardado
+ * (flujo REFRESH_TOKEN_AUTH) y lo guarda en el authStore. Las peticiones que
+ * llegan mientras tanto esperan la misma renovación. Devuelve null si no se pudo.
+ */
+export function renovarToken(): Promise<string | null> {
+  if (renovacionEnCurso) return renovacionEnCurso;
+  const refreshToken = useAuthStore.getState().tokens?.refreshToken;
+  if (!refreshToken || !COGNITO_CLIENT_ID) return Promise.resolve(null);
+
+  renovacionEnCurso = (async () => {
+    try {
+      const res = await fetch(`https://cognito-idp.${COGNITO_REGION}.amazonaws.com/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-amz-json-1.1',
+          'X-Amz-Target': 'AWSCognitoIdentityProviderService.InitiateAuth',
+        },
+        body: JSON.stringify({
+          AuthFlow: 'REFRESH_TOKEN_AUTH',
+          ClientId: COGNITO_CLIENT_ID,
+          AuthParameters: { REFRESH_TOKEN: refreshToken },
+        }),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        AuthenticationResult?: { AccessToken?: string; IdToken?: string };
+      };
+      const nuevo = data.AuthenticationResult;
+      const actuales = useAuthStore.getState().tokens;
+      if (!nuevo?.AccessToken || !actuales) return null;
+      useAuthStore.setState({
+        tokens: {
+          ...actuales,
+          accessToken: nuevo.AccessToken,
+          idToken: nuevo.IdToken ?? actuales.idToken,
+        },
+        userToken: nuevo.AccessToken,
+      });
+      return nuevo.AccessToken;
+    } catch {
+      return null;
+    } finally {
+      renovacionEnCurso = null;
+    }
+  })();
+  return renovacionEnCurso;
+}
 
 /** Error de API con el mensaje del backend y el status HTTP. */
 export class ApiError extends Error {
@@ -39,10 +110,15 @@ export const apiClient: AxiosInstance = axios.create({
 });
 
 // Request interceptor: inyecta el accessToken del authStore como Bearer,
-// salvo que la petición marque auth:false.
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+// salvo que la petición marque auth:false. Si el token está por vencer (dura
+// una hora), primero lo renueva con el refreshToken.
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   if (!config.skipAuth) {
-    const token = useAuthStore.getState().tokens?.accessToken;
+    let token = useAuthStore.getState().tokens?.accessToken;
+    const exp = token ? vencimientoJwt(token) : null;
+    if (token && exp !== null && exp - Date.now() / 1000 < MARGEN_RENOVACION) {
+      token = (await renovarToken()) ?? token;
+    }
     if (token) {
       config.headers.set('Authorization', `Bearer ${token}`);
     }
@@ -53,7 +129,18 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 // Response interceptor: normaliza cualquier error a ApiError.
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
+    // 401 con sesión: se renueva el token una sola vez y se repite la petición.
+    const original = error.config;
+    if (error.response?.status === 401 && original && !original.skipAuth && !original._reintento) {
+      const token = await renovarToken();
+      if (token) {
+        original._reintento = true;
+        original.headers.set('Authorization', `Bearer ${token}`);
+        return apiClient.request(original);
+      }
+    }
+
     // Sin baseURL configurada, axios falla al construir la URL.
     if (!API_URL) {
       return Promise.reject(new ApiError('EXPO_PUBLIC_API_URL no está configurada', 0));
