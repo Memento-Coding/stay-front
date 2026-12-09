@@ -260,6 +260,9 @@ export async function subirArchivoS3(
   // byte a byte (evita 403 SignatureDoesNotMatch) y no manda un body vacío.
   const res = await FileSystem.uploadAsync(uploadUrl, fileUri, {
     httpMethod: 'PUT',
+    // En primer plano: el usuario espera la subida en pantalla. La sesión en
+    // segundo plano (valor por defecto) falla en el simulador de iOS.
+    sessionType: FileSystem.FileSystemSessionType.FOREGROUND,
     uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
     headers: { 'Content-Type': contentType },
   });
