@@ -11,7 +11,8 @@ tags: [usuario, regresion]
 # Sin resultados → quitar filtros
 - tapOn: "Busca por nombre, dirección o descripción"
 - inputText: "zzqxw sin coincidencias"
-- hideKeyboard
+# Enter ("buscar") cierra el teclado; hideKeyboard en iOS vaciaba la búsqueda.
+- pressKey: Enter
 - extendedWaitUntil:
     visible: "Sin resultados"
     timeout: 10000
@@ -20,7 +21,7 @@ tags: [usuario, regresion]
 - tapOn: "Buscar lugares o eventos"
 - eraseText
 - inputText: "tulua"
-- hideKeyboard
+- pressKey: Enter
 - extendedWaitUntil:
     visible: "[0-9]+ resultados?"
     timeout: 10000

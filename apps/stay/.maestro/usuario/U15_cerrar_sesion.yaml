@@ -9,6 +9,7 @@ tags: [usuario, smoke]
 - scrollUntilVisible:
     element: "(Desconectar esta cuenta|Cerrar sesión)"
     direction: DOWN
+    centerElement: true
 - tapOn: "(Desconectar esta cuenta|Cerrar sesión)"
 - runFlow:
     file: ../subflows/confirmar_cerrar_sesion.yaml

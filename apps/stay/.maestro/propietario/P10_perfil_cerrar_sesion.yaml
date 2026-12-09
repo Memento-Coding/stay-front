@@ -22,9 +22,12 @@ tags: [propietario, smoke]
 - assertVisible: "Mis Eventos"
 - tapOn:
     id: "tab-perfil"
+# centerElement: si no, el botón queda bajo la barra de pestañas y el toque
+# cae en "Eventos".
 - scrollUntilVisible:
     element: "Cerrar sesión"
     direction: DOWN
+    centerElement: true
 - tapOn: "Cerrar sesión"
 - runFlow:
     file: ../subflows/confirmar_cerrar_sesion.yaml

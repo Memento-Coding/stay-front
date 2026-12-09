@@ -288,7 +288,7 @@ export default function OwnerPerfil() {
             style={s.sectionHeaderRow}
             onPress={abrirEdicionNombre}
             accessibilityRole="button"
-            accessibilityLabel={t('operfil.editarNombre')}
+            accessibilityLabel={`${t('operfil.editarNombre')}: ${nombre}`}
             testID="perfil-editar-nombre"
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
