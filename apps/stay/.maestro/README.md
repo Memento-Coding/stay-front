@@ -46,6 +46,11 @@ Maestro toma las variables del entorno; también se pueden pasar con `-e CLAVE=v
 - **Emulador Android:** desactiva el popup "Try out your stylus" de Gboard, que tapa la pantalla al enfocar un campo:
   `adb shell settings put secure stylus_handwriting_enabled 0`
 
+- **Emulador Android con dos versiones de Stay:** si también está la app de producción, Android pregunta con cuál abrir los enlaces `stay://` y fallan U09, U10, U15 y P10. Desactívala mientras corren:
+  `adb shell pm disable-user --user 0 com.memento.stay` (y después `adb shell pm enable com.memento.stay`)
+
+- **Idioma:** los flujos buscan los textos en español. Si el emulador está en otro idioma, la app sale en ese idioma y la suite falla desde el primer paso.
+
 ## 2. Correr en BrowserStack
 
 ```bash

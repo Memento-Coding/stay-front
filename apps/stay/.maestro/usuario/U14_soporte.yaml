@@ -8,6 +8,7 @@ tags: [usuario, regresion]
 - scrollUntilVisible:
     element: "Ayuda y soporte"
     direction: DOWN
+    centerElement: true  # en iOS queda bajo la barra de pestañas
 - tapOn: "Ayuda y soporte"
 - extendedWaitUntil:
     visible: "Buzón de Soporte"

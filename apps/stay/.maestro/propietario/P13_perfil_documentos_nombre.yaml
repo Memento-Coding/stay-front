@@ -50,13 +50,15 @@ tags: [propietario, regresion, crea-datos]
       - tapOn: "Mis propiedades.*"
       - assertVisible: "Mis Propiedades"
       - back
-      - assertVisible: "Resumen del negocio"
+      # El perfil conserva el scroll: el resumen queda más arriba, fuera de la pantalla.
+      - assertVisible: "Verificación y Documentos"
 
 # #20: Explorar Stay muestra lugares de otros negocios.
 - scrollUntilVisible:
     element:
       id: "perfil-explorar"
     direction: DOWN
+    centerElement: true  # en iOS queda bajo la barra de pestañas
 - tapOn:
     id: "perfil-explorar"
 - extendedWaitUntil:
