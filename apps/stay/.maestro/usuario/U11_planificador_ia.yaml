@@ -1,5 +1,5 @@
 appId: com.memento.stay.preview
-name: U11+U12 Generar itinerario con IA y ver el último plan
+name: U11+U12 Generar itinerario con IA, ver otro plan e historial
 tags: [usuario, regresion, lento]
 ---
 - runFlow: ../subflows/login_usuario.yaml
@@ -14,9 +14,9 @@ tags: [usuario, regresion, lento]
     visible: "TU PLAN CON STAY"
     timeout: 15000
 - extendedWaitUntil:
-    visible: "(Crear mi plan|Ver otro plan)"
+    visible: "Crear mi plan"
     timeout: 20000   # espera a resolver la ubicación
-- tapOn: "(Crear mi plan|Ver otro plan)"
+- tapOn: "Crear mi plan"
 - extendedWaitUntil:
     # En iOS cada parada se lee completa ("Parada 1, 9:00: ...") y "Ver lugar" no aparece aparte.
     visible: "(Ver lugar|Parada \\d+, .*)"
@@ -26,6 +26,19 @@ tags: [usuario, regresion, lento]
     visible: "Ver otro plan"
     timeout: 45000
 - assertVisible: "Parada 1.*"
+# "Ver otro plan" abre la ventana con los gustos ya marcados; cambiarlos es opcional.
+- tapOn: "Ver otro plan"
+- extendedWaitUntil:
+    visible: "Crear otro plan"
+    timeout: 10000
+- tapOn:
+    id: "otro-plan-crear"
+- extendedWaitUntil:
+    visible: "Armando tu plan…"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Ver otro plan"
+    timeout: 165000
 # U12: "Planea tu viaje" muestra el resumen del plan recién generado.
 - tapOn: "Volver"
 - extendedWaitUntil:
@@ -35,7 +48,9 @@ tags: [usuario, regresion, lento]
 - assertVisible: ".*paradas.*"
 - assertVisible: ".*km a pie.*"
 - assertVisible: "CREAR UN NUEVO PLAN"
-# El último plan se guarda en el dispositivo: sigue ahí al cerrar y reabrir la app.
+- scrollUntilVisible:
+    element: "PLANES ANTERIORES"
+# Los planes se guardan en el dispositivo: siguen ahí al cerrar y reabrir la app.
 - stopApp
 - launchApp:
     arguments:

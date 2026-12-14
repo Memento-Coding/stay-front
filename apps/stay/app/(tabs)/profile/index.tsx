@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@stay/store';
 import { cerrarSesionGoogle } from '@stay/auth';
 import { creditosFotosPortada } from '../../../utils/portada';
-import { usePreferencias } from '../../../utils/preferencias/hooks';
+import { useGustos } from '../../../utils/preferencias/hooks';
+import { gustoConEmoji } from '../../../utils/preferencias/gustos';
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -53,8 +54,7 @@ export default function ProfileScreen() {
   const displayEmail = userData?.correo_electronico || 'usuario@stay.com';
 
   // Intereses reales del usuario (para la sección "Mis intereses").
-  const prefsQuery = usePreferencias(userData?.id_usuario);
-  const intereses = prefsQuery.data ?? [];
+  const { gustos: intereses } = useGustos(userData?.id_usuario);
 
   // Toggle local de comunicaciones (persistencia de este flag es out-of-scope).
   const [recibirNovedades, setRecibirNovedades] = useState(true);
@@ -140,7 +140,7 @@ export default function ProfileScreen() {
               <View style={styles.chipsWrap}>
                 {intereses.map((label) => (
                   <View key={label} style={styles.chip}>
-                    <Text style={styles.chipText}>{label}</Text>
+                    <Text style={styles.chipText}>{gustoConEmoji(label)}</Text>
                   </View>
                 ))}
               </View>

@@ -6,63 +6,74 @@ import {
   type ItinerarioInput,
   type ItinerarioResult,
 } from './api';
+import { agregarPlan, idsMostrados, leerHistorial, type PlanGuardado } from './historial';
 
 /**
- * Clave base del último itinerario generado. La pestaña «Planea tu viaje» lo
- * lee de la caché de React Query, y se guarda también en AsyncStorage para
- * que sobreviva al cerrar la app.
+ * Los últimos planes se guardan en el teléfono (AsyncStorage) y se leen a través
+ * de la caché de React Query. No hay endpoint donde guardarlos.
  *
- * Se guarda por usuario: si otra persona inicia sesión en el mismo teléfono
- * no ve el plan anterior.
+ * Se guardan por usuario: si otra persona inicia sesión en el mismo teléfono
+ * no ve los planes anteriores.
  */
-export const ITINERARIO_ULTIMO_KEY = ['itinerario', 'ultimo'] as const;
-
-const claveAlmacen = (idUsuario: string) => `stay.itinerario.ultimo.${idUsuario}`;
+const claveHistorial = (idUsuario: string) => `stay.itinerario.historial.${idUsuario}`;
+// Versiones anteriores guardaban solo el último plan, sin fecha.
+const claveUltimo = (idUsuario: string) => `stay.itinerario.ultimo.${idUsuario}`;
 const claveQuery = (idUsuario: string | undefined) =>
-  [...ITINERARIO_ULTIMO_KEY, idUsuario ?? 'anonimo'] as const;
+  ['itinerario', 'historial', idUsuario ?? 'anonimo'] as const;
 
-async function leerGuardado(idUsuario: string): Promise<ItinerarioResult | null> {
+async function leer(idUsuario: string | undefined): Promise<PlanGuardado[]> {
+  if (!idUsuario) return [];
   try {
-    const raw = await AsyncStorage.getItem(claveAlmacen(idUsuario));
-    return raw ? (JSON.parse(raw) as ItinerarioResult) : null;
+    return leerHistorial(
+      await AsyncStorage.getItem(claveHistorial(idUsuario)),
+      await AsyncStorage.getItem(claveUltimo(idUsuario)),
+    );
   } catch {
-    // Un valor corrupto o un fallo de almacenamiento no debe romper la pestaña.
-    return null;
+    return [];
   }
 }
 
-async function guardar(idUsuario: string, data: ItinerarioResult): Promise<void> {
+async function guardar(idUsuario: string, historial: PlanGuardado[]): Promise<void> {
   try {
-    await AsyncStorage.setItem(claveAlmacen(idUsuario), JSON.stringify(data));
+    await AsyncStorage.setItem(claveHistorial(idUsuario), JSON.stringify(historial));
+    await AsyncStorage.removeItem(claveUltimo(idUsuario));
   } catch {
     // Si no se puede guardar, el plan sigue disponible en memoria esta sesión.
   }
 }
 
-/** Genera un itinerario, lo deja en caché y lo guarda en el dispositivo. */
+const consultaHistorial = (idUsuario: string | undefined) => ({
+  queryKey: claveQuery(idUsuario),
+  queryFn: () => leer(idUsuario),
+  staleTime: Infinity,
+  // Sin esto, la caché se descarta y un plan que no se pudo guardar se perdería.
+  gcTime: Infinity,
+});
+
+/**
+ * Genera un itinerario con lugares que el usuario no ha visto y lo agrega al
+ * historial.
+ */
 export function useGenerarItinerario() {
   const qc = useQueryClient();
   const idUsuario = useAuthStore((s) => s.usuario?.id_usuario);
-  return useMutation<ItinerarioResult, Error, ItinerarioInput>({
+  return useMutation<ItinerarioResult, Error, Omit<ItinerarioInput, 'excluir'>>({
     mutationKey: ['itinerario', 'generar'],
-    mutationFn: (input) => generarItinerario(input),
-    onSuccess: (data) => {
-      qc.setQueryData(claveQuery(idUsuario), data);
-      if (idUsuario) void guardar(idUsuario, data);
+    mutationFn: async (input) => {
+      const historial = await qc.fetchQuery(consultaHistorial(idUsuario));
+      return generarItinerario({ ...input, excluir: idsMostrados(historial) });
+    },
+    onSuccess: async (data, input) => {
+      const previo = await qc.fetchQuery(consultaHistorial(idUsuario));
+      const historial = agregarPlan(previo, data, input.categorias ?? []);
+      qc.setQueryData(claveQuery(idUsuario), historial);
+      if (idUsuario) void guardar(idUsuario, historial);
     },
   });
 }
 
-/**
- * Último itinerario generado por el usuario actual. Lo lee del dispositivo
- * una sola vez; después se mantiene en caché (`staleTime: Infinity`).
- */
-export function useUltimoItinerario() {
+/** Últimos planes del usuario actual, del más reciente al más antiguo. */
+export function useHistorialItinerarios() {
   const idUsuario = useAuthStore((s) => s.usuario?.id_usuario);
-  return useQuery<ItinerarioResult | null>({
-    queryKey: claveQuery(idUsuario),
-    queryFn: () => (idUsuario ? leerGuardado(idUsuario) : Promise.resolve(null)),
-    enabled: !!idUsuario,
-    staleTime: Infinity,
-  });
+  return useQuery<PlanGuardado[]>({ ...consultaHistorial(idUsuario), enabled: !!idUsuario });
 }

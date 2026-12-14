@@ -20,12 +20,15 @@ tags: [usuario, regresion, crea-datos]
     visible: "¿Qué te gusta?"
     timeout: 20000
 - assertVisible: "Paso 2 de 2 · Personalización"
+# El mínimo son 3 gustos.
 - tapOn:
-    id: "pref-.*"
-    index: 0
+    id: "pref-restaurantes"
 - tapOn:
-    id: "pref-.*"
-    index: 1
+    id: "pref-cafeterias"
+- assertVisible: "Elige al menos 3."
+- tapOn:
+    id: "pref-hoteles"
+- assertNotVisible: "Elige al menos 3."
 - tapOn: "Empezar a viajar con Stay"
 - extendedWaitUntil:
     visible:

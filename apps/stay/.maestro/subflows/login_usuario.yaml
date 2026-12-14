@@ -10,14 +10,17 @@ env:
     env:
       EMAIL: ${USER_EMAIL}
       PASSWORD: ${USER_PASSWORD}
-# Si la cuenta aún no tenía preferencias, elige la primera categoría.
+# Si la cuenta aún no tenía preferencias, elige tres gustos.
 - runFlow:
     when:
       visible: "¿Qué te gusta?"
     commands:
       - tapOn:
-          id: "pref-.*"
-          index: 0
+          id: "pref-restaurantes"
+      - tapOn:
+          id: "pref-cafeterias"
+      - tapOn:
+          id: "pref-hoteles"
       - tapOn: "Empezar a viajar con Stay"
 - extendedWaitUntil:
     visible:

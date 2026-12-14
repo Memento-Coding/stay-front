@@ -13,7 +13,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import { Text } from '@stay/ui';
@@ -45,14 +45,16 @@ import {
   type ItinerarioResult,
   type Parada,
 } from '../../utils/agente/api';
-import { useGenerarItinerario } from '../../utils/agente/hooks';
+import { useGenerarItinerario, useHistorialItinerarios } from '../../utils/agente/hooks';
 import { useCurrentLocation } from '../../utils/location/useCurrentLocation';
-import { usePreferencias } from '../../utils/preferencias/hooks';
+import { useGustos, useSavePreferencias } from '../../utils/preferencias/hooks';
+import { MIN_GUSTOS, aGustos, etiquetaGusto, gustoConEmoji } from '../../utils/preferencias/gustos';
 import {
   usePropiedadesView,
   normalizarNombre,
 } from '../../hooks/usePropiedadesView';
 import { ImagenConRespaldo } from '../../components/ImagenConRespaldo';
+import { OtroPlanModal } from '../../components/OtroPlanModal';
 import MapaItinerario, { puntosDeParadas } from '../../components/MapaItinerario';
 import { t } from '@stay/i18n';
 
@@ -256,7 +258,7 @@ function ParadaCard({
             orden: p.orden,
             hora: p.hora,
             nombre: p.nombre,
-            cat: p.categoria ? `, ${p.categoria}` : '',
+            cat: p.categoria ? `, ${etiquetaGusto(p.categoria)}` : '',
             cal: p.calificacion ? t('agente.calificacion', { n: p.calificacion }) : '',
           })}
           accessibilityHint={t('agente.resaltaHint')}
@@ -285,7 +287,7 @@ function ParadaCard({
               {p.nombre}
             </Text>
             <Text style={styles.metaText} numberOfLines={1}>
-              {[p.actividad, p.categoria].filter(Boolean).join(' · ')}
+              {p.categoria ? gustoConEmoji(p.categoria) : p.actividad}
             </Text>
 
             {propiedad ? (
@@ -331,11 +333,25 @@ export default function AgenteScreen() {
 
   const { coords, status: locStatus, error: locError, retry: retryLocation } =
     useCurrentLocation();
-  const prefsQuery = usePreferencias(userId);
-  const gustos = useMemo(() => prefsQuery.data ?? [], [prefsQuery.data]);
+  const { gustos, isLoading: cargandoGustos } = useGustos(userId);
+  const guardarGustos = useSavePreferencias(userId);
+
+  // ?plan=<id> abre un plan del historial; al generar otro, manda el nuevo.
+  const { plan: idPlan } = useLocalSearchParams<{ plan?: string }>();
+  const { data: historial } = useHistorialItinerarios();
+  const guardado = useMemo(
+    () => (idPlan ? historial?.find((h) => h.id === idPlan) : undefined),
+    [historial, idPlan]
+  );
 
   const generar = useGenerarItinerario();
-  const resultado: ItinerarioResult | null = generar.data ?? null;
+  const resultado: ItinerarioResult | null = generar.data ?? guardado?.plan ?? null;
+  const esGuardado = !generar.data && Boolean(guardado);
+
+  // Gustos del plan en pantalla: pueden ser distintos de los del perfil.
+  const [gustosPlan, setGustosPlan] = useState<string[] | null>(null);
+  const gustosActuales = gustosPlan ?? (guardado?.gustos.length ? aGustos(guardado.gustos) : gustos);
+  const [eligiendo, setEligiendo] = useState(false);
 
   const [revelados, setRevelados] = useState(0);
   const [activa, setActiva] = useState<number | null>(null);
@@ -386,6 +402,11 @@ export default function AgenteScreen() {
     setNotaAbierta(false);
     cardsY.current = {};
     const n = resultado.itinerario.length;
+    // Un plan del historial ya se vio armar: se muestra completo de una vez.
+    if (esGuardado) {
+      setRevelados(n);
+      return;
+    }
     let i = 0;
     let intervalo: ReturnType<typeof setInterval> | undefined;
     const arranque = setTimeout(() => {
@@ -403,7 +424,7 @@ export default function AgenteScreen() {
       clearTimeout(arranque);
       if (intervalo) clearInterval(intervalo);
     };
-  }, [resultado]);
+  }, [resultado, esGuardado]);
 
   // --- Alto del mapa: protagonista, con opción de ampliarlo ---
   const altoMapa = useRef(new Animated.Value(altoPantalla * 0.46)).current;
@@ -434,10 +455,13 @@ export default function AgenteScreen() {
     [resultado]
   );
 
-  const puedeGenerar = Boolean(coords) && gustos.length > 0 && !generar.isPending;
+  // «Ver otro plan» abre la ventana de gustos, que valida el mínimo por su cuenta.
+  const puedePulsar =
+    Boolean(coords) && !generar.isPending && (fase === 'listo' || gustos.length >= MIN_GUSTOS);
 
-  const handleGenerar = () => {
-    if (!coords || gustos.length === 0) return;
+  const crearPlan = (elegidos: string[]) => {
+    if (!coords || elegidos.length < MIN_GUSTOS) return;
+    setGustosPlan(elegidos);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     setMapaGrande(false);
     setActiva(null);
@@ -446,13 +470,18 @@ export default function AgenteScreen() {
       lat: coords.lat,
       lon: coords.lon,
       ciudad: CIUDAD,
-      // El agente usa `preferencias` para la búsqueda vectorial y
-      // `categorias` como filtro estricto por nombre canónico. Ambos salen de
-      // los gustos que el usuario ya guardó.
-      preferencias: gustos,
-      categorias: gustos,
+      // El agente busca cada gusto de `categorias` por separado y reparte las
+      // paradas entre ellos; `preferencias` alimenta el texto del plan.
+      preferencias: elegidos,
+      categorias: elegidos,
       tiempo_disponible_horas: HORAS_DISPONIBLES,
     });
+  };
+
+  const confirmarOtroPlan = (elegidos: string[], guardar: boolean) => {
+    setEligiendo(false);
+    if (guardar) guardarGustos.mutate(elegidos);
+    crearPlan(elegidos);
   };
 
   // Al tocar un pin, resaltar y llevar el listado a esa tarjeta.
@@ -473,7 +502,7 @@ export default function AgenteScreen() {
   const compartir = () => {
     if (!resultado) return;
     const lineas = resultado.itinerario.map(
-      (p) => `${p.orden}. ${p.hora} · ${p.nombre}${p.categoria ? ` (${p.categoria})` : ''}`
+      (p) => `${p.orden}. ${p.hora} · ${p.nombre}${p.categoria ? ` (${etiquetaGusto(p.categoria)})` : ''}`
     );
     const url = urlGoogleMaps(coords, resultado.itinerario);
     void Share.share({
@@ -487,6 +516,7 @@ export default function AgenteScreen() {
       : t('agente.error')
     : undefined;
 
+  const agotados = resultado?.metricas.gustos_agotados ?? [];
   const resumen = resultado ? resumirItinerario(resultado) : null;
   const nota = resultado?.texto ? limpiarTexto(resultado.texto) : '';
 
@@ -516,16 +546,16 @@ export default function AgenteScreen() {
           <Heart size={16} color={colors.primary} />
           <Text style={styles.cardTitle}>{t('agente.basado')}</Text>
         </View>
-        {prefsQuery.isLoading ? (
+        {cargandoGustos ? (
           <View style={styles.inline}>
             <ActivityIndicator color={colors.primary} />
             <Text style={styles.metaText}>{t('agente.cargandoGustos')}</Text>
           </View>
-        ) : gustos.length > 0 ? (
+        ) : gustos.length >= MIN_GUSTOS ? (
           <View style={styles.chipsWrap}>
             {gustos.slice(0, CHIPS_VISIBLES).map((g) => (
               <View key={g} style={styles.chip}>
-                <Text style={styles.chipText}>{g}</Text>
+                <Text style={styles.chipText}>{gustoConEmoji(g)}</Text>
               </View>
             ))}
             {gustos.length > CHIPS_VISIBLES ? (
@@ -537,11 +567,13 @@ export default function AgenteScreen() {
         ) : (
           <>
             <Text style={styles.metaText}>
-              {t('agente.sinGustos')}
+              {gustos.length > 0
+                ? t('agente.pocosGustos', { min: MIN_GUSTOS })
+                : t('agente.sinGustos', { min: MIN_GUSTOS })}
             </Text>
             <Pressable
               style={styles.linkRow}
-              onPress={() => router.push('/preferencias' as never)}
+              onPress={() => router.push({ pathname: '/preferencias', params: { modo: 'editar' } } as never)}
               accessibilityRole="link"
             >
               <PenLine size={14} color={colors.primary} />
@@ -593,8 +625,16 @@ export default function AgenteScreen() {
           {fase === 'revelando' ? t('agente.armandoRuta') : t('agente.itinerario')}
         </Text>
         <Text style={styles.titulo} accessibilityRole="header">
-          {t('agente.paradasHoy', { n: resumen.total })}
+          {esGuardado
+            ? t('agente.paradasN', { n: resumen.total })
+            : t('agente.paradasHoy', { n: resumen.total })}
         </Text>
+
+        {mensajeError ? (
+          <View style={styles.errorCard} accessibilityRole="alert">
+            <Text style={styles.errorText}>{mensajeError}</Text>
+          </View>
+        ) : null}
 
         <View style={styles.statsRow}>
           <View style={styles.stat}>
@@ -608,6 +648,18 @@ export default function AgenteScreen() {
             <Text style={styles.statText}>{t('agente.kmRecorrido', { km: resumen.distanciaTotal })}</Text>
           </View>
         </View>
+
+        {total === 0 ? (
+          <Text style={styles.subtitulo}>{t('agente.sinLugares')}</Text>
+        ) : null}
+
+        {agotados.length > 0 ? (
+          <View style={styles.avisoCard}>
+            <Text style={styles.avisoText}>
+              {t('agente.gustosAgotados', { gustos: agotados.map(etiquetaGusto).join(', ') })}
+            </Text>
+          </View>
+        ) : null}
 
         <View
           onLayout={(e) => {
@@ -770,15 +822,15 @@ export default function AgenteScreen() {
         {fase === 'inicio' || fase === 'listo' ? (
           <View style={[styles.ctaWrap, { paddingBottom: insets.bottom + 12 }]}>
             <Pressable
-              onPress={handleGenerar}
-              disabled={!puedeGenerar}
+              onPress={() => (fase === 'listo' ? setEligiendo(true) : crearPlan(gustos))}
+              disabled={!puedePulsar}
               style={({ pressed }) => [
                 fase === 'listo' ? styles.ctaSecundario : styles.cta,
-                !puedeGenerar && styles.ctaDisabled,
+                !puedePulsar && styles.ctaDisabled,
                 pressed && styles.ctaPressed,
               ]}
               accessibilityRole="button"
-              accessibilityState={{ disabled: !puedeGenerar }}
+              accessibilityState={{ disabled: !puedePulsar }}
             >
               {fase === 'listo' ? (
                 <RotateCcw size={18} color={colors.primary} />
@@ -796,6 +848,15 @@ export default function AgenteScreen() {
           </View>
         ) : null}
       </View>
+
+      {eligiendo ? (
+        <OtroPlanModal
+          iniciales={gustosActuales}
+          guardados={gustos}
+          onClose={() => setEligiendo(false)}
+          onConfirmar={confirmarOtroPlan}
+        />
+      ) : null}
     </View>
   );
 }
@@ -934,6 +995,14 @@ const createAgenteStyles = (p: Palette) => {
       marginBottom: 16,
     },
     errorText: { color: c.dangerSoft, fontSize: 13, lineHeight: 18 },
+
+    avisoCard: {
+      backgroundColor: c.iconBoxTint,
+      borderRadius: 16,
+      padding: 14,
+      marginBottom: 16,
+    },
+    avisoText: { color: c.text.primary, fontSize: 13, lineHeight: 18 },
 
     // Progreso
     progreso: { marginTop: 18, gap: 12 },

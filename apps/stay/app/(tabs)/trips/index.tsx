@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { Text, Button } from '@stay/ui';
 import { createTripsStyles, type Palette } from '@stay/styles';
@@ -13,28 +14,44 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 import { resumirItinerario } from '../../../utils/agente/api';
-import { useUltimoItinerario } from '../../../utils/agente/hooks';
-import { t } from '@stay/i18n';
+import { useHistorialItinerarios } from '../../../utils/agente/hooks';
+import type { PlanGuardado } from '../../../utils/agente/historial';
+import { gustoConEmoji } from '../../../utils/preferencias/gustos';
+import { t, formatoFecha } from '@stay/i18n';
+
+// Planes anteriores a la vista antes de «Ver todos».
+const ANTERIORES_VISIBLES = 3;
+
+function fechaPlan(h: PlanGuardado): string {
+  return h.fecha
+    ? formatoFecha({ day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(
+        new Date(h.fecha)
+      )
+    : t('trips.sinFecha');
+}
 
 /**
  * «Planea tu viaje» es la puerta de entrada al planificador.
  *
- * No hay entidad de viajes en el backend ni endpoint donde guardarlos, así
- * que esta pantalla no lista viajes: muestra el último itinerario generado
- * (que vive en la caché de React Query) y lleva al agente.
- *
- * Limitación: la caché es en memoria, así que el plan se pierde al reiniciar
- * la app. Persistirlo requeriría un store propio.
+ * Muestra el último plan y, debajo, los anteriores (hasta 20). Se guardan en el
+ * teléfono porque no hay endpoint de viajes en el backend.
  */
 export default function TripsScreen() {
   const router = useRouter();
   const tripsStyles = useThemedStyles(createTripsStyles);
   const { palette } = useTheme();
   const c = palette.colors;
-  const { data: ultimo } = useUltimoItinerario();
+  const { data: historial = [] } = useHistorialItinerarios();
+  const [verTodos, setVerTodos] = useState(false);
+  const [reciente, ...anteriores] = historial;
+  const ultimo = reciente?.plan;
+  const visibles = verTodos ? anteriores : anteriores.slice(0, ANTERIORES_VISIBLES);
   const resumen = ultimo ? resumirItinerario(ultimo) : null;
 
   const styles = useThemedStyles(crearEstilos);
+
+  const abrir = (h: PlanGuardado) =>
+    router.push({ pathname: '/agente', params: { plan: h.id } } as never);
 
   return (
     <SafeAreaView style={tripsStyles.container}>
@@ -46,7 +63,7 @@ export default function TripsScreen() {
       </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={tripsStyles.scrollContent}
+        contentContainerStyle={[tripsStyles.scrollContent, styles.scrollFinal]}
       >
         {/* Banner: entrada al planificador */}
         <Pressable onPress={() => router.push('/agente')} style={styles.banner}>
@@ -58,15 +75,16 @@ export default function TripsScreen() {
             <Text style={styles.bannerSubtitle}>{t('trips.bannerSub')}</Text>
           </View>
         </Pressable>
-        {ultimo && resumen ? (
+        {reciente && ultimo && resumen ? (
           <>
             <View style={tripsStyles.sectionHeader}>
               <Text style={tripsStyles.sectionHeaderText}>{t('trips.ultimoPlan')}</Text>
             </View>
-            <Pressable style={styles.planCard} onPress={() => router.push('/agente')}>
+            <Pressable style={styles.planCard} onPress={() => abrir(reciente)}>
               <View style={styles.planHeader}>
                 <MapPin size={16} color={c.primary} />
                 <Text style={styles.planCity}>{ultimo.ciudad}</Text>
+                <Text style={styles.planFecha}>{fechaPlan(reciente)}</Text>
                 <ChevronRight size={18} color={c.text.tertiary} />
               </View>
               <View style={styles.planStats}>
@@ -103,6 +121,45 @@ export default function TripsScreen() {
                 </Text>
               ) : null}
             </Pressable>
+
+            {anteriores.length > 0 ? (
+              <View style={styles.anteriores}>
+                <View style={tripsStyles.sectionHeader}>
+                  <Text style={tripsStyles.sectionHeaderText}>{t('trips.anteriores')}</Text>
+                </View>
+                {visibles.map((h) => (
+                  <Pressable
+                    key={h.id}
+                    style={styles.anterior}
+                    onPress={() => abrir(h)}
+                    accessibilityRole="button"
+                  >
+                    <View style={styles.anteriorBody}>
+                      <Text style={styles.anteriorFecha}>
+                        {fechaPlan(h)} · {h.plan.itinerario.length} {t('trips.paradas')}
+                      </Text>
+                      <Text style={styles.anteriorGustos} numberOfLines={1}>
+                        {h.gustos.length > 0
+                          ? h.gustos.map(gustoConEmoji).join(', ')
+                          : h.plan.itinerario[0]?.nombre}
+                      </Text>
+                    </View>
+                    <ChevronRight size={18} color={c.text.tertiary} />
+                  </Pressable>
+                ))}
+                {anteriores.length > ANTERIORES_VISIBLES ? (
+                  <Pressable
+                    style={styles.verTodos}
+                    onPress={() => setVerTodos((v) => !v)}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.verTodosText}>
+                      {verTodos ? t('trips.verMenos') : t('trips.verTodos', { n: anteriores.length })}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
           </>
         ) : (
           <View style={styles.emptyBox}>
@@ -128,6 +185,8 @@ export default function TripsScreen() {
 const crearEstilos = (p: Palette) => {
   const c = p.colors;
   return StyleSheet.create({
+    // Deja ver el último plan por encima del botón flotante.
+    scrollFinal: { paddingBottom: 180 },
     banner: {
       backgroundColor: c.primary,
       borderRadius: 20,
@@ -176,6 +235,23 @@ const crearEstilos = (p: Palette) => {
       fontSize: 16,
       fontWeight: '700',
     },
+    planFecha: { color: c.text.tertiary, fontSize: 12 },
+    anteriores: { marginTop: 24, gap: 10 },
+    anterior: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      minHeight: 60,
+      backgroundColor: c.surfaceTint,
+      borderRadius: 16,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+    },
+    anteriorBody: { flex: 1, gap: 2 },
+    anteriorFecha: { color: c.text.primary, fontSize: 14, fontWeight: '700' },
+    anteriorGustos: { color: c.text.tertiary, fontSize: 12 },
+    verTodos: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    verTodosText: { color: c.primary, fontSize: 14, fontWeight: '700' },
     planStats: {
       flexDirection: 'row',
       alignItems: 'center',
