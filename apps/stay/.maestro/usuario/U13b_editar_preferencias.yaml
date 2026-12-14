@@ -14,7 +14,7 @@ tags: [usuario, regresion, crea-datos]
     timeout: 15000
 # Las guardadas vienen precargadas: el contador no arranca en 0.
 - assertNotVisible: "0 de 10"
-# Alterna una categoría y la deja como estaba para no ensuciar la cuenta.
+# Alterna un gusto y la deja como estaba para no ensuciar la cuenta.
 - tapOn:
     id: "pref-.*"
     index: 0

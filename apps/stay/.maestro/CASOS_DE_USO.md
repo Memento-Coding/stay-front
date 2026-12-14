@@ -41,7 +41,7 @@ intervención, o el dominio de prueba debe tener la autoconfirmación habilitada
 | U09 | Ver el detalle de un lugar y publicar o editar una reseña | `USER_*`, `PLACE_ID` | ✅ | regresion, crea-datos |
 | U10 | Ver el detalle de un evento | `USER_*`, `EVENT_ID` | ✅ | regresion |
 | U11 | Generar un itinerario con IA (ubicación simulada en Tuluá) | `USER_*` | ✅ (lento, ~60 s) | regresion |
-| U12 | "Planea tu viaje" muestra el último plan, también tras cerrar y reabrir la app (se valida dentro de U11) | U11 | ✅ | regresion |
+| U12 | "Planea tu viaje" muestra el último plan y los anteriores, también tras cerrar y reabrir la app (se valida dentro de U11) | U11 | ✅ | regresion |
 | U13 | Perfil: cambiar el tema | `USER_*` | ✅ | regresion |
 | U13b | Perfil: editar preferencias (precarga las guardadas y vuelve al perfil) | `USER_*` | ✅ | regresion, crea-datos |
 | U14 | Abrir Ayuda y soporte desde el perfil | `USER_*` | ✅ | regresion |
@@ -64,7 +64,7 @@ error y se sigue en el login.
 
 **U04 — Onboarding de rol Usuario.** Primer login de una cuenta sin rol →
 "¿Cómo quieres usar Stay?" → "Soy usuario" → "Continuar" → "¿Qué te gusta?" →
-elegir una categoría → "Empezar a viajar con Stay" → pestaña Inicio.
+elegir tres gustos (el mínimo) → "Empezar a viajar con Stay" → pestaña Inicio.
 
 **U05 — Login existente.** Un usuario con rol y preferencias entra directo a
 Inicio. Se ven las pestañas Inicio, Explorar, Planea tu viaje y Perfil.
@@ -91,13 +91,14 @@ EVENTO, Fecha y Horario.
 
 **U11 — Planificador IA.** Con la ubicación simulada en Tuluá: Planea tu viaje →
 "CREAR MI PLAN" (o "CREAR UN NUEVO PLAN") → "Crear mi plan" → esperar a
-"TU ITINERARIO" → se ven las paradas, "Abrir en Maps" y "Compartir".
+"TU ITINERARIO" → se ven las paradas, "Abrir en Maps" y "Compartir" → "Ver otro
+plan" → ventana con los gustos marcados → "Crear otro plan" → plan con lugares nuevos.
 
 **U12 — Último plan.** En "Planea tu viaje" se ve "TU ÚLTIMO PLAN" con paradas,
-hora de inicio y km a pie.
+hora de inicio y km a pie, y debajo "PLANES ANTERIORES" (hasta 20 en total).
 
 **U13 — Preferencias y tema.** Perfil → "Editar preferencias" → "Edita tus
-intereses" con las guardadas ya marcadas → cambiar una categoría → "Guardar
+intereses" con las guardadas ya marcadas → cambiar un gusto → "Guardar
 cambios" → volver al perfil. En Apariencia: Claro → Oscuro →
 Sistema.
 

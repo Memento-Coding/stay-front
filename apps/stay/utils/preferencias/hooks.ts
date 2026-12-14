@@ -7,13 +7,13 @@ import {
   type Categoria,
   type PreferenciasPayload,
 } from './api';
+import { aGustos, categoriasPreferidas } from './gustos';
 
 export type { PreferenciasPayload };
 
 /**
  * Catálogo completo de categorías (68, ~1 s). Es un catálogo casi estático,
- * así que se pide una vez por sesión y lo comparten preferencias, home y
- * explorar.
+ * así que se pide una vez por sesión y lo comparten home y explorar.
  */
 export function useCategorias() {
   return useQuery<Categoria[]>({
@@ -25,8 +25,8 @@ export function useCategorias() {
 }
 
 /**
- * Catálogo con las preferencias del usuario primero. Las preferencias llegan
- * como nombre canónico o como slug, así que se aceptan ambos.
+ * Catálogo con las preferencias del usuario primero. Cada gusto se traduce a las
+ * categorías del catálogo que le corresponden.
  */
 export function useCategoriasOrdenadas(userId: string | undefined) {
   const catalogo = useCategorias();
@@ -34,9 +34,8 @@ export function useCategoriasOrdenadas(userId: string | undefined) {
 
   const items = useMemo(() => {
     const lista = catalogo.data ?? [];
-    const elegidas = new Set((preferencias.data ?? []).map((p) => p.toLowerCase()));
-    const esPreferida = (c: Categoria) =>
-      elegidas.has(c.slug.toLowerCase()) || elegidas.has(c.categoria.toLowerCase());
+    const preferida = categoriasPreferidas(preferencias.data ?? []);
+    const esPreferida = (c: Categoria) => preferida(c.slug) || preferida(c.categoria);
     return [...lista.filter(esPreferida), ...lista.filter((c) => !esPreferida(c))];
   }, [catalogo.data, preferencias.data]);
 
@@ -62,6 +61,13 @@ export function usePreferencias(userId: string | undefined) {
     retry: 1,
     staleTime: 2 * 60 * 1000,
   });
+}
+
+/** Gustos turísticos del usuario, ya traducidos de versiones anteriores. */
+export function useGustos(userId: string | undefined) {
+  const consulta = usePreferencias(userId);
+  const gustos = useMemo(() => aGustos(consulta.data ?? []), [consulta.data]);
+  return { gustos, isLoading: consulta.isLoading };
 }
 
 /**

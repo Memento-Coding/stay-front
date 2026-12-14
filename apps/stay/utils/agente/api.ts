@@ -9,6 +9,8 @@ const AGENT_URL =
 /** Una parada del itinerario. */
 export interface Parada {
   orden: number;
+  /** Id del negocio en el agente. Falta en los planes de versiones anteriores. */
+  id?: string;
   hora: string;
   actividad: string;
   nombre: string;
@@ -30,6 +32,10 @@ export interface ItinerarioResult {
   metricas: {
     candidatos: number;
     seleccionados: number;
+    /** Paradas que el usuario ya había visto en otro plan. */
+    repetidos?: number;
+    /** Gustos de los que ya se mostró todo lo que hay cerca. */
+    gustos_agotados?: string[];
     orquestador: string;
   };
 }
@@ -78,6 +84,8 @@ export interface ItinerarioInput {
   preferencias: string[];
   /** Filtro estricto por nombre canónico de categoría (`categoria = ANY`). */
   categorias?: string[];
+  /** Ids ya mostrados, del más antiguo al más reciente, para traer lugares nuevos. */
+  excluir?: string[];
   presupuesto?: Presupuesto;
   pesos?: PesosRanking;
   /**
@@ -133,6 +141,7 @@ export async function generarItinerario(
     preferencias: input.preferencias,
     cantidad_lugares: input.cantidad_lugares ?? 3,
     ...(input.categorias?.length ? { categorias: input.categorias } : {}),
+    ...(input.excluir?.length ? { excluir: input.excluir } : {}),
     ...(input.presupuesto ? { presupuesto: input.presupuesto } : {}),
     ...(input.pesos ? { pesos: input.pesos } : {}),
     ...(input.tiempo_disponible_horas
