@@ -143,20 +143,18 @@ export function googleAuth({
   });
 }
 
-/** Asigna el rol tras el login. Público por ahora (auth:false). Idempotente. */
+/** Asigna el rol tras el login. Exige el accessToken del propio usuario. Idempotente. */
 export function asignarRol(input: AsignarRolInput): Promise<AsignarRolResult> {
   return apiFetch<AsignarRolResult>('/auth/rol', {
     method: 'POST',
-    auth: false,
     body: input,
   });
 }
 
-/** Pide una URL prefirmada de subida a S3. */
+/** Pide una URL prefirmada de subida a S3. Exige el accessToken del propio usuario. */
 export function obtenerUploadUrl(input: UploadUrlInput): Promise<UploadUrlResult> {
   return apiFetch<UploadUrlResult>('/auth/upload-url', {
     method: 'POST',
-    auth: false,
     body: input,
   });
 }
