@@ -12,11 +12,13 @@ appId: com.memento.stay.preview
     when:
       platform: Android
     commands:
+      # Descripción de cada foto, con su fecha: cambia con el idioma del teléfono
+      # ("Photo taken on…" en inglés).
       - extendedWaitUntil:
-          visible: "Photo taken on.*"
+          visible: '.*(photo|foto).*\d.*'
           timeout: 15000
       - tapOn:
-          text: "Photo taken on.*"
+          text: '.*(photo|foto).*\d.*'
           index: 0
       - extendedWaitUntil:
           visible:
